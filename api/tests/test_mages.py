@@ -132,6 +132,80 @@ def test_admin_staff_and_accreditation(client, db):
     assert client.patch("/api/admin/accreditation/nope", json={"status": "approved"}, headers=h).status_code == 404
 
 
+def test_admin_staff_edit_delete_and_profile_fields(client, db):
+    admin = make_staff(db, role="admin")
+    h = login(client, admin["email"])
+
+    # Create coach with optional thumbnail, phone, and discord link
+    res = client.post(
+        "/api/admin/staff",
+        json={
+            "email": "fatou@waio.org",
+            "full_name": "Fatou Coach",
+            "country_code": "sn",
+            "role": "coach",
+            "avatar_url": "https://cdn.example.org/fatou.png",
+            "phone": "+221 77 123 45 67",
+            "discord_url": "https://discord.com/users/123456",
+        },
+        headers=h,
+    )
+    assert res.status_code == 201
+    u = res.json()
+    assert u["avatar_url"] == "https://cdn.example.org/fatou.png"
+    assert u["phone"] == "+221 77 123 45 67"
+    assert u["discord_url"] == "https://discord.com/users/123456"
+
+    # Reject javascript: URLs
+    bad = client.patch(f"/api/admin/staff/{u['id']}", json={"avatar_url": "javascript:alert(1)"}, headers=h)
+    assert bad.status_code == 422
+
+    # Edit all staff fields including role promotion, clearing phone, and handle-style Discord
+    patched = client.patch(
+        f"/api/admin/staff/{u['id']}",
+        json={
+            "full_name": "Fatou Admin",
+            "email": "fatou.admin@waio.org",
+            "country_code": "ml",
+            "role": "admin",
+            "status": "disabled",
+            "avatar_url": "https://cdn.example.org/fatou-new.png",
+            "phone": "",
+            "discord_url": "@fatou_waio",
+        },
+        headers=h,
+    )
+    assert patched.status_code == 200
+    pu = patched.json()
+    assert pu["full_name"] == "Fatou Admin"
+    assert pu["email"] == "fatou.admin@waio.org"
+    assert pu["country_code"] == "ML"
+    assert pu["role"] == "admin"
+    assert pu["status"] == "disabled"
+    assert pu["avatar_url"] == "https://cdn.example.org/fatou-new.png"
+    assert pu["phone"] is None
+    assert pu["discord_url"] == "@fatou_waio"
+
+    # Duplicate email check on edit
+    assert client.patch(f"/api/admin/staff/{u['id']}", json={"email": admin["email"]}, headers=h).status_code == 409
+
+    # Self-protection: cannot change own role/status or delete self
+    assert client.patch(f"/api/admin/staff/{admin['_id']}", json={"role": "coach"}, headers=h).status_code == 400
+    assert client.patch(f"/api/admin/staff/{admin['_id']}", json={"status": "disabled"}, headers=h).status_code == 400
+    assert client.delete(f"/api/admin/staff/{admin['_id']}", headers=h).status_code == 400
+
+    # Can edit own profile metadata (phone/discord/avatar)
+    self_edit = client.patch(f"/api/admin/staff/{admin['_id']}", json={"phone": "+223 70 00 00 00", "discord_url": "@waio_root"}, headers=h)
+    assert self_edit.status_code == 200
+    assert self_edit.json()["phone"] == "+223 70 00 00 00"
+
+    # Permanently delete staff user
+    assert client.delete(f"/api/admin/staff/{u['id']}", headers=h).status_code == 200
+    assert client.delete(f"/api/admin/staff/{u['id']}", headers=h).status_code == 404
+    staff_ids = [s["id"] for s in client.get("/api/admin/staff", headers=h).json()]
+    assert u["id"] not in staff_ids
+
+
 def test_tokens_reject_tampering():
     t = sec.issue_token("u1", "student", 60)
     assert sec.read_token(t)["sub"] == "u1"

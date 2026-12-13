@@ -82,16 +82,16 @@ export class WaioHeader extends LitElement {
     const items = this.items();
     const cta = !this.noCta && this.product === 'waio';
     return html`<header class="waio-header"><div class="header-area"><div class="main-header"><div class="header-bottom header-sticky"><div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-xl-3 col-lg-3 col-7"><div class="logo">
+      <div class="waio-header-bar">
+        <div class="logo">
           <a class="waio-logo" href="/" aria-label="WAIO ${t('site.name')}">
             <img class="logo-light" src="/brand/waio-logo-he.png?v=2" width="499" height="154" alt="" />
             <img class="logo-dark" src="/brand/waio-logo-fo.png?v=2" width="499" height="154" alt="" />
             ${this.product === 'mages' ? html`<span class="waio-product">Mages</span>` : nothing}
           </a>
-        </div></div>
-        <div class="col-xl-9 col-lg-9 col-5"><div class="menu-wrapper d-flex align-items-center justify-content-end">
-          <div class="main-menu d-none d-lg-block"><nav aria-label="Main"><ul id="navigation">
+        </div>
+        <div class="menu-wrapper">
+          <div class="main-menu"><nav aria-label="Main"><ul id="navigation">
             ${items.map((i) => this.desktopItem(i))}
             <li class="waio-lang">
               <a href="#" aria-haspopup="true" aria-label=${t('lang.label')} @click=${(e: Event) => e.preventDefault()}>${cur.toUpperCase()}</a>
@@ -99,16 +99,18 @@ export class WaioHeader extends LitElement {
                 aria-current=${l === cur ? 'true' : nothing} @click=${(e: Event) => this.pick(l, e)}>${LOCALE_NAMES[l]}</a></li>`)}</ul>
             </li>
           </ul></nav></div>
-          ${cta ? html`<div class="header-right-btn d-none d-lg-block ml-20"><a href="/contact" class="btn header-btn">${t('nav.getInvolved')}</a></div>` : nothing}
-          <span class="waio-theme"><waio-theme-toggle></waio-theme-toggle></span>
-          ${this.account ? html`<span class="waio-account">${this.account}</span>` : nothing}
-          <button class="waio-burger d-lg-none" type="button" aria-expanded=${this.open} aria-controls="waio-mobile-nav"
-            aria-label=${this.open ? t('nav.close') : t('nav.menu')} @click=${() => (this.open = !this.open)}>
-            <span></span><span></span><span></span>
-          </button>
-        </div></div>
+          <div class="waio-header-actions">
+            ${cta ? html`<div class="header-right-btn"><a href="/contact" class="btn header-btn">${t('nav.getInvolved')}</a></div>` : nothing}
+            <span class="waio-theme"><waio-theme-toggle></waio-theme-toggle></span>
+            ${this.account ? html`<span class="waio-account">${this.account}</span>` : nothing}
+            <button class="waio-burger" type="button" aria-expanded=${this.open} aria-controls="waio-mobile-nav"
+              aria-label=${this.open ? t('nav.close') : t('nav.menu')} @click=${() => (this.open = !this.open)}>
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </div>
       </div>
-      <div id="waio-mobile-nav" class="waio-mobile-nav d-lg-none ${this.open ? 'open' : ''}"><nav aria-label="Mobile"><ul>
+      <div id="waio-mobile-nav" class="waio-mobile-nav ${this.open ? 'open' : ''}"><nav aria-label="Mobile"><ul>
         ${items.map((i) => this.mobileItem(i))}
       </ul>
       <div class="waio-m-foot">

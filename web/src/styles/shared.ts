@@ -115,6 +115,7 @@ export const forms = css`
   .hint { display: block; font-size: var(--fs-xs); color: var(--c-text-muted); margin-top: 5px; line-height: 1.45; }
   input[type='text'],
   input[type='email'],
+  input[type='tel'],
   input[type='password'],
   input[type='number'],
   input[type='search'],

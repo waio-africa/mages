@@ -5,10 +5,11 @@ import { countryName, formatDate } from '../../lib/format';
 import { pick, t, type MessageKey } from '../../lib/i18n';
 import { COUNTRIES } from '../../lib/site';
 import { forms } from '../../styles/shared';
-import { api, type MagesUser } from '../session';
+import { api, getSession, type MagesUser } from '../session';
 import { MagesPage } from './mages-page';
 import '../../components/waio-tabs';
 import '../../components/waio-badge';
+import '../../components/waio-dialog';
 import '../../components/waio-country-flag';
 import './mages-coach';
 import './mages-admin-contests';
@@ -56,6 +57,10 @@ export class MagesAdmin extends MagesPage {
   @state() private country = COUNTRIES[0]?.code ?? 'ML';
   @state() private error = '';
   @state() private notice = '';
+  @state() private editingStaff: MagesUser | null = null;
+  @state() private editAvatarPreview = '';
+  @state() private deletingStaff: MagesUser | null = null;
+  @state() private busy = false;
 
   static styles = [
     ...MagesPage.styles,
@@ -76,11 +81,29 @@ export class MagesAdmin extends MagesPage {
       @media (min-width: 720px) { .decide { grid-template-columns: 1fr auto; align-items: end; } }
       .decide .btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
       .staff-layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .staff-layout { grid-template-columns: 300px minmax(0, 1fr); } }
+      @media (min-width: 1040px) { .staff-layout { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } }
       .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); }
       table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-      th, td { text-align: left; padding: var(--sp-3); border-bottom: 1px solid var(--c-border); }
-      th { background: var(--c-surface-2); }
+      th, td { text-align: left; padding: var(--sp-3); border-bottom: 1px solid var(--c-border); vertical-align: middle; }
+      th { background: var(--c-surface-2); white-space: nowrap; }
+      tr:last-child td { border-bottom: 0; }
+      .staff-cell { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+      .avatar {
+        width: 36px; height: 36px; border-radius: 50%; flex: 0 0 36px; object-fit: cover;
+        border: 1px solid var(--c-border); background: var(--c-surface-2);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700; color: var(--c-text-muted); overflow: hidden;
+      }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .avatar-lg { width: 52px; height: 52px; flex: 0 0 52px; font-size: 16px; }
+      .staff-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .staff-name { font-weight: 600; color: var(--c-text); }
+      .staff-sub { font-size: 12px; color: var(--c-text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .staff-sub a { color: var(--c-primary); text-decoration: none; font-weight: 500; }
+      .staff-sub a:hover { text-decoration: underline; }
+      .row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+      .avatar-preview-row { display: flex; align-items: center; gap: 12px; }
+      .dialog-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; margin-top: var(--sp-2); }
       .country-pick { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-5); }
       .country-pick select { max-width: 280px; }
     `,
@@ -145,15 +168,83 @@ export class MagesAdmin extends MagesPage {
     const form = e.target as HTMLFormElement;
     if (!form.reportValidity()) return;
     const fd = new FormData(form);
+    this.error = '';
+    this.busy = true;
     try {
       const r = await api<MagesUser & { temporary_password: string }>('/admin/staff', {
-        body: { email: fd.get('email'), full_name: fd.get('full_name'), country_code: fd.get('country_code'), role: fd.get('role') },
+        body: {
+          email: fd.get('email'),
+          full_name: fd.get('full_name'),
+          country_code: fd.get('country_code'),
+          role: fd.get('role'),
+          avatar_url: String(fd.get('avatar_url') ?? '').trim() || null,
+          phone: String(fd.get('phone') ?? '').trim() || null,
+          discord_url: String(fd.get('discord_url') ?? '').trim() || null,
+        },
       });
       this.notice = t('m.admin.tempPassword', { email: r.email ?? '', password: r.temporary_password });
       form.reset();
       await this.loadStaff();
     } catch (err) {
       this.fail(err);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private openEditStaff(u: MagesUser) {
+    this.error = '';
+    this.editingStaff = u;
+    this.editAvatarPreview = u.avatar_url ?? '';
+  }
+
+  private async saveStaffEdit(e: SubmitEvent) {
+    e.preventDefault();
+    if (!this.editingStaff) return;
+    const form = e.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const fd = new FormData(form);
+    const isSelf = this.editingStaff.id === getSession()?.user.id;
+    const body: Record<string, unknown> = {
+      full_name: String(fd.get('full_name') ?? '').trim(),
+      email: String(fd.get('email') ?? '').trim(),
+      country_code: String(fd.get('country_code') ?? '').trim(),
+      avatar_url: String(fd.get('avatar_url') ?? '').trim() || null,
+      phone: String(fd.get('phone') ?? '').trim() || null,
+      discord_url: String(fd.get('discord_url') ?? '').trim() || null,
+    };
+    if (!isSelf) {
+      body.role = fd.get('role');
+      body.status = fd.get('status');
+    }
+    this.error = '';
+    this.busy = true;
+    try {
+      await api(`/admin/staff/${this.editingStaff.id}`, { method: 'PATCH', body });
+      this.notice = `Updated ${body.full_name}.`;
+      this.editingStaff = null;
+      await this.loadStaff();
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async confirmDeleteStaff() {
+    if (!this.deletingStaff) return;
+    const target = this.deletingStaff;
+    this.error = '';
+    this.busy = true;
+    try {
+      await api(`/admin/staff/${target.id}`, { method: 'DELETE' });
+      this.notice = `Deleted ${target.full_name ?? target.email}.`;
+      this.deletingStaff = null;
+      await this.loadStaff();
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy = false;
     }
   }
 
@@ -164,6 +255,23 @@ export class MagesAdmin extends MagesPage {
     } catch (e) {
       this.fail(e);
     }
+  }
+
+  private initials(name: string | null) {
+    return (name ?? '?')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => s[0]?.toUpperCase() ?? '')
+      .join('') || '?';
+  }
+
+  private renderDiscord(val?: string | null) {
+    if (!val) return nothing;
+    if (/^https?:\/\//i.test(val)) {
+      return html`<a href=${val} target="_blank" rel="noopener">Discord ↗</a>`;
+    }
+    return html`<span>Discord: ${val}</span>`;
   }
 
   private renderRequest(r: AccRequest) {
@@ -213,36 +321,136 @@ export class MagesAdmin extends MagesPage {
   }
 
   private renderStaff() {
+    const meId = getSession()?.user.id;
     return html`<div class="staff-layout">
       <form class="panel stack-form" @submit=${this.createStaff}>
         <h2 style="font-size: var(--fs-lg)">${t('m.admin.newStaff')}</h2>
         <label><span class="field-label">${t('acc.contactName')}</span><input type="text" name="full_name" required minlength="2" /></label>
         <label><span class="field-label">${t('m.login.email')}</span><input type="email" name="email" required /></label>
-        <label><span class="field-label">${t('m.coach.country')}</span>
-          <select name="country_code" required>${COUNTRIES.map((c) => html`<option value=${c.code}>${countryName(c.code)}</option>`)}</select></label>
-        <label><span class="field-label">${t('m.admin.role')}</span>
-          <select name="role"><option value="coach">${t('m.admin.role.coach')}</option><option value="admin">${t('m.admin.role.admin')}</option></select></label>
-        <button class="btn accent block" type="submit">${t('m.admin.create')}</button>
+        <div class="two">
+          <label><span class="field-label">${t('m.coach.country')}</span>
+            <select name="country_code" required>${COUNTRIES.map((c) => html`<option value=${c.code}>${countryName(c.code)}</option>`)}</select></label>
+          <label><span class="field-label">${t('m.admin.role')}</span>
+            <select name="role"><option value="coach">${t('m.admin.role.coach')}</option><option value="admin">${t('m.admin.role.admin')}</option></select></label>
+        </div>
+        <label><span class="field-label">Thumbnail URL <span class="muted">(optional)</span></span>
+          <input type="url" name="avatar_url" placeholder="https://example.com/photo.jpg" /></label>
+        <label><span class="field-label">Phone number <span class="muted">(optional)</span></span>
+          <input type="tel" name="phone" maxlength="40" placeholder="+223 70 00 00 00" /></label>
+        <label><span class="field-label">Discord link <span class="muted">(optional)</span></span>
+          <input type="text" name="discord_url" maxlength="300" placeholder="https://discord.com/users/... or @handle" /></label>
+        <button class="btn accent block" type="submit" ?disabled=${this.busy}>${t('m.admin.create')}</button>
       </form>
       <section>
         ${this.notice ? html`<p class="msg ok" role="status" style="margin-top:0">${this.notice}</p>` : nothing}
         ${!this.staff
           ? html`<p class="muted">${t('m.loading')}</p>`
           : html`<div class="table-wrap"><table>
-              <thead><tr><th>${t('acc.contactName')}</th><th>${t('m.login.email')}</th><th>${t('m.coach.country')}</th>
+              <thead><tr><th>${t('acc.contactName')}</th><th>Contact</th><th>${t('m.coach.country')}</th>
                 <th>${t('m.admin.role')}</th><th>${t('m.coach.col.status')}</th><th></th></tr></thead>
-              <tbody>${this.staff.map((u) => html`<tr>
-                <td>${u.full_name}</td><td>${u.email}</td>
-                <td><waio-country-flag code=${u.country_code ?? ''}></waio-country-flag> ${u.country_code}</td>
-                <td>${u.role}</td>
-                <td><waio-badge tone=${u.status === 'active' ? 'success' : 'neutral'}>${t(`m.coach.st.${u.status}` as MessageKey)}</waio-badge></td>
-                <td>${u.status === 'active'
-                  ? html`<button class="btn sm danger" @click=${() => this.setStaffStatus(u, 'disabled')}>${t('m.coach.disable')}</button>`
-                  : html`<button class="btn sm secondary" @click=${() => this.setStaffStatus(u, 'active')}>${t('m.coach.enable')}</button>`}</td>
-              </tr>`)}</tbody>
+              <tbody>${this.staff.map((u) => {
+                const isSelf = u.id === meId;
+                return html`<tr>
+                  <td>
+                    <div class="staff-cell">
+                      <span class="avatar">
+                        ${u.avatar_url ? html`<img src=${u.avatar_url} alt="" loading="lazy" />` : this.initials(u.full_name)}
+                      </span>
+                      <div class="staff-meta">
+                        <span class="staff-name">${u.full_name}</span>
+                        ${u.discord_url ? html`<span class="staff-sub">${this.renderDiscord(u.discord_url)}</span>` : nothing}
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="staff-meta">
+                      <span>${u.email}</span>
+                      ${u.phone ? html`<span class="staff-sub">${u.phone}</span>` : nothing}
+                    </div>
+                  </td>
+                  <td style="white-space:nowrap"><waio-country-flag code=${u.country_code ?? ''}></waio-country-flag> ${u.country_code}</td>
+                  <td>${u.role}</td>
+                  <td><waio-badge tone=${u.status === 'active' ? 'success' : 'neutral'}>${t(`m.coach.st.${u.status}` as MessageKey)}</waio-badge></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="btn sm ghost" type="button" @click=${() => this.openEditStaff(u)}>Edit</button>
+                      ${!isSelf
+                        ? html`
+                            ${u.status === 'active'
+                              ? html`<button class="btn sm secondary" type="button" @click=${() => this.setStaffStatus(u, 'disabled')}>${t('m.coach.disable')}</button>`
+                              : html`<button class="btn sm secondary" type="button" @click=${() => this.setStaffStatus(u, 'active')}>${t('m.coach.enable')}</button>`}
+                            <button class="btn sm danger" type="button" @click=${() => (this.deletingStaff = u)}>Delete</button>
+                          `
+                        : nothing}
+                    </div>
+                  </td>
+                </tr>`;
+              })}</tbody>
             </table></div>`}
       </section>
+      ${this.renderStaffDialogs()}
     </div>`;
+  }
+
+  private renderStaffDialogs() {
+    const u = this.editingStaff;
+    const isSelf = u ? u.id === getSession()?.user.id : false;
+    const del = this.deletingStaff;
+    return html`
+      <waio-dialog ?open=${Boolean(u)} label="Edit staff account" @waio-close=${() => (this.editingStaff = null)}>
+        ${u
+          ? html`<form class="stack-form" @submit=${this.saveStaffEdit}>
+              <div class="avatar-preview-row">
+                <span class="avatar avatar-lg">
+                  ${this.editAvatarPreview ? html`<img src=${this.editAvatarPreview} alt="" />` : this.initials(u.full_name)}
+                </span>
+                <label style="flex:1"><span class="field-label">Thumbnail URL <span class="muted">(optional)</span></span>
+                  <input type="url" name="avatar_url" .value=${u.avatar_url ?? ''} placeholder="https://example.com/photo.jpg"
+                    @input=${(e: Event) => (this.editAvatarPreview = (e.target as HTMLInputElement).value.trim())} /></label>
+              </div>
+              <label><span class="field-label">${t('acc.contactName')}</span>
+                <input type="text" name="full_name" required minlength="2" .value=${u.full_name ?? ''} /></label>
+              <label><span class="field-label">${t('m.login.email')}</span>
+                <input type="email" name="email" required .value=${u.email ?? ''} /></label>
+              <div class="two">
+                <label><span class="field-label">${t('m.coach.country')}</span>
+                  <select name="country_code" required>
+                    ${COUNTRIES.map((c) => html`<option value=${c.code} ?selected=${c.code === u.country_code}>${countryName(c.code)}</option>`)}
+                  </select></label>
+                <label><span class="field-label">${t('m.admin.role')}</span>
+                  <select name="role" ?disabled=${isSelf}>
+                    <option value="coach" ?selected=${u.role === 'coach'}>${t('m.admin.role.coach')}</option>
+                    <option value="admin" ?selected=${u.role === 'admin'}>${t('m.admin.role.admin')}</option>
+                  </select></label>
+              </div>
+              ${!isSelf
+                ? html`<label><span class="field-label">${t('m.coach.col.status')}</span>
+                    <select name="status">
+                      <option value="active" ?selected=${u.status === 'active'}>${t('m.coach.st.active')}</option>
+                      <option value="disabled" ?selected=${u.status === 'disabled'}>${t('m.coach.st.disabled')}</option>
+                    </select></label>`
+                : nothing}
+              <label><span class="field-label">Phone number <span class="muted">(optional)</span></span>
+                <input type="tel" name="phone" maxlength="40" .value=${u.phone ?? ''} placeholder="+223 70 00 00 00" /></label>
+              <label><span class="field-label">Discord link <span class="muted">(optional)</span></span>
+                <input type="text" name="discord_url" maxlength="300" .value=${u.discord_url ?? ''} placeholder="https://discord.com/users/... or @handle" /></label>
+              <div class="dialog-actions">
+                <button class="btn ghost" type="button" @click=${() => (this.editingStaff = null)}>Cancel</button>
+                <button class="btn accent" type="submit" ?disabled=${this.busy}>Save changes</button>
+              </div>
+            </form>`
+          : nothing}
+      </waio-dialog>
+      <waio-dialog ?open=${Boolean(del)} label="Delete user permanently?" @waio-close=${() => (this.deletingStaff = null)}>
+        ${del
+          ? html`<p>Are you sure you want to permanently delete <strong>${del.full_name}</strong> (${del.email})? This cannot be undone.</p>
+              <div class="dialog-actions">
+                <button class="btn ghost" type="button" @click=${() => (this.deletingStaff = null)}>Cancel</button>
+                <button class="btn danger" type="button" ?disabled=${this.busy} @click=${this.confirmDeleteStaff}>Delete permanently</button>
+              </div>`
+          : nothing}
+      </waio-dialog>
+    `;
   }
 
   private renderStudents() {

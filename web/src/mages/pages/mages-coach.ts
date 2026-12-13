@@ -95,7 +95,8 @@ export class MagesCoach extends MagesPage {
       .bar span { display: block; height: 100%; background: var(--c-green); }
       .row-actions { display: flex; flex-wrap: wrap; gap: var(--sp-1); justify-content: flex-end; }
       .lessons { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-2) 0; }
-      code.code { font-family: var(--font-mono); font-size: var(--fs-md); letter-spacing: 0.05em; font-weight: 600; }
+      code.code { font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: 0.04em; font-weight: 600; white-space: nowrap; }
+      td code { white-space: nowrap; }
       .codes td { padding: var(--sp-2) var(--sp-3); }
       .dialog-actions { display: flex; gap: var(--sp-2); }
     `,

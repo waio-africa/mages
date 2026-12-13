@@ -14,6 +14,9 @@ export interface MagesUser {
   cohort?: string | null;
   email: string | null;
   status: string;
+  avatar_url?: string | null;
+  phone?: string | null;
+  discord_url?: string | null;
   must_change_password: boolean;
 }
 

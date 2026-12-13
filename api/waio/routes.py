@@ -86,6 +86,9 @@ def public_user(u: dict) -> dict:
         "cohort": u.get("cohort"),
         "email": u.get("email"),
         "status": u.get("status"),
+        "avatar_url": u.get("avatar_url"),
+        "phone": u.get("phone"),
+        "discord_url": u.get("discord_url"),
         "must_change_password": u.get("must_change_password", False),
         "demo": demo.ACTIVE.get(),  # sample account (separate database)
     }
@@ -512,11 +515,35 @@ async def delete_student(student_id: str, user: dict = Depends(require("coach", 
 
 
 # ─── Admin: coaches ───
+def _clean_optional_url(v: str | None, *, allow_handle: bool = False) -> str | None:
+    if v is None:
+        return None
+    s = v.strip()
+    if not s:
+        return None
+    low = s.lower()
+    if low.startswith(("http://", "https://")) or (not allow_handle and s.startswith("/")):
+        return s
+    if allow_handle and "://" not in s and not low.startswith("javascript:"):
+        return s
+    raise ValueError("must be an http(s) URL")
+
+
+def _clean_optional_text(v: str | None) -> str | None:
+    if v is None:
+        return None
+    s = v.strip()
+    return s or None
+
+
 class CoachCreate(BaseModel):
     email: str = Field(..., max_length=200)
     full_name: str = Field(..., min_length=2, max_length=120)
     country_code: str = Field(..., min_length=2, max_length=2)
     role: Literal["coach", "admin"] = "coach"
+    avatar_url: str | None = Field(default=None, max_length=500)
+    phone: str | None = Field(default=None, max_length=40)
+    discord_url: str | None = Field(default=None, max_length=300)
 
     @field_validator("email")
     @classmethod
@@ -525,6 +552,21 @@ class CoachCreate(BaseModel):
         if not EMAIL_RE.match(v):
             raise ValueError("invalid email address")
         return v
+
+    @field_validator("avatar_url")
+    @classmethod
+    def valid_avatar(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v, allow_handle=False)
+
+    @field_validator("phone")
+    @classmethod
+    def valid_phone(cls, v: str | None) -> str | None:
+        return _clean_optional_text(v)
+
+    @field_validator("discord_url")
+    @classmethod
+    def valid_discord(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v, allow_handle=True)
 
 
 @router.get("/admin/staff")
@@ -544,8 +586,11 @@ async def create_staff(body: CoachCreate, admin: dict = Depends(require("admin")
         "role": body.role,
         "status": "active",
         "email": body.email,
-        "full_name": body.full_name,
+        "full_name": body.full_name.strip(),
         "country_code": body.country_code.upper(),
+        "avatar_url": body.avatar_url,
+        "phone": body.phone,
+        "discord_url": body.discord_url,
         "password_hash": sec.hash_password(temp),
         "must_change_password": True,
         "created_at": now(),
@@ -571,18 +616,88 @@ async def admin_test_email(body: TestEmailIn, _: dict = Depends(require("admin")
 
 
 class StaffPatch(BaseModel):
-    status: Literal["active", "disabled"]
+    full_name: str | None = Field(default=None, min_length=2, max_length=120)
+    email: str | None = Field(default=None, max_length=200)
+    country_code: str | None = Field(default=None, min_length=2, max_length=2)
+    role: Literal["coach", "admin"] | None = None
+    status: Literal["active", "disabled"] | None = None
+    avatar_url: str | None = Field(default=None, max_length=500)
+    phone: str | None = Field(default=None, max_length=40)
+    discord_url: str | None = Field(default=None, max_length=300)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip().lower()
+        if not EMAIL_RE.match(v):
+            raise ValueError("invalid email address")
+        return v
+
+    @field_validator("avatar_url")
+    @classmethod
+    def valid_avatar(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v, allow_handle=False)
+
+    @field_validator("phone")
+    @classmethod
+    def valid_phone(cls, v: str | None) -> str | None:
+        return _clean_optional_text(v)
+
+    @field_validator("discord_url")
+    @classmethod
+    def valid_discord(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v, allow_handle=True)
 
 
 @router.patch("/admin/staff/{staff_id}")
 async def update_staff(staff_id: str, body: StaffPatch, admin: dict = Depends(require("admin"))):
-    if staff_id == admin["_id"]:
-        raise HTTPException(400, "You cannot change your own status.")
     demo.guard(staff_id)
-    res = await users().update_one({"_id": staff_id, "role": {"$in": ["coach", "admin"]}}, {"$set": {"status": body.status}})
-    if not res.matched_count:
+    existing = await users().find_one({"_id": staff_id, "role": {"$in": ["coach", "admin"]}})
+    if not existing:
         raise HTTPException(404, "Account not found.")
-    return {"id": staff_id, "status": body.status}
+    fields = body.model_fields_set
+    if staff_id == admin["_id"]:
+        if "status" in fields and body.status != existing.get("status"):
+            raise HTTPException(400, "You cannot change your own status.")
+        if "role" in fields and body.role != existing.get("role"):
+            raise HTTPException(400, "You cannot change your own role.")
+    updates: dict = {}
+    if "full_name" in fields and body.full_name is not None:
+        updates["full_name"] = body.full_name.strip()
+    if "email" in fields and body.email is not None:
+        if body.email != existing.get("email"):
+            if await users().find_one({"email": body.email, "_id": {"$ne": staff_id}}):
+                raise HTTPException(409, "An account with this email already exists.")
+        updates["email"] = body.email
+    if "country_code" in fields and body.country_code is not None:
+        updates["country_code"] = body.country_code.upper()
+    if "role" in fields and body.role is not None:
+        updates["role"] = body.role
+    if "status" in fields and body.status is not None:
+        updates["status"] = body.status
+    if "avatar_url" in fields:
+        updates["avatar_url"] = body.avatar_url
+    if "phone" in fields:
+        updates["phone"] = body.phone
+    if "discord_url" in fields:
+        updates["discord_url"] = body.discord_url
+    if updates:
+        await users().update_one({"_id": staff_id}, {"$set": updates})
+        existing = {**existing, **updates}
+    return public_user(existing)
+
+
+@router.delete("/admin/staff/{staff_id}")
+async def delete_staff(staff_id: str, admin: dict = Depends(require("admin"))):
+    if staff_id == admin["_id"]:
+        raise HTTPException(400, "You cannot delete your own account.")
+    demo.guard(staff_id)
+    res = await users().delete_one({"_id": staff_id, "role": {"$in": ["coach", "admin"]}})
+    if not res.deleted_count:
+        raise HTTPException(404, "Account not found.")
+    return {"deleted": staff_id}
 
 
 # ─── Admin: accreditation review ───
