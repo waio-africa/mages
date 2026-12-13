@@ -40,6 +40,7 @@ from waio import routes_content as waio_content  # noqa: E402
 from waio import routes_problems as waio_problems  # noqa: E402
 from waio import routes_planning as waio_planning  # noqa: E402
 from waio import routes_sync as waio_sync  # noqa: E402
+from waio import mailer as waio_mailer  # noqa: E402
 from waio.demo import DemoRouting  # noqa: E402
 
 # Demo accounts (…-DEMO-… codes, @demo.wafricanio.org) live in their own database.
@@ -113,7 +114,14 @@ async def submit_accreditation(payload: AccreditationRequest):
     doc = payload.model_dump(exclude={"company"})
     doc.update({"status": "pending", "created_at": datetime.utcnow()})
     await accreditation_collection.insert_one(doc)
-    return {"status": "received"}
+    mail_res = await waio_mailer.send_accreditation_receipt_email(
+        payload.email,
+        contact_name=payload.contact_name,
+        organisation=payload.organisation,
+        country_code=payload.country_code,
+        app_type=payload.type,
+    )
+    return {"status": "received", "email_sent": bool(mail_res.get("sent"))}
 
 
 static_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")

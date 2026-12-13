@@ -18,7 +18,7 @@ from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 
-from . import demo, security as sec
+from . import demo, mailer, security as sec
 
 router = APIRouter(prefix="/api")
 
@@ -327,6 +327,7 @@ class CodeBatch(BaseModel):
     track: Track
     count: int = Field(default=1, ge=1, le=50)
     names: list[str] = Field(default_factory=list, max_length=50)
+    emails: list[str] = Field(default_factory=list, max_length=50)
     cohort: str | None = Field(default=None, max_length=80)
     country_code: str | None = None
 
@@ -340,20 +341,28 @@ async def _new_code(country: str) -> tuple[str, str]:
     raise HTTPException(500, "Could not generate a unique code.")
 
 
+def _clean_email(raw: str | None) -> str | None:
+    v = (raw or "").strip().lower()
+    return v if v and EMAIL_RE.match(v) else None
+
+
 @router.post("/coach/codes", status_code=201)
 async def create_codes(body: CodeBatch, user: dict = Depends(require("coach", "admin"))):
     cc = scope_country(user, body.country_code)
     names = [" ".join(n.split()) for n in body.names if n.strip()]
     cohort = body.cohort.strip() if body.cohort and body.cohort.strip() else None
-    count = max(body.count, len(names))
+    count = max(body.count, len(names), len(body.emails))
     created = []
     for i in range(min(count, 50)):
         code, h = await _new_code(cc)
+        email = _clean_email(body.emails[i] if i < len(body.emails) else None)
+        full_name = names[i] if i < len(names) else None
         doc = {
             "_id": str(uuid.uuid4()),
             "role": "student",
             "status": "pending",
-            "full_name": names[i] if i < len(names) else None,
+            "full_name": full_name,
+            "email": email,
             "country_code": cc,
             "track": body.track,
             "cohort": cohort,
@@ -363,7 +372,11 @@ async def create_codes(body: CodeBatch, user: dict = Depends(require("coach", "a
             "created_by": user["_id"],
         }
         await users().insert_one(doc)
-        created.append({"id": doc["_id"], "full_name": doc["full_name"], "track": body.track, "cohort": cohort, "code": code})
+        mail_res = await mailer.send_student_code_email(email, full_name=full_name, code=code, track=body.track) if email else {"sent": False}
+        created.append({
+            "id": doc["_id"], "full_name": full_name, "email": email, "track": body.track,
+            "cohort": cohort, "code": code, "email_sent": bool(mail_res.get("sent")),
+        })
     return created
 
 
@@ -398,12 +411,15 @@ async def import_students_csv(
         if tr not in ("informatics", "ai"):
             tr = default_track
         coh = norm.get("cohort") or default_cohort.strip() or None
+        email = _clean_email(norm.get("email"))
         code, h = await _new_code(cc)
+        full_name = " ".join(name.split())
         doc = {
             "_id": str(uuid.uuid4()),
             "role": "student",
             "status": "pending",
-            "full_name": " ".join(name.split()),
+            "full_name": full_name,
+            "email": email,
             "country_code": cc,
             "track": tr,
             "cohort": coh,
@@ -413,7 +429,8 @@ async def import_students_csv(
             "created_by": user["_id"],
         }
         await users().insert_one(doc)
-        created.append({"id": doc["_id"], "full_name": doc["full_name"], "track": tr, "cohort": coh, "code": code})
+        mail_res = await mailer.send_student_code_email(email, full_name=full_name, code=code, track=tr) if email else {"sent": False}
+        created.append({"id": doc["_id"], "full_name": full_name, "email": email, "track": tr, "cohort": coh, "code": code, "email_sent": bool(mail_res.get("sent"))})
     if not created:
         raise HTTPException(422, "No valid student rows found (expected a 'full_name' or 'name' column).")
     return created
@@ -452,7 +469,12 @@ async def reset_code(student_id: str, user: dict = Depends(require("coach", "adm
     demo.guard(student["_id"])
     code, h = await _new_code(student["country_code"])
     await users().update_one({"_id": student["_id"]}, {"$set": {"code_hash": h, "code_hint": code[-4:]}})
-    return {"id": student["_id"], "code": code}
+    email = student.get("email")
+    mail_res = (
+        await mailer.send_student_code_email(email, full_name=student.get("full_name"), code=code, track=student.get("track") or "informatics", is_reset=True)
+        if email else {"sent": False}
+    )
+    return {"id": student["_id"], "code": code, "email_sent": bool(mail_res.get("sent"))}
 
 
 class StudentPatch(BaseModel):
@@ -460,6 +482,7 @@ class StudentPatch(BaseModel):
     track: Track | None = None
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     cohort: str | None = Field(default=None, max_length=80)
+    email: str | None = Field(default=None, max_length=200)
 
 
 @router.patch("/coach/students/{student_id}")
@@ -469,6 +492,8 @@ async def update_student(student_id: str, body: StudentPatch, user: dict = Depen
     changes = body.model_dump(exclude_unset=True)
     if "cohort" in changes:
         changes["cohort"] = (changes["cohort"] or "").strip() or None
+    if "email" in changes:
+        changes["email"] = _clean_email(changes["email"])
     if changes.get("status") == "active" and not student.get("activated_at"):
         changes["status"] = "pending"  # re-enabling a never-activated code
     if changes:
@@ -527,7 +552,22 @@ async def create_staff(body: CoachCreate, admin: dict = Depends(require("admin")
         "created_by": admin["_id"],
     }
     await users().insert_one(doc)
-    return {**public_user(doc), "temporary_password": temp}
+    mail_res = await mailer.send_staff_welcome_email(
+        body.email, full_name=body.full_name, role=body.role, country_code=body.country_code.upper(), temporary_password=temp,
+    )
+    return {**public_user(doc), "temporary_password": temp, "email_sent": bool(mail_res.get("sent"))}
+
+
+class TestEmailIn(BaseModel):
+    to: str = Field(default="root@wafricanio.org", max_length=200)
+    code: str = Field(default="ML-TEST-2027", max_length=64)
+
+
+@router.post("/admin/test-email")
+async def admin_test_email(body: TestEmailIn, _: dict = Depends(require("admin"))):
+    """Sends a sample HTML confirmation email to verify SMTP/Resend configuration."""
+    res = await mailer.send_student_code_email(body.to, full_name="WAIO Admin", code=body.code, track="informatics")
+    return res
 
 
 class StaffPatch(BaseModel):

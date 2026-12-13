@@ -21,6 +21,7 @@ import './mages-coach-sync';
 interface StudentRow {
   id: string;
   full_name: string | null;
+  email?: string | null;
   track: TrackId | null;
   cohort?: string | null;
   status: 'active' | 'pending' | 'disabled';
@@ -38,9 +39,11 @@ interface StudentOverview {
 interface NewCode {
   id: string;
   full_name: string | null;
+  email?: string | null;
   track: TrackId;
   cohort?: string | null;
   code: string;
+  email_sent?: boolean;
 }
 
 const STATUS_TONE = { active: 'success', pending: 'accent', disabled: 'neutral' } as const;
@@ -133,12 +136,19 @@ export class MagesCoach extends MagesPage {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
     const fd = new FormData(form);
-    const names = String(fd.get('names') ?? '').split('\n').map((n) => n.trim()).filter(Boolean);
+    const rawLines = String(fd.get('names') ?? '').split('\n').map((n) => n.trim()).filter(Boolean);
+    const names: string[] = [];
+    const emails: string[] = [];
+    for (const line of rawLines) {
+      const [namePart, emailPart] = line.split(',').map((s) => s.trim());
+      names.push(namePart);
+      emails.push(emailPart ?? '');
+    }
     const cohort = String(fd.get('cohort') ?? '').trim() || undefined;
     this.busy = true;
     try {
       this.codes = await api<NewCode[]>('/coach/codes', {
-        body: { track: fd.get('track'), count: Number(fd.get('count') || 1), names, cohort, country_code: this.countryCode },
+        body: { track: fd.get('track'), count: Number(fd.get('count') || 1), names, emails, cohort, country_code: this.countryCode },
       });
       this.copied = false;
       form.reset();
@@ -180,6 +190,7 @@ export class MagesCoach extends MagesPage {
         method: 'PATCH',
         body: {
           full_name: String(fd.get('full_name') ?? '').trim() || undefined,
+          email: String(fd.get('email') ?? '').trim() || null,
           track: String(fd.get('track') ?? ''),
           cohort: String(fd.get('cohort') ?? '').trim() || null,
         },
@@ -350,8 +361,8 @@ export class MagesCoach extends MagesPage {
             </select></label>
           <label><span class="field-label">${t('m.coach.cohort')}</span>
             <input type="text" name="cohort" placeholder="2027-team (optional)" /></label>
-          <label><span class="field-label">${t('m.coach.names')}</span>
-            <textarea name="names" rows="4" placeholder="Awa Keita&#10;Moussa Traoré"></textarea></label>
+          <label><span class="field-label">${t('m.coach.names')} (optional: Name, email@domain.org)</span>
+            <textarea name="names" rows="4" placeholder="Awa Keita, awa@example.org&#10;Moussa Traoré"></textarea></label>
           <label><span class="field-label">${t('m.coach.count')}</span>
             <input type="number" name="count" min="1" max="50" value="1" /></label>
           <button class="btn accent block" type="submit" ?disabled=${this.busy}>${this.busy ? t('m.loading') : t('m.coach.create')}</button>
@@ -429,7 +440,7 @@ export class MagesCoach extends MagesPage {
         <p class="msg info" style="margin-top:0">${t('m.coach.codesNote')}</p>
         <table class="codes">
           ${this.codes.map((c) => html`<tr><td>${c.full_name ?? '-'}</td><td>${t(`m.dash.track.${c.track}` as MessageKey)}</td>
-            <td><code class="code">${c.code}</code></td></tr>`)}
+            <td><code class="code">${c.code}</code>${c.email_sent ? html` <waio-badge tone="success">✉</waio-badge>` : nothing}</td></tr>`)}
         </table>
         <div slot="actions" class="dialog-actions">
           <button class="btn secondary" @click=${this.printCodes}>${t('m.coach.print')}</button>
@@ -442,6 +453,8 @@ export class MagesCoach extends MagesPage {
           ? html`<form class="stack-form" @submit=${this.saveEdit}>
               <label><span class="field-label">${t('m.coach.col.name')}</span>
                 <input type="text" name="full_name" .value=${this.editing.full_name ?? ''} minlength="2" /></label>
+              <label><span class="field-label">Email</span>
+                <input type="email" name="email" .value=${this.editing.email ?? ''} /></label>
               <label><span class="field-label">${t('m.coach.track')}</span>
                 <select name="track" .value=${this.editing.track ?? 'informatics'}>
                   <option value="informatics" ?selected=${this.editing.track === 'informatics'}>${t('m.dash.track.informatics')}</option>
