@@ -163,6 +163,7 @@ const en = {
   // Mages portal
   "m.nav.dashboard": "My lessons",
   "m.nav.students": "Students",
+  "m.nav.studio": "Studio",
   "m.nav.admin": "Administration",
   "m.nav.account": "Account",
   "m.nav.site": "WAIO website",

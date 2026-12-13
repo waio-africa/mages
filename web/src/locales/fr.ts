@@ -165,6 +165,7 @@ const fr: Messages = {
   // Mages portal
   "m.nav.dashboard": "Mes leçons",
   "m.nav.students": "Élèves",
+  "m.nav.studio": "Studio",
   "m.nav.admin": "Administration",
   "m.nav.account": "Compte",
   "m.nav.site": "Site de la WAIO",

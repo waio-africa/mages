@@ -17,14 +17,94 @@ const SNIPPETS: Record<string, string> = {
 };
 
 const STARTER_MD = `---
-title: New Lesson
-badge: Custom Unit
-lead: Short introduction to this lesson.
+title: Binary Search Fundamentals
+badge: Phase 1 · Week 2
+lead: Learn how to cut a sorted search space in half at every step in O(log n) time.
 ---
 
-## I. Introduction | Getting started
+## I. Core Idea | Divide and Conquer
 
-Write your lesson in Markdown. Use \`$O(n \\log n)$\` for math and fenced blocks for interactive exercises.
+When an array is sorted, you never need to check every element. Compare the middle element against your target and discard half of the remaining range on each step — reducing $O(n)$ scans to $O(\\log n)$.
+
+> [!spell] Authoring Tip
+> Replace this text with your own explanation. Use \`$...$\` for inline math, \`python run\` blocks for live Pyodide code, and \`quiz\` blocks for instant checks.
+
+## II. Interactive Python Sandbox
+
+Students can edit and run this block directly in their browser:
+
+\`\`\`python run
+def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        if arr[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print("Found 23 at index:", binary_search([4, 9, 15, 23, 42, 88], 23))
+\`\`\`
+
+## III. Quick Check
+
+\`\`\`quiz
+title: Complexity Check
+question: How many comparisons does binary search need in the worst case on 1,024 sorted elements?
+ok: Exact! Because 2^10 = 1,024, binary search finishes in at most 10–11 steps.
+err: Remember each step cuts the search range in half (log2 of 1024).
+- [ ] 512
+- [x] 10
+- [ ] 1,024
+\`\`\`
+`;
+
+const STARTER_AI_MD = `---
+title: Evaluating Classification Models
+badge: AI Track · Week 2
+lead: Understand train/validation splits, confusion matrices, and Macro F1 for imbalanced Olympiad datasets.
+---
+
+## I. Why Accuracy Alone Can Mislead
+
+In real-world AI Olympiad tasks (such as crop disease detection or medical triage), rare classes matter most. Macro F1 averages the $F_1$ score across every class equally:
+
+$$F_1 = \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$$
+
+> [!spell] Cloud GPU Tip
+> For large PyTorch models, link a **Google Colab** or **Kaggle** starter notebook in the **Problems** tab so students train on free GPUs and upload \`submission.csv\`.
+
+## II. Compute Macro F1 in the Browser
+
+\`\`\`python run
+y_true = [0, 0, 0, 1, 1, 2, 2]
+y_pred = [0, 0, 1, 1, 1, 2, 0]
+
+classes = sorted(set(y_true))
+f1s = []
+for c in classes:
+    tp = sum(1 for t, p in zip(y_true, y_pred) if t == c and p == c)
+    fp = sum(1 for t, p in zip(y_true, y_pred) if t != c and p == c)
+    fn = sum(1 for t, p in zip(y_true, y_pred) if t == c and p != c)
+    f1 = (2 * tp) / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+    f1s.append(f1)
+print(f"Macro F1 = {sum(f1s) / len(f1s):.3f}")
+\`\`\`
+
+## III. Concept Check
+
+\`\`\`quiz
+title: Metric Selection
+question: Which metric treats minority classes equally to majority classes in a 3-class problem?
+ok: Correct! Macro F1 computes F1 per class and takes the unweighted mean.
+err: Standard accuracy is dominated by the majority class.
+- [ ] Overall accuracy
+- [x] Macro F1 (f1_macro)
+- [ ] Training loss
+\`\`\`
 `;
 
 @customElement('mages-coach-lessons')
@@ -84,6 +164,26 @@ export class MagesCoachLessons extends LitElement {
     this.mdEn = STARTER_MD;
     this.mdFr = '';
     this.msg = null;
+  }
+
+  private loadStarter(kind: 'informatics' | 'ai') {
+    this.editingId = null;
+    this.track = kind;
+    this.unit = kind === 'ai' ? 'p1-w2' : 'p0-w2';
+    this.order = 100;
+    this.titleEn = kind === 'ai' ? 'Evaluating Classification Models' : 'Binary Search Fundamentals';
+    this.titleFr = kind === 'ai' ? 'Évaluer les modèles de classification' : 'Bases de la recherche binaire';
+    this.summaryEn =
+      kind === 'ai'
+        ? 'Hands-on guide to Macro F1, imbalanced datasets, and Colab/Kaggle workflows.'
+        : 'Divide-and-conquer search in O(log n) with interactive Python and quiz.';
+    this.status = 'draft';
+    this.visibility = 'country';
+    this.langTab = 'en';
+    this.mdEn = kind === 'ai' ? STARTER_AI_MD : STARTER_MD;
+    this.mdFr = '';
+    this.showPreview = true;
+    this.msg = { ok: true, text: `Loaded ${kind === 'ai' ? 'AI' : 'Informatics'} starter guide — customize and save when ready.` };
   }
 
   private async edit(id: string) {
@@ -168,6 +268,8 @@ export class MagesCoachLessons extends LitElement {
       <section>
         <div class="toolbar">
           <button class="btn sm accent" type="button" @click=${this.resetForm}>+ ${t('m.studio.newLesson')}</button>
+          <button class="btn sm ghost" type="button" @click=${() => this.loadStarter('informatics')}>Guide: Informatics</button>
+          <button class="btn sm ghost" type="button" @click=${() => this.loadStarter('ai')}>Guide: AI</button>
         </div>
         ${this.lessons.length === 0
           ? html`<p class="msg info">${t('m.studio.newLesson')}</p>`

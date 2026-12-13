@@ -39,7 +39,7 @@ function navFor(role: Role | undefined): NavItem[] {
     ];
   }
   if (role === 'coach') return [{ label: 'm.nav.students', href: href('students') }, ...compete, { label: 'm.nav.account', href: href('account') }];
-  if (role === 'admin') return [{ label: 'm.nav.admin', href: href('admin') }, ...compete, { label: 'm.nav.account', href: href('account') }];
+  if (role === 'admin') return [{ label: 'm.nav.admin', href: href('admin') }, { label: 'm.nav.studio', href: href('students') }, ...compete, { label: 'm.nav.account', href: href('account') }];
   return [];
 }
 
@@ -116,7 +116,7 @@ export class MagesApp extends LitElement {
         ? html`<mages-scoreboard .contestId=${contest[1]}></mages-scoreboard>`
         : html`<mages-contest .contestId=${contest[1]}></mages-contest>`;
     }
-    if (rel === 'students' && allow('coach')) return html`<mages-coach></mages-coach>`;
+    if (rel === 'students' && allow('coach', 'admin')) return html`<mages-coach></mages-coach>`;
     if (rel === 'admin' && allow('admin')) return html`<mages-admin></mages-admin>`;
     if (rel === 'account' && allow('coach', 'admin')) return html`<mages-account></mages-account>`;
     queueMicrotask(() => this.router.navigate(href(HOME[role]), true));
