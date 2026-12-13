@@ -231,6 +231,8 @@ export interface ProblemSummary {
   source?: 'builtin' | 'custom' | 'github';
   visibility?: Visibility;
   dataset_url?: string | null;
+  colab_url?: string | null;
+  kaggle_url?: string | null;
   metric?: string;
 }
 export interface ProblemDetail extends ProblemSummary {

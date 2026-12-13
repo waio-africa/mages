@@ -4,7 +4,7 @@ import { ApiError } from '../../lib/api';
 import type { TrackId } from '../../lib/curriculum';
 import { LocaleController, pick, t, type MessageKey } from '../../lib/i18n';
 import { parseLesson, type ParsedLesson } from '../../lib/lessons';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, getCustomLesson, listCustomLessons, type CustomLessonSummary, type Visibility } from '../session';
 import '../../components/waio-badge';
 import '../../components/lesson/waio-lesson';
@@ -51,14 +51,15 @@ export class MagesCoachLessons extends LitElement {
     forms,
     css`
       .layout { display: grid; gap: var(--sp-5); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 320px minmax(0, 1fr); } }
-      .item { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); margin-bottom: var(--sp-2); }
-      .item strong { flex: 1 1 160px; font-size: var(--fs-sm); }
-      .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-      .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
-      textarea.md { font-family: var(--font-mono); font-size: 0.85rem; min-height: 280px; }
-      .preview-box { border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--sp-4); background: var(--c-bg); margin-top: var(--sp-4); }
+      @media (min-width: 1020px) { .layout { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } }
+      .item { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); }
+      .item strong { flex: 1 1 160px; font-size: 14px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+      .snippets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      textarea.md { font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; min-height: 280px; }
+      .preview-box { border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--sp-5); background: var(--c-surface); margin-top: var(--sp-4); }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {
@@ -212,13 +213,17 @@ export class MagesCoachLessons extends LitElement {
           </div>
           <div>
             <div class="toolbar">
-              <button class="btn sm ${this.langTab === 'en' ? '' : 'ghost'}" type="button" @click=${() => (this.langTab = 'en')}>Markdown (EN)</button>
-              <button class="btn sm ${this.langTab === 'fr' ? '' : 'ghost'}" type="button" @click=${() => (this.langTab = 'fr')}>Markdown (FR)</button>
-              <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('quiz')}>+ Quiz</button>
-              <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('fill')}>+ Fill</button>
-              <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('python')}>+ Python</button>
-              <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('callout')}>+ Callout</button>
-              <button class="btn sm ghost" type="button" @click=${() => (this.showPreview = !this.showPreview)}>${t('m.studio.preview')}</button>
+              <div class="segmented" role="group" aria-label="Language">
+                <button type="button" aria-pressed=${this.langTab === 'en'} @click=${() => (this.langTab = 'en')}>English</button>
+                <button type="button" aria-pressed=${this.langTab === 'fr'} @click=${() => (this.langTab = 'fr')}>Français</button>
+              </div>
+              <div class="snippets">
+                <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('quiz')}>+ Quiz</button>
+                <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('fill')}>+ Fill</button>
+                <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('python')}>+ Python</button>
+                <button class="btn sm secondary" type="button" @click=${() => this.insertSnippet('callout')}>+ Callout</button>
+                <button class="btn sm ghost" type="button" @click=${() => (this.showPreview = !this.showPreview)}>${t('m.studio.preview')}</button>
+              </div>
             </div>
             <textarea class="md" .value=${this.langTab === 'en' ? this.mdEn : this.mdFr}
               @input=${(e: Event) => {

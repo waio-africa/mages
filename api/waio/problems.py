@@ -53,6 +53,8 @@ class Problem:
     visibility: str = "global"
     # Prediction-problem fields (only used when kind == "prediction")
     dataset_url: str | None = None
+    colab_url: str | None = None
+    kaggle_url: str | None = None
     metric: str = "accuracy"
     id_column: str = "id"
     target_column: str = "prediction"
@@ -81,7 +83,7 @@ class Problem:
             "source": self.source,
             "country_code": self.country_code,
             "visibility": self.visibility,
-            **({"dataset_url": self.dataset_url, "metric": self.metric} if self.kind == "prediction" else {}),
+            **({"dataset_url": self.dataset_url, "colab_url": self.colab_url, "kaggle_url": self.kaggle_url, "metric": self.metric} if self.kind == "prediction" else {}),
         }
 
     def public(self) -> dict:
@@ -102,6 +104,8 @@ class Problem:
         if self.kind == "prediction":
             base.update({
                 "dataset_url": self.dataset_url,
+                "colab_url": self.colab_url,
+                "kaggle_url": self.kaggle_url,
                 "metric": self.metric,
                 "id_column": self.id_column,
                 "target_column": self.target_column,
@@ -135,6 +139,8 @@ class Problem:
                 for s in self.subtasks
             ],
             "dataset_url": self.dataset_url,
+            "colab_url": self.colab_url,
+            "kaggle_url": self.kaggle_url,
             "metric": self.metric,
             "id_column": self.id_column,
             "target_column": self.target_column,
@@ -173,6 +179,8 @@ class Problem:
             country_code=doc.get("country_code"),
             visibility=doc.get("visibility", "country"),
             dataset_url=doc.get("dataset_url"),
+            colab_url=doc.get("colab_url"),
+            kaggle_url=doc.get("kaggle_url"),
             metric=doc.get("metric", "accuracy"),
             id_column=doc.get("id_column", "id"),
             target_column=doc.get("target_column", "prediction"),
@@ -287,6 +295,8 @@ def parse_problem_files(
         country_code=country_code,
         visibility=visibility,
         dataset_url=meta.get("dataset_url"),
+        colab_url=meta.get("colab_url"),
+        kaggle_url=meta.get("kaggle_url"),
         metric=str(meta.get("metric", "accuracy")).lower(),
         id_column=str(meta.get("id_column", "id")),
         target_column=str(meta.get("target_column", "prediction")),

@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { LocaleController, t, type MessageKey } from '../../lib/i18n';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, apiDownload, apiUpload, listResources, type ResourceItem } from '../session';
 import '../../components/waio-badge';
 
@@ -18,13 +18,13 @@ export class MagesCoachResources extends LitElement {
     ...shared,
     forms,
     css`
-      .layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 360px minmax(0, 1fr); } }
-      .mode { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); margin-bottom: var(--sp-2); }
-      .row .info { flex: 1 1 220px; }
-      .row small { color: var(--c-text-muted); display: block; }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; }
+      @media (min-width: 1020px) { .layout { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); }
+      .row .info { flex: 1 1 220px; min-width: 0; }
+      .row small { color: var(--c-text-muted); display: block; margin-top: 2px; overflow-wrap: anywhere; }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {
@@ -81,9 +81,9 @@ export class MagesCoachResources extends LitElement {
     void this.i18n;
     return html`<div class="layout">
       <form class="panel stack-form" @submit=${this.onSubmit}>
-        <div class="mode">
-          <button class="btn sm ${this.mode === 'file' ? '' : 'ghost'}" type="button" @click=${() => (this.mode = 'file')}>${t('m.studio.uploadFile')}</button>
-          <button class="btn sm ${this.mode === 'link' ? '' : 'ghost'}" type="button" @click=${() => (this.mode = 'link')}>${t('m.studio.addLink')}</button>
+        <div class="segmented" role="group" aria-label="Resource type">
+          <button type="button" aria-pressed=${this.mode === 'file'} @click=${() => (this.mode = 'file')}>${t('m.studio.uploadFile')}</button>
+          <button type="button" aria-pressed=${this.mode === 'link'} @click=${() => (this.mode = 'link')}>${t('m.studio.addLink')}</button>
         </div>
         <label><span class="field-label">Title</span><input type="text" name="title" required maxlength="200" /></label>
         <label><span class="field-label">Description</span><input type="text" name="description" maxlength="500" /></label>

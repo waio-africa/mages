@@ -55,6 +55,8 @@ class ProblemIn(BaseModel):
     subtasks: list[SubtaskIn] = Field(default_factory=list)
     # Prediction problem fields
     dataset_url: str | None = Field(default=None, max_length=2000)
+    colab_url: str | None = Field(default=None, max_length=2000)
+    kaggle_url: str | None = Field(default=None, max_length=2000)
     metric: str = "accuracy"
     id_column: str = Field(default="id", max_length=64)
     target_column: str = Field(default="prediction", max_length=64)
@@ -122,6 +124,8 @@ def _build_problem(body: ProblemIn, user: dict, country_code: str | None) -> Pro
         country_code=country_code,
         visibility=resolve_visibility(body.visibility, user),
         dataset_url=body.dataset_url,
+        colab_url=body.colab_url,
+        kaggle_url=body.kaggle_url,
         metric=body.metric.lower(),
         id_column=body.id_column,
         target_column=body.target_column,

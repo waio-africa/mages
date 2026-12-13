@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { LocaleController, pick, t } from '../../lib/i18n';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, apiDownload, apiUpload, listPlans, type TrainingPlan } from '../session';
 import '../../components/waio-badge';
 
@@ -18,15 +18,16 @@ export class MagesCoachPlanning extends LitElement {
     ...shared,
     forms,
     css`
-      .layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 360px minmax(0, 1fr); } }
-      .card { border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); padding: var(--sp-4); margin-bottom: var(--sp-3); }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; }
+      @media (min-width: 1020px) { .layout { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+      .card { padding: var(--sp-4); margin-bottom: var(--sp-3); }
       .head { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
       .head strong { flex: 1 1 180px; }
-      table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: var(--sp-3); }
-      th, td { text-align: left; padding: var(--sp-2); border-bottom: 1px solid var(--c-border); vertical-align: top; }
-      th { background: var(--c-surface-2); }
+      table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: var(--sp-3); }
+      th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+      th { background: var(--c-surface-2); font-weight: 600; }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {

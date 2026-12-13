@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { LocaleController, pick, t, type MessageKey } from '../../lib/i18n';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, apiUpload, type ProblemSummary } from '../session';
 import '../../components/waio-badge';
 
@@ -18,13 +18,13 @@ export class MagesCoachProblems extends LitElement {
     ...shared,
     forms,
     css`
-      .layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 420px minmax(0, 1fr); } }
-      .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); margin-bottom: var(--sp-2); }
-      .row strong { flex: 1 1 200px; }
-      textarea { font-family: var(--font-mono); font-size: 0.85rem; }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; }
+      @media (min-width: 1040px) { .layout { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); } }
+      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); }
+      .row strong { flex: 1 1 200px; min-width: 0; }
+      textarea { font-family: var(--font-mono); font-size: 13.5px; }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {
@@ -54,6 +54,8 @@ export class MagesCoachProblems extends LitElement {
       if (this.kind === 'prediction') {
         Object.assign(base, {
           dataset_url: String(fd.get('dataset_url') ?? '').trim() || null,
+          colab_url: String(fd.get('colab_url') ?? '').trim() || null,
+          kaggle_url: String(fd.get('kaggle_url') ?? '').trim() || null,
           metric: String(fd.get('metric') ?? 'accuracy'),
           sample_submission: String(fd.get('sample_submission') ?? ''),
           ground_truth_csv: String(fd.get('ground_truth_csv') ?? ''),
@@ -136,6 +138,10 @@ export class MagesCoachProblems extends LitElement {
           ${this.kind === 'prediction'
             ? html`
                 <label><span class="field-label">${t('m.studio.datasetUrl')}</span><input type="url" name="dataset_url" placeholder="https://huggingface.co/datasets/..." /></label>
+                <div class="two">
+                  <label><span class="field-label">Google Colab starter (optional)</span><input type="url" name="colab_url" placeholder="https://colab.research.google.com/..." /></label>
+                  <label><span class="field-label">Kaggle notebook (optional)</span><input type="url" name="kaggle_url" placeholder="https://www.kaggle.com/code/..." /></label>
+                </div>
                 <label><span class="field-label">${t('m.studio.metric')}</span>
                   <select name="metric">
                     <option value="accuracy">accuracy</option>

@@ -4,7 +4,7 @@ import { ApiError } from '../../lib/api';
 import { countryName } from '../../lib/format';
 import { LocaleController, pick, t } from '../../lib/i18n';
 import { COUNTRIES } from '../../lib/site';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, href, listContests, listProblems, type Contest, type ProblemSummary } from '../session';
 import { fmtDateTime } from './mages-contests';
 import '../../components/waio-badge';
@@ -26,17 +26,17 @@ export class MagesAdminContests extends LitElement {
     ...shared,
     forms,
     css`
-      .layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 380px minmax(0, 1fr); } }
-      h2 { font-size: var(--fs-lg); }
-      .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-      .checks { display: grid; gap: 4px; font-size: var(--fs-sm); max-height: 220px; overflow: auto; border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-3); }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; }
+      @media (min-width: 1020px) { .layout { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } }
+      .checks { display: grid; gap: 6px; font-size: 14px; max-height: 220px; overflow: auto; border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-3); background: var(--c-bg); }
       .checks label { display: flex; gap: var(--sp-2); align-items: center; }
-      .order { font-size: var(--fs-xs); color: var(--c-accent-text); font-weight: 700; min-width: 1.5em; }
-      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); margin-bottom: var(--sp-2); }
-      .row strong { flex: 1 1 200px; }
-      .meta { font-size: var(--fs-sm); color: var(--c-text-muted); }
+      .checks input { width: auto; min-height: auto; }
+      .order { font-size: var(--fs-xs); color: var(--c-primary); font-weight: 700; min-width: 1.4em; }
+      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); }
+      .row strong { flex: 1 1 200px; min-width: 0; }
+      .meta { font-size: 13px; color: var(--c-text-muted); }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {

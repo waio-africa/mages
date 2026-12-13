@@ -58,6 +58,7 @@ export class MagesProblem extends MagesPage {
   @state() private history: Submission[] = [];
   @state() private busy = false;
   @state() private error = '';
+  @state() private copiedStarter = false;
   @query('waio-code-editor') private editor?: WaioCodeEditor;
   private timer?: number;
 
@@ -99,6 +100,12 @@ export class MagesProblem extends MagesPage {
       .history td { padding: var(--sp-2); border-bottom: 1px solid var(--c-border); }
       .sample-out { margin-top: var(--sp-2); font-size: var(--fs-sm); }
       .sample-out pre { background: var(--c-surface-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-sm); font: 0.85rem var(--font-mono); white-space: pre-wrap; margin: 4px 0 0; }
+      .ai-launch {
+        display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center;
+        padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-4);
+        background: var(--c-primary-soft); border: 1px solid color-mix(in srgb, var(--c-primary) 22%, var(--c-border));
+        border-radius: var(--radius-md);
+      }
     `,
   ];
 
@@ -195,6 +202,29 @@ export class MagesProblem extends MagesPage {
     }
   }
 
+  private colabHref(p: ProblemDetail): string {
+    const raw = (p.colab_url || '').trim();
+    if (raw) {
+      const gh = raw.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+\.ipynb)$/);
+      return gh ? `https://colab.research.google.com/github/${gh[1]}/blob/${gh[2]}` : raw;
+    }
+    return 'https://colab.research.google.com/#create=true';
+  }
+
+  private async copyAiStarter(p: ProblemDetail) {
+    const idCol = p.id_column ?? 'id';
+    const targetCol = p.target_column ?? 'prediction';
+    const dsLine = p.dataset_url ? `# Dataset: ${p.dataset_url}\n` : '';
+    const snippet = `${dsLine}import pandas as pd\n\n# 1. Load your dataset and train your model\n# 2. Build predictions matching (${idCol}, ${targetCol})\nsub = pd.DataFrame({\n    "${idCol}": [1, 2],\n    "${targetCol}": [0, 1],\n})\nsub.to_csv("submission.csv", index=False)\nprint("Saved submission.csv — upload it to Mages!")\n`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      this.copiedStarter = true;
+      setTimeout(() => (this.copiedStarter = false), 2500);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
+
   private async show(id: string) {
     this.current = await getSubmission(id);
   }
@@ -252,8 +282,15 @@ export class MagesProblem extends MagesPage {
             ? html`<waio-badge tone="primary">AI · ${p.metric ?? 'accuracy'}</waio-badge>`
             : html`<span>${t('p.limits', { time: p.time_limit_ms / 1000, mem: p.memory_mb })} · ${t('p.pyNote')}</span>`}
         </div>
-        ${p.kind === 'prediction' && p.dataset_url
-          ? html`<p><a class="btn accent sm" href=${p.dataset_url} target="_blank" rel="noopener">${t('p.openDataset')} ↗</a></p>`
+        ${p.kind === 'prediction'
+          ? html`<div class="ai-launch">
+              ${p.dataset_url ? html`<a class="btn accent sm" href=${p.dataset_url} target="_blank" rel="noopener">${t('p.openDataset')} ↗</a>` : nothing}
+              <a class="btn secondary sm" href=${this.colabHref(p)} target="_blank" rel="noopener">Open in Google Colab ↗</a>
+              <a class="btn secondary sm" href=${p.kaggle_url || 'https://www.kaggle.com/code'} target="_blank" rel="noopener">Open in Kaggle ↗</a>
+              <button class="btn ghost sm" type="button" @click=${() => this.copyAiStarter(p)}>
+                ${this.copiedStarter ? '✓ Copied starter snippet' : 'Copy Colab starter'}
+              </button>
+            </div>`
           : nothing}
         <div class="prose">${unsafeHTML(createLessonMarked().parse(statement, { async: false }) as string)}</div>
         ${p.kind === 'prediction'

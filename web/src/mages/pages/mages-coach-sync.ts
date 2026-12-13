@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { LocaleController, t } from '../../lib/i18n';
-import { forms, shared } from '../../styles/shared';
+import { forms, magesMinimal, shared } from '../../styles/shared';
 import { api, getSession, type SyncSource } from '../session';
 import '../../components/waio-badge';
 
@@ -17,13 +17,14 @@ export class MagesCoachSync extends LitElement {
     ...shared,
     forms,
     css`
-      .layout { display: grid; gap: var(--sp-6); align-items: start; }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 360px minmax(0, 1fr); } }
-      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); margin-bottom: var(--sp-2); }
-      .row .info { flex: 1 1 220px; }
-      .row small { color: var(--c-text-muted); display: block; }
-      pre { background: var(--c-surface-2); padding: var(--sp-3); border-radius: var(--radius-sm); font: 0.8rem/1.4 var(--font-mono); overflow-x: auto; }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; }
+      @media (min-width: 1020px) { .layout { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+      .row { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); }
+      .row .info { flex: 1 1 220px; min-width: 0; }
+      .row small { color: var(--c-text-muted); display: block; margin-top: 2px; }
+      pre { background: var(--c-surface-2); padding: 12px 14px; border-radius: var(--radius-sm); font: 13px/1.45 var(--font-mono); overflow-x: auto; margin: 10px 0; }
     `,
+    magesMinimal,
   ];
 
   connectedCallback() {

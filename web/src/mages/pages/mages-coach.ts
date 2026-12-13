@@ -79,11 +79,11 @@ export class MagesCoach extends MagesPage {
       .head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); }
       .head h1 { font-size: var(--fs-2xl); margin: 0; }
       .head waio-country-flag { font-size: 1.6rem; }
-      .layout { display: grid; gap: var(--sp-6); align-items: start; margin-top: var(--sp-4); }
-      @media (min-width: 1000px) { .layout { grid-template-columns: 300px minmax(0, 1fr); } }
-      .panel h2 { font-size: var(--fs-lg); }
+      .layout { display: grid; gap: var(--sp-5); align-items: start; margin-top: var(--sp-2); }
+      @media (min-width: 1040px) { .layout { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } }
+      .panel h2 { font-size: 16px; }
       .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
-      .toolbar input, .toolbar select { max-width: 200px; }
+      .toolbar input, .toolbar select { width: auto; min-width: 150px; min-height: 36px; padding: 6px 10px; font-size: 13.5px; }
       .filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
       .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-md); background: var(--c-surface); }
       table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }

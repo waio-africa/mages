@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { t } from '../../lib/i18n';
@@ -7,11 +7,10 @@ import { signIn } from '../session';
 import { MagesPage } from './mages-page';
 import '../../components/waio-logo';
 import '../../components/waio-tabs';
-import '../../components/waio-pattern';
 
 type Mode = 'code' | 'activate' | 'staff';
 
-/** Sign-in: access code, first-time activation, or coach/admin email + password. */
+/** Minimalist Material Design 3 sign-in sheet: access code, activation, or coach/admin login. */
 @customElement('mages-login')
 export class MagesLogin extends MagesPage {
   @state() private mode: Mode = 'code';
@@ -24,30 +23,28 @@ export class MagesLogin extends MagesPage {
     forms,
     css`
       .wrap {
-        max-width: var(--container); margin: 0 auto; padding: var(--sp-8) var(--gutter);
-        display: grid; gap: var(--sp-7); align-items: center;
+        max-width: 480px; margin: 0 auto; padding: clamp(32px, 6vh, 64px) var(--gutter);
+        display: flex; flex-direction: column; gap: var(--sp-5);
       }
-      @media (min-width: 960px) { .wrap { grid-template-columns: 1.1fr 1fr; } }
-      .intro waio-logo { font-size: 1.1rem; margin-bottom: var(--sp-5); max-width: 100%; }
-      @media (max-width: 575px) { .intro waio-logo { font-size: 0.8rem; } }
-      .intro h1 { font-size: var(--fs-3xl); }
-      .intro .lead { font-size: var(--fs-lg); color: var(--c-text-muted); max-width: 52ch; }
-      .points { list-style: none; padding: 0; margin: var(--sp-5) 0; display: grid; gap: var(--sp-3); }
-      .points li { display: flex; gap: var(--sp-3); align-items: center; }
-      .points .n {
-        flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
-        background: var(--c-accent-soft); color: var(--c-accent-text); font-weight: var(--fw-bold);
+      .brand-head { display: flex; flex-direction: column; gap: var(--sp-2); }
+      .brand-head waio-logo { font-size: 0.95rem; margin-bottom: var(--sp-1); }
+      .brand-head h1 { margin: 0; font-size: clamp(24px, 3vw, 28px); font-weight: 700; letter-spacing: -0.025em; }
+      .brand-head p { margin: 0; font-size: 15px; color: var(--c-text-muted); line-height: 1.5; }
+      .card {
+        background: var(--c-surface); border: 1px solid var(--c-border);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: var(--sp-5);
       }
-      .credit { font-size: var(--fs-sm); font-style: italic; color: var(--c-text-muted); }
-      .card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; }
-      .card-body { padding: var(--sp-5); }
-      @media (min-width: 640px) { .card-body { padding: var(--sp-6); } }
-      .hint-box { font-size: var(--fs-sm); color: var(--c-text-muted); margin-top: var(--sp-5); }
+      @media (min-width: 560px) { .card { padding: var(--sp-6); } }
+      .hint-box {
+        font-size: 13.5px; color: var(--c-text-muted); margin: var(--sp-5) 0 0;
+        padding-top: var(--sp-4); border-top: 1px solid var(--c-border); line-height: 1.5;
+      }
       .pw-wrap { position: relative; display: flex; align-items: center; }
       .pw-wrap input { padding-right: 4.5rem; width: 100%; }
       .pw-toggle {
         position: absolute; right: 6px; border: 0; background: transparent; color: var(--c-text-muted);
-        font: inherit; font-size: var(--fs-xs); font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+        font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+        transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
       }
       .pw-toggle:hover { color: var(--c-text); background: var(--c-surface-2); }
     `,
@@ -81,9 +78,9 @@ export class MagesLogin extends MagesPage {
     return html`<form class="stack-form" @submit=${this.submit}>
       ${mode === 'staff'
         ? html`
-            <p class="muted">${t('m.login.staffHint')}</p>
+            <p class="muted" style="margin:0;font-size:14px">${t('m.login.staffHint')}</p>
             <label><span class="field-label">${t('m.login.email')}</span>
-              <input type="email" name="email" required autocomplete="username" /></label>
+              <input type="email" name="email" required autocomplete="username" placeholder="coach@wafricanio.org" /></label>
             <label><span class="field-label">${t('m.login.password')}</span>
               <div class="pw-wrap">
                 <input type=${this.showPassword ? 'text' : 'password'} name="password" required autocomplete="current-password" />
@@ -91,7 +88,7 @@ export class MagesLogin extends MagesPage {
                   @click=${() => (this.showPassword = !this.showPassword)}>${this.showPassword ? 'Hide' : 'Show'}</button>
               </div></label>`
         : html`
-            ${mode === 'activate' ? html`<p class="muted">${t('m.login.activateHint')}</p>` : null}
+            ${mode === 'activate' ? html`<p class="muted" style="margin:0;font-size:14px">${t('m.login.activateHint')}</p>` : nothing}
             <label><span class="field-label">${t('m.login.code')}</span>
               <input class="code-input" type="text" name="code" required minlength="4" maxlength="64"
                 autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ML-XXXX-XXXX" />
@@ -99,9 +96,9 @@ export class MagesLogin extends MagesPage {
             ${mode === 'activate'
               ? html`<label><span class="field-label">${t('m.login.fullName')}</span>
                   <input type="text" name="full_name" required minlength="2" maxlength="120" autocomplete="name" /></label>`
-              : null}`}
+              : nothing}`}
       <button class="btn accent block" type="submit" ?disabled=${this.busy}>${this.busy ? t('m.loading') : submit}</button>
-      <div role="alert">${this.error ? html`<p class="msg err">${this.error}</p>` : null}</div>
+      ${this.error ? html`<p class="msg err" role="alert">${this.error}</p>` : nothing}
     </form>`;
   }
 
@@ -109,26 +106,17 @@ export class MagesLogin extends MagesPage {
     const modes: Mode[] = ['code', 'activate', 'staff'];
     const labels = { code: t('m.login.tabSignIn'), activate: t('m.login.tabActivate'), staff: t('m.login.tabStaff') };
     return html`<div class="wrap">
-      <section class="intro">
+      <header class="brand-head">
         <waio-logo product="mages"></waio-logo>
         <h1>${t('m.login.title')}</h1>
-        <p class="lead">${t('m.login.lead')}</p>
-        <ul class="points">
-          ${(['m.login.point1', 'm.login.point2', 'm.login.point3'] as const).map(
-            (k, i) => html`<li><span class="n">${i + 1}</span>${t(k)}</li>`,
-          )}
-        </ul>
-        <p class="credit">${t('mages.credit')}</p>
-      </section>
+        <p>${t('m.login.lead')}</p>
+      </header>
       <section class="card">
-        <waio-pattern variant="band"></waio-pattern>
-        <div class="card-body">
-          <waio-tabs .selected=${modes.indexOf(this.mode)}
-            @waio-tab-change=${(e: CustomEvent<number>) => { this.mode = modes[e.detail]; this.error = ''; }}>
-            ${modes.map((m) => html`<div label=${labels[m]}>${this.mode === m ? this.form(m) : null}</div>`)}
-          </waio-tabs>
-          <p class="hint-box">${t('m.login.noCode')}</p>
-        </div>
+        <waio-tabs .selected=${modes.indexOf(this.mode)}
+          @waio-tab-change=${(e: CustomEvent<number>) => { this.mode = modes[e.detail]; this.error = ''; }}>
+          ${modes.map((m) => html`<div label=${labels[m]}>${this.mode === m ? this.form(m) : nothing}</div>`)}
+        </waio-tabs>
+        <p class="hint-box">${t('m.login.noCode')}</p>
       </section>
     </div>`;
   }

@@ -19,20 +19,23 @@ export class WaioTabs extends LitElement {
     css`
     :host { display: block; }
     [role='tablist'] {
-      display: flex; gap: var(--sp-1); overflow-x: auto; border-bottom: 1px solid var(--c-border);
-      scrollbar-width: thin;
+      display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--c-border);
+      scrollbar-width: none; padding-bottom: 0;
     }
+    [role='tablist']::-webkit-scrollbar { display: none; }
     button {
-      position: relative; padding: 0.7em 1.1em; border: 0; background: none; cursor: pointer; white-space: nowrap;
-      font: inherit; font-weight: var(--fw-medium); color: var(--c-text-muted);
+      position: relative; padding: 10px 16px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+      font: inherit; font-size: 14px; font-weight: var(--fw-medium); color: var(--c-text-muted);
+      border-radius: 8px 8px 0 0;
+      transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
     }
-    button:hover { color: var(--c-text); }
+    button:hover { color: var(--c-text); background: var(--c-surface-2); }
     button[aria-selected='true'] { color: var(--c-primary); font-weight: var(--fw-semibold); }
     button[aria-selected='true']::after {
-      content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: -1px; height: 3px;
-      background: var(--c-accent); border-radius: 2px 2px 0 0;
+      content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2.5px;
+      background: var(--c-primary); border-radius: 3px 3px 0 0;
     }
-    button:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -3px; }
+    button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
     .panels { padding-top: var(--sp-5); }
   `,
   ];
