@@ -11,11 +11,17 @@ import { MagesPage } from './mages-page';
 export class MagesAccount extends MagesPage {
   @state() private msg: { ok: boolean; text: string } | null = null;
   @state() private busy = false;
+  @state() private showPasswords = false;
 
   static styles = [
     ...MagesPage.styles,
     forms,
-    css`.wrap { max-width: 520px; margin: 0 auto; padding: var(--sp-7) var(--gutter); } h1 { font-size: var(--fs-2xl); }`,
+    css`
+      .wrap { max-width: 520px; margin: 0 auto; padding: var(--sp-7) var(--gutter); }
+      h1 { font-size: var(--fs-2xl); }
+      .show-row { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--c-text-muted); cursor: pointer; }
+      .show-row input { width: auto; }
+    `,
   ];
 
   protected pageTitle() {
@@ -53,11 +59,15 @@ export class MagesAccount extends MagesPage {
       <form class="panel stack-form" @submit=${this.submit} style="margin-top: var(--sp-5)">
         <input type="email" name="username" autocomplete="username" .value=${user?.email ?? ''} hidden />
         <label><span class="field-label">${t('m.account.current')}</span>
-          <input type="password" name="current" required autocomplete="current-password" /></label>
+          <input type=${this.showPasswords ? 'text' : 'password'} name="current" required autocomplete="current-password" /></label>
         <label><span class="field-label">${t('m.account.new')}</span>
-          <input type="password" name="new" required minlength="10" autocomplete="new-password" /></label>
+          <input type=${this.showPasswords ? 'text' : 'password'} name="new" required minlength="10" autocomplete="new-password" /></label>
         <label><span class="field-label">${t('m.account.repeat')}</span>
-          <input type="password" name="repeat" required minlength="10" autocomplete="new-password" /></label>
+          <input type=${this.showPasswords ? 'text' : 'password'} name="repeat" required minlength="10" autocomplete="new-password" /></label>
+        <label class="show-row">
+          <input type="checkbox" .checked=${this.showPasswords} @change=${(e: Event) => (this.showPasswords = (e.target as HTMLInputElement).checked)} />
+          <span>Show passwords</span>
+        </label>
         <button class="btn accent" type="submit" ?disabled=${this.busy}>${t('m.account.save')}</button>
         ${this.msg ? html`<p class="msg ${this.msg.ok ? 'ok' : 'err'}" role="status">${this.msg.text}</p>` : nothing}
       </form>

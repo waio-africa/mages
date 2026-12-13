@@ -17,6 +17,7 @@ export class MagesLogin extends MagesPage {
   @state() private mode: Mode = 'code';
   @state() private busy = false;
   @state() private error = '';
+  @state() private showPassword = false;
 
   static styles = [
     ...MagesPage.styles,
@@ -42,6 +43,13 @@ export class MagesLogin extends MagesPage {
       .card-body { padding: var(--sp-5); }
       @media (min-width: 640px) { .card-body { padding: var(--sp-6); } }
       .hint-box { font-size: var(--fs-sm); color: var(--c-text-muted); margin-top: var(--sp-5); }
+      .pw-wrap { position: relative; display: flex; align-items: center; }
+      .pw-wrap input { padding-right: 4.5rem; width: 100%; }
+      .pw-toggle {
+        position: absolute; right: 6px; border: 0; background: transparent; color: var(--c-text-muted);
+        font: inherit; font-size: var(--fs-xs); font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+      }
+      .pw-toggle:hover { color: var(--c-text); background: var(--c-surface-2); }
     `,
   ];
 
@@ -77,7 +85,11 @@ export class MagesLogin extends MagesPage {
             <label><span class="field-label">${t('m.login.email')}</span>
               <input type="email" name="email" required autocomplete="username" /></label>
             <label><span class="field-label">${t('m.login.password')}</span>
-              <input type="password" name="password" required autocomplete="current-password" /></label>`
+              <div class="pw-wrap">
+                <input type=${this.showPassword ? 'text' : 'password'} name="password" required autocomplete="current-password" />
+                <button class="pw-toggle" type="button" aria-pressed=${this.showPassword}
+                  @click=${() => (this.showPassword = !this.showPassword)}>${this.showPassword ? 'Hide' : 'Show'}</button>
+              </div></label>`
         : html`
             ${mode === 'activate' ? html`<p class="muted">${t('m.login.activateHint')}</p>` : null}
             <label><span class="field-label">${t('m.login.code')}</span>
