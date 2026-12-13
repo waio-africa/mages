@@ -97,16 +97,18 @@ def _send_smtp_sync(to: str, subject: str, html_body: str, text_body: str) -> No
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
 
+    local_host = os.getenv("SMTP_HELO_HOST", "mages.wafricanio.org").strip() or "mages.wafricanio.org"
+
     if use_ssl:
-        with smtplib.SMTP_SSL(host, port, timeout=15) as server:
+        with smtplib.SMTP_SSL(host, port, local_hostname=local_host, timeout=15) as server:
             if user:
                 server.login(user, password)
             server.send_message(msg)
     else:
-        with smtplib.SMTP(host, port, timeout=15) as server:
-            server.ehlo()
+        with smtplib.SMTP(host, port, local_hostname=local_host, timeout=15) as server:
+            server.ehlo(local_host)
             server.starttls()
-            server.ehlo()
+            server.ehlo(local_host)
             if user:
                 server.login(user, password)
             server.send_message(msg)
