@@ -3,20 +3,23 @@ import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { forms } from '../../styles/shared';
-import { signIn } from '../session';
+import { api, signIn } from '../session';
 import { MagesPage } from './mages-page';
 import '../../components/waio-logo';
 import '../../components/waio-tabs';
 
 type Mode = 'code' | 'activate' | 'staff';
 
-/** Minimalist Material Design 3 sign-in sheet: access code, activation, or coach/admin login. */
+/** Minimalist Material Design 3 sign-in sheet: access code, activation, coach/admin login, and password reset. */
 @customElement('mages-login')
 export class MagesLogin extends MagesPage {
   @state() private mode: Mode = 'code';
   @state() private busy = false;
   @state() private error = '';
+  @state() private notice = '';
   @state() private showPassword = false;
+  @state() private forgotOpen = false;
+  @state() private resetToken = '';
 
   static styles = [
     ...MagesPage.styles,
@@ -47,8 +50,22 @@ export class MagesLogin extends MagesPage {
         transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
       }
       .pw-toggle:hover { color: var(--c-text); background: var(--c-surface-2); }
+      .link-btn {
+        border: 0; background: transparent; padding: 0; color: var(--c-primary);
+        font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; align-self: flex-start;
+      }
+      .link-btn:hover { text-decoration: underline; }
     `,
   ];
+
+  connectedCallback() {
+    super.connectedCallback();
+    const tok = new URLSearchParams(location.search).get('reset')?.trim() ?? '';
+    if (tok) {
+      this.resetToken = tok;
+      this.mode = 'staff';
+    }
+  }
 
   protected pageTitle() {
     return t('m.login.tabSignIn');
@@ -62,6 +79,7 @@ export class MagesLogin extends MagesPage {
     const v = (k: string) => String(fd.get(k) ?? '').trim();
     this.busy = true;
     this.error = '';
+    this.notice = '';
     try {
       if (this.mode === 'code') await signIn('/auth/code-login', { code: v('code') });
       else if (this.mode === 'activate') await signIn('/auth/activate', { code: v('code'), full_name: v('full_name') });
@@ -73,7 +91,67 @@ export class MagesLogin extends MagesPage {
     }
   }
 
+  private async submitForgot(e: SubmitEvent) {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const email = String(new FormData(form).get('email') ?? '').trim();
+    this.busy = true;
+    this.error = '';
+    this.notice = '';
+    try {
+      const r = await api<{ message: string }>('/auth/forgot-password', { body: { email } });
+      this.notice = r.message;
+      form.reset();
+    } catch (err) {
+      this.error = err instanceof ApiError ? err.message : t('m.offline');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async submitReset(e: SubmitEvent) {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const fd = new FormData(form);
+    const pw = String(fd.get('new_password') ?? '');
+    const confirm = String(fd.get('confirm_password') ?? '');
+    if (pw !== confirm) {
+      this.error = 'Passwords do not match.';
+      return;
+    }
+    this.busy = true;
+    this.error = '';
+    this.notice = '';
+    try {
+      await api('/auth/reset-password', { body: { token: this.resetToken, new_password: pw } });
+      this.resetToken = '';
+      this.forgotOpen = false;
+      this.mode = 'staff';
+      this.notice = 'Password updated. You can now sign in with your new password.';
+      const url = new URL(location.href);
+      url.searchParams.delete('reset');
+      history.replaceState(null, '', url.pathname + url.search);
+    } catch (err) {
+      this.error = err instanceof ApiError ? err.message : t('m.offline');
+    } finally {
+      this.busy = false;
+    }
+  }
+
   private form(mode: Mode) {
+    if (mode === 'staff' && this.forgotOpen) {
+      return html`<form class="stack-form" @submit=${this.submitForgot}>
+        <p class="muted" style="margin:0;font-size:14px">Enter your coach or admin email to receive a 30-minute password reset link.</p>
+        <label><span class="field-label">${t('m.login.email')}</span>
+          <input type="email" name="email" required autocomplete="username" placeholder="coach@wafricanio.org" /></label>
+        <button class="btn accent block" type="submit" ?disabled=${this.busy}>${this.busy ? t('m.loading') : 'Send reset link'}</button>
+        <button class="link-btn" type="button" @click=${() => { this.forgotOpen = false; this.error = ''; this.notice = ''; }}>← Back to sign in</button>
+        ${this.notice ? html`<p class="msg ok" role="status">${this.notice}</p>` : nothing}
+        ${this.error ? html`<p class="msg err" role="alert">${this.error}</p>` : nothing}
+      </form>`;
+    }
     const submit = mode === 'activate' ? t('m.login.activate') : t('m.login.submit');
     return html`<form class="stack-form" @submit=${this.submit}>
       ${mode === 'staff'
@@ -86,7 +164,8 @@ export class MagesLogin extends MagesPage {
                 <input type=${this.showPassword ? 'text' : 'password'} name="password" required autocomplete="current-password" />
                 <button class="pw-toggle" type="button" aria-pressed=${this.showPassword}
                   @click=${() => (this.showPassword = !this.showPassword)}>${this.showPassword ? 'Hide' : 'Show'}</button>
-              </div></label>`
+              </div></label>
+            <button class="link-btn" type="button" @click=${() => { this.forgotOpen = true; this.error = ''; this.notice = ''; }}>Forgot password?</button>`
         : html`
             ${mode === 'activate' ? html`<p class="muted" style="margin:0;font-size:14px">${t('m.login.activateHint')}</p>` : nothing}
             <label><span class="field-label">${t('m.login.code')}</span>
@@ -98,6 +177,7 @@ export class MagesLogin extends MagesPage {
                   <input type="text" name="full_name" required minlength="2" maxlength="120" autocomplete="name" /></label>`
               : nothing}`}
       <button class="btn accent block" type="submit" ?disabled=${this.busy}>${this.busy ? t('m.loading') : submit}</button>
+      ${this.notice ? html`<p class="msg ok" role="status">${this.notice}</p>` : nothing}
       ${this.error ? html`<p class="msg err" role="alert">${this.error}</p>` : nothing}
     </form>`;
   }
@@ -108,15 +188,31 @@ export class MagesLogin extends MagesPage {
     return html`<div class="wrap">
       <header class="brand-head">
         <waio-logo product="mages"></waio-logo>
-        <h1>${t('m.login.title')}</h1>
-        <p>${t('m.login.lead')}</p>
+        <h1>${this.resetToken ? 'Choose a new password' : t('m.login.title')}</h1>
+        <p>${this.resetToken ? 'Enter a new password for your WAIO Mages staff account (at least 8 characters).' : t('m.login.lead')}</p>
       </header>
       <section class="card">
-        <waio-tabs .selected=${modes.indexOf(this.mode)}
-          @waio-tab-change=${(e: CustomEvent<number>) => { this.mode = modes[e.detail]; this.error = ''; }}>
-          ${modes.map((m) => html`<div label=${labels[m]}>${this.mode === m ? this.form(m) : nothing}</div>`)}
-        </waio-tabs>
-        <p class="hint-box">${t('m.login.noCode')}</p>
+        ${this.resetToken
+          ? html`<form class="stack-form" @submit=${this.submitReset}>
+              <label><span class="field-label">New password</span>
+                <div class="pw-wrap">
+                  <input type=${this.showPassword ? 'text' : 'password'} name="new_password" required minlength="8" maxlength="200" autocomplete="new-password" />
+                  <button class="pw-toggle" type="button" aria-pressed=${this.showPassword}
+                    @click=${() => (this.showPassword = !this.showPassword)}>${this.showPassword ? 'Hide' : 'Show'}</button>
+                </div></label>
+              <label><span class="field-label">Confirm new password</span>
+                <input type=${this.showPassword ? 'text' : 'password'} name="confirm_password" required minlength="8" maxlength="200" autocomplete="new-password" /></label>
+              <button class="btn accent block" type="submit" ?disabled=${this.busy}>${this.busy ? t('m.loading') : 'Save new password'}</button>
+              <button class="link-btn" type="button" @click=${() => { this.resetToken = ''; this.error = ''; }}>← Back to sign in</button>
+              ${this.error ? html`<p class="msg err" role="alert">${this.error}</p>` : nothing}
+            </form>`
+          : html`
+              <waio-tabs .selected=${modes.indexOf(this.mode)}
+                @waio-tab-change=${(e: CustomEvent<number>) => { this.mode = modes[e.detail]; this.forgotOpen = false; this.error = ''; this.notice = ''; }}>
+                ${modes.map((m) => html`<div label=${labels[m]}>${this.mode === m ? this.form(m) : nothing}</div>`)}
+              </waio-tabs>
+              <p class="hint-box">${t('m.login.noCode')}</p>
+            `}
       </section>
     </div>`;
   }

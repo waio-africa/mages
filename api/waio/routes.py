@@ -178,6 +178,54 @@ async def staff_login(body: StaffLogin):
     return session(user)
 
 
+class ForgotPasswordIn(BaseModel):
+    email: str = Field(..., max_length=200)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not EMAIL_RE.match(v):
+            raise ValueError("invalid email address")
+        return v
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(..., min_length=16, max_length=600)
+    new_password: str = Field(..., min_length=8, max_length=200)
+
+
+@router.post("/auth/forgot-password")
+async def forgot_password(body: ForgotPasswordIn):
+    """Sends a time-limited, single-use reset link if an active staff account matches."""
+    if not demo.is_demo_email(body.email):
+        user = await users().find_one({"email": body.email, "role": {"$in": ["coach", "admin"]}, "status": "active"})
+        if user:
+            tok = sec.issue_reset_token(user["_id"], user.get("password_hash", ""))
+            reset_url = f"{mailer.mages_url()}/?reset={tok}"
+            await mailer.send_password_reset_link_email(
+                body.email, full_name=user.get("full_name") or body.email, reset_url=reset_url,
+            )
+    return {"ok": True, "message": "If an active staff account matches this email, a reset link has been sent."}
+
+
+@router.post("/auth/reset-password")
+async def reset_password(body: ResetPasswordIn):
+    payload = sec.read_reset_token(body.token)
+    if not payload:
+        raise HTTPException(400, "This password reset link is invalid or has expired.")
+    user = await users().find_one({"_id": payload["sub"], "role": {"$in": ["coach", "admin"]}})
+    if not user or user.get("status") != "active":
+        raise HTTPException(400, "This password reset link is invalid or has expired.")
+    if sec.password_fingerprint(user.get("password_hash", "")) != payload.get("fp"):
+        raise HTTPException(400, "This password reset link has already been used.")
+    await users().update_one(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": sec.hash_password(body.new_password), "must_change_password": False}},
+    )
+    return {"ok": True}
+
+
 class PasswordChange(BaseModel):
     current: str
     new: str = Field(..., min_length=10, max_length=200)
@@ -687,6 +735,44 @@ async def update_staff(staff_id: str, body: StaffPatch, admin: dict = Depends(re
         await users().update_one({"_id": staff_id}, {"$set": updates})
         existing = {**existing, **updates}
     return public_user(existing)
+
+
+class StaffPasswordReset(BaseModel):
+    mode: Literal["link", "set"] = "link"
+    new_password: str | None = Field(default=None, min_length=8, max_length=200)
+
+
+@router.post("/admin/staff/{staff_id}/reset-password")
+async def admin_reset_staff_password(staff_id: str, body: StaffPasswordReset, _: dict = Depends(require("admin"))):
+    demo.guard(staff_id)
+    user = await users().find_one({"_id": staff_id, "role": {"$in": ["coach", "admin"]}})
+    if not user:
+        raise HTTPException(404, "Account not found.")
+    email = (user.get("email") or "").strip().lower()
+    has_valid_email = bool(EMAIL_RE.match(email))
+    if body.mode == "link":
+        if not has_valid_email:
+            raise HTTPException(400, "This account does not have a valid email address.")
+        tok = sec.issue_reset_token(user["_id"], user.get("password_hash", ""))
+        reset_url = f"{mailer.mages_url()}/?reset={tok}"
+        mail_res = await mailer.send_password_reset_link_email(
+            email, full_name=user.get("full_name") or email, reset_url=reset_url,
+        )
+        return {"mode": "link", "email": email, "email_sent": bool(mail_res.get("sent")), "reset_url": reset_url}
+
+    temp = body.new_password or secrets.token_urlsafe(9)
+    await users().update_one(
+        {"_id": staff_id},
+        {"$set": {"password_hash": sec.hash_password(temp), "must_change_password": True}},
+    )
+    mail_res = (
+        await mailer.send_password_changed_by_admin_email(
+            email, full_name=user.get("full_name") or email, temporary_password=temp,
+        )
+        if has_valid_email
+        else {"sent": False}
+    )
+    return {"mode": "set", "email": email or None, "temporary_password": temp, "email_sent": bool(mail_res.get("sent"))}
 
 
 @router.delete("/admin/staff/{staff_id}")

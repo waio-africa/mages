@@ -16,6 +16,7 @@ if not _SECRET:
 
 STUDENT_TTL = 60 * 60 * 24 * 30  # 30 days
 STAFF_TTL = 60 * 60 * 24 * 7  # 7 days
+RESET_TTL = 60 * 30  # 30 minutes
 
 # Access-code alphabet without look-alikes (0/O, 1/I/L).
 _CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -85,6 +86,41 @@ def read_token(token: str) -> dict | None:
         if not hmac.compare_digest(sig, expected):
             return None
         payload = json.loads(_unb64(body))
+        if payload.get("exp", 0) < time.time():
+            return None
+        if payload.get("purpose"):
+            return None
+        return payload
+    except (ValueError, json.JSONDecodeError):
+        return None
+
+
+def password_fingerprint(password_hash: str) -> str:
+    """Short digest of the current password hash so changing the password invalidates old reset links."""
+    return hashlib.sha256((password_hash or "").encode()).hexdigest()[:16]
+
+
+def issue_reset_token(user_id: str, password_hash: str, ttl: int = RESET_TTL) -> str:
+    payload = {
+        "sub": user_id,
+        "purpose": "pw_reset",
+        "fp": password_fingerprint(password_hash),
+        "exp": int(time.time()) + ttl,
+    }
+    body = _b64(json.dumps(payload, separators=(",", ":")).encode())
+    sig = _b64(hmac.new(_SECRET.encode(), body.encode(), hashlib.sha256).digest())
+    return f"{body}.{sig}"
+
+
+def read_reset_token(token: str) -> dict | None:
+    try:
+        body, sig = token.split(".")
+        expected = _b64(hmac.new(_SECRET.encode(), body.encode(), hashlib.sha256).digest())
+        if not hmac.compare_digest(sig, expected):
+            return None
+        payload = json.loads(_unb64(body))
+        if payload.get("purpose") != "pw_reset":
+            return None
         if payload.get("exp", 0) < time.time():
             return None
         return payload

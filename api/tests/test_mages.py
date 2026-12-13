@@ -206,6 +206,51 @@ def test_admin_staff_edit_delete_and_profile_fields(client, db):
     assert u["id"] not in staff_ids
 
 
+def test_admin_and_self_service_password_reset(client, db):
+    admin = make_staff(db, role="admin")
+    coach = make_staff(db, role="coach", email="reset.coach@waio.org")
+    h = login(client, admin["email"])
+
+    # 1. Admin issues a reset link
+    r_link = client.post(f"/api/admin/staff/{coach['_id']}/reset-password", json={"mode": "link"}, headers=h)
+    assert r_link.status_code == 200
+    url = r_link.json()["reset_url"]
+    assert "?reset=" in url
+    tok = url.split("?reset=", 1)[1]
+
+    # Reset token must NOT work as a session bearer token
+    assert client.get("/api/me", headers={"Authorization": f"Bearer {tok}"}).status_code == 401
+
+    # Complete reset with token
+    assert client.post("/api/auth/reset-password", json={"token": tok, "new_password": "BrandNewPassword2027"}).status_code == 200
+    login(client, "reset.coach@waio.org", "BrandNewPassword2027")
+
+    # Token is single-use: replaying it must fail
+    assert client.post("/api/auth/reset-password", json={"token": tok, "new_password": "AnotherPassword2027"}).status_code == 400
+
+    # 2. Admin sets a custom password directly
+    r_set = client.post(
+        f"/api/admin/staff/{coach['_id']}/reset-password",
+        json={"mode": "set", "new_password": "AdminChosenPassword99"},
+        headers=h,
+    )
+    assert r_set.status_code == 200
+    assert r_set.json()["temporary_password"] == "AdminChosenPassword99"
+    hc = login(client, "reset.coach@waio.org", "AdminChosenPassword99")
+    assert client.get("/api/me", headers=hc).json()["must_change_password"] is True
+
+    # 3. Admin auto-generates a temporary password
+    r_auto = client.post(f"/api/admin/staff/{coach['_id']}/reset-password", json={"mode": "set"}, headers=h)
+    assert r_auto.status_code == 200
+    auto_pw = r_auto.json()["temporary_password"]
+    assert len(auto_pw) >= 8
+    login(client, "reset.coach@waio.org", auto_pw)
+
+    # 4. Self-service forgot-password returns generic 200 for existing and unknown emails
+    assert client.post("/api/auth/forgot-password", json={"email": "reset.coach@waio.org"}).status_code == 200
+    assert client.post("/api/auth/forgot-password", json={"email": "nobody@waio.org"}).status_code == 200
+
+
 def test_tokens_reject_tampering():
     t = sec.issue_token("u1", "student", 60)
     assert sec.read_token(t)["sub"] == "u1"

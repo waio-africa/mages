@@ -60,6 +60,9 @@ export class MagesAdmin extends MagesPage {
   @state() private editingStaff: MagesUser | null = null;
   @state() private editAvatarPreview = '';
   @state() private deletingStaff: MagesUser | null = null;
+  @state() private resettingStaff: MagesUser | null = null;
+  @state() private resetMode: 'link' | 'set' = 'link';
+  @state() private showResetPw = false;
   @state() private busy = false;
 
   static styles = [
@@ -248,6 +251,43 @@ export class MagesAdmin extends MagesPage {
     }
   }
 
+  private openResetPassword(u: MagesUser) {
+    this.error = '';
+    this.resettingStaff = u;
+    this.resetMode = 'link';
+    this.showResetPw = false;
+  }
+
+  private async submitStaffReset(e: SubmitEvent) {
+    e.preventDefault();
+    if (!this.resettingStaff) return;
+    const form = e.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const fd = new FormData(form);
+    const pw = String(fd.get('new_password') ?? '').trim();
+    const target = this.resettingStaff;
+    this.error = '';
+    this.busy = true;
+    try {
+      const r = await api<{ mode: string; email?: string; email_sent?: boolean; temporary_password?: string; reset_url?: string }>(
+        `/admin/staff/${target.id}/reset-password`,
+        { body: this.resetMode === 'link' ? { mode: 'link' } : { mode: 'set', ...(pw ? { new_password: pw } : {}) } },
+      );
+      if (r.mode === 'link') {
+        this.notice = r.email_sent
+          ? `Password reset link emailed to ${r.email} (valid 30 min).`
+          : `Reset link created for ${r.email}: ${r.reset_url}`;
+      } else {
+        this.notice = `New temporary password for ${r.email ?? target.full_name}: ${r.temporary_password}${r.email_sent ? ' (emailed to user)' : ''}`;
+      }
+      this.resettingStaff = null;
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy = false;
+    }
+  }
+
   private async setStaffStatus(u: MagesUser, status: 'active' | 'disabled') {
     try {
       await api(`/admin/staff/${u.id}`, { method: 'PATCH', body: { status } });
@@ -374,6 +414,7 @@ export class MagesAdmin extends MagesPage {
                   <td>
                     <div class="row-actions">
                       <button class="btn sm ghost" type="button" @click=${() => this.openEditStaff(u)}>Edit</button>
+                      <button class="btn sm ghost" type="button" @click=${() => this.openResetPassword(u)}>Password</button>
                       ${!isSelf
                         ? html`
                             ${u.status === 'active'
@@ -448,6 +489,37 @@ export class MagesAdmin extends MagesPage {
                 <button class="btn ghost" type="button" @click=${() => (this.deletingStaff = null)}>Cancel</button>
                 <button class="btn danger" type="button" ?disabled=${this.busy} @click=${this.confirmDeleteStaff}>Delete permanently</button>
               </div>`
+          : nothing}
+      </waio-dialog>
+      <waio-dialog ?open=${Boolean(this.resettingStaff)} label="Reset user password" @waio-close=${() => (this.resettingStaff = null)}>
+        ${this.resettingStaff
+          ? html`<form class="stack-form" @submit=${this.submitStaffReset}>
+              <p class="muted" style="margin:0;font-size:14px">
+                Account: <strong>${this.resettingStaff.full_name}</strong> (${this.resettingStaff.email})
+              </p>
+              <div class="segmented" role="group" aria-label="Reset method">
+                <button type="button" aria-pressed=${this.resetMode === 'link'} @click=${() => (this.resetMode = 'link')}>Email reset link</button>
+                <button type="button" aria-pressed=${this.resetMode === 'set'} @click=${() => (this.resetMode = 'set')}>Set password directly</button>
+              </div>
+              ${this.resetMode === 'link'
+                ? html`<p class="muted" style="margin:0;font-size:13.5px">
+                    Sends a 30-minute single-use password reset link directly to <strong>${this.resettingStaff.email}</strong>.
+                  </p>`
+                : html`<label><span class="field-label">New password <span class="muted">(leave blank to auto-generate)</span></span>
+                    <div style="position:relative;display:flex;align-items:center">
+                      <input type=${this.showResetPw ? 'text' : 'password'} name="new_password" minlength="8" maxlength="200"
+                        placeholder="Min 8 characters or leave empty" style="padding-right:4.5rem" />
+                      <button type="button" class="btn sm ghost" style="position:absolute;right:4px;min-height:28px;padding:0 10px"
+                        @click=${() => (this.showResetPw = !this.showResetPw)}>${this.showResetPw ? 'Hide' : 'Show'}</button>
+                    </div>
+                    <span class="hint">The user will also receive an email with the new password and be prompted to change it on next sign-in.</span></label>`}
+              <div class="dialog-actions">
+                <button class="btn ghost" type="button" @click=${() => (this.resettingStaff = null)}>Cancel</button>
+                <button class="btn accent" type="submit" ?disabled=${this.busy}>
+                  ${this.resetMode === 'link' ? 'Send reset link' : 'Reset password'}
+                </button>
+              </div>
+            </form>`
           : nothing}
       </waio-dialog>
     `;

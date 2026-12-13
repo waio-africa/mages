@@ -206,6 +206,43 @@ async def send_staff_welcome_email(
     return await send_email(to, subject, html_body, text_body)
 
 
+async def send_password_reset_link_email(to: str, *, full_name: str, reset_url: str) -> dict:
+    subject = "Reset your WAIO Mages password"
+    title = "Password Reset Request"
+    body_html = (
+        f"<p>Hello {html.escape(full_name)},</p>"
+        "<p>A password reset was requested for your WAIO Mages staff account. "
+        "Click the button below to choose a new password. This link expires in <strong>30 minutes</strong> and can only be used once.</p>"
+        "<p style=\"font-size:13px;color:#71717a;\">If you did not request this reset, you can safely ignore this email.</p>"
+    )
+    html_body = _render_layout(title, "Account Security", body_html, "Reset Password", reset_url)
+    text_body = (
+        f"Hello {full_name},\n\n"
+        f"Use the link below to reset your WAIO Mages password (valid for 30 minutes, single-use):\n{reset_url}\n\n"
+        "If you did not request this, you can safely ignore this email.\n"
+    )
+    return await send_email(to, subject, html_body, text_body)
+
+
+async def send_password_changed_by_admin_email(to: str, *, full_name: str, temporary_password: str) -> dict:
+    url = mages_url()
+    subject = "Your WAIO Mages password was reset"
+    title = "Password Reset by Administrator"
+    body_html = (
+        f"<p>Hello {html.escape(full_name)},</p>"
+        "<p>A WAIO Administrator has reset the password for your Mages account.</p>"
+        + _code_box("New Temporary Password", temporary_password)
+        + "<p>Sign in under the <strong>Coaches</strong> tab. You will be prompted to choose a new personal password on your next sign-in.</p>"
+    )
+    html_body = _render_layout(title, "Account Security", body_html, "Sign in to Mages", url)
+    text_body = (
+        f"Hello {full_name},\n\n"
+        f"A WAIO Administrator has reset your Mages password.\n"
+        f"Temporary password: {temporary_password}\nPortal: {url}\n"
+    )
+    return await send_email(to, subject, html_body, text_body)
+
+
 async def send_accreditation_receipt_email(
     to: str,
     *,
