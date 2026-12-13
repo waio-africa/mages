@@ -37,8 +37,8 @@ function standaloneMagesPlugin(): Plugin {
     configureServer: serve,
     configurePreviewServer: serve as Plugin['configurePreviewServer'],
     closeBundle() {
-      const out = resolve(root, 'dist-mages');
-      // Promote dist-mages/mages/index.html -> dist-mages/index.html so Mages serves at root '/'.
+      const out = resolve(root, 'dist');
+      // Promote dist/mages/index.html -> dist/index.html so Mages serves at root '/'.
       const nested = resolve(out, 'mages/index.html');
       if (existsSync(nested)) {
         renameSync(nested, resolve(out, 'index.html'));
@@ -63,7 +63,7 @@ export default defineConfig({
   },
   plugins: [standaloneMagesPlugin()],
   build: {
-    outDir: 'dist-mages',
+    outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {
       input: {
