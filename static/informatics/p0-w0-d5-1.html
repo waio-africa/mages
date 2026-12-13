@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jour 4 — Les Sentiers de la Logique / Day 4 — The Paths of Logic</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --code-bg: #0d0a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-pink { background: rgba(255, 107, 157, 0.2); border: 1px solid rgba(255, 107, 157, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .keyword { color: #c586c0; }
+    .code-block .type { color: #569cd6; font-weight: 600; }
+    .code-block .boolean { color: #569cd6; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .pipeline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+    .pipe-node { border-radius: 12px; padding: 0.6rem 1.1rem; font-weight: 700; font-size: 0.9rem; box-shadow: 0 0 18px var(--glow); }
+    .pipeline .pipe-arrow { color: var(--gold); font-size: 1.4rem; }
+
+    .logic-gate { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+    .gate-card { border-radius: 12px; padding: 1rem; text-align: center; }
+    .gate-card.and { background: rgba(0, 201, 177, 0.1); border: 1px solid var(--teal); }
+    .gate-card.or { background: rgba(108, 63, 197, 0.2); border: 1px solid var(--purple); }
+    .gate-card.not { background: rgba(255, 107, 157, 0.1); border: 1px solid var(--pink); }
+    .gate-card .gate-name { font-family: 'Source Code Pro', monospace; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .gate-card.and .gate-name { color: var(--teal); }
+    .gate-card.or .gate-name { color: var(--violet); }
+    .gate-card.not .gate-name { color: var(--pink); }
+    .gate-card .gate-desc { font-size: 0.85rem; color: rgba(247, 242, 232, 0.75); }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .logic-gate { grid-template-columns: 1fr; }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 4</span>
+      <span class="en">⚗️ Phase 0 · Week 0 · Day 4</span>
+    </div>
+    <h1>
+      <span class="fr">Les Sentiers de la Logique</span>
+      <span class="en">The Paths of Logic</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Apprends à diriger le flux de tes programmes : conditions, boucles et portes logiques. Le cœur de la programmation !</span>
+      <span class="en">Learn to direct the flow of your programs: conditions, loops, and logic gates. The heart of programming!</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Conditionals -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🛤️</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. Les Carrefours Magiques : if / else</span>
+            <span class="en">I. The Magic Crossroads: if / else</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Conditions imbriquées · Opérateurs de comparaison · Booléens</span>
+            <span class="en">Nested conditions · Comparison operators · Booleans</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Un programme sans <strong>conditions</strong> est comme un train sans aiguillage : il va toujours tout droit ! 
+        Les conditions <code class="kbd">if</code> et <code class="kbd">else</code> te permettent de choisir 
+        différents chemins selon les circonstances.
+      </p>
+      <p class="en">
+        A program without <strong>conditions</strong> is like a train without switches: it always goes straight! 
+        The <code class="kbd">if</code> and <code class="kbd">else</code> conditions let you choose 
+        different paths based on circumstances.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🛤️ Le Carrefour if-else</span>
+          <span class="en">🛤️ The if-else Crossroad</span>
+        </div>
+        <div class="pipeline" style="margin:1.5rem 0;">
+          <div class="pipe-node" style="background: linear-gradient(135deg,#6c3fc5,#9b5de5)">
+            <span class="fr">🤔 Condition</span>
+            <span class="en">🤔 Condition</span>
+          </div>
+          <div class="pipe-arrow">?</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#00c9b1,#0077b6)">
+            <span class="fr">✅ true → if</span>
+            <span class="en">✅ true → if</span>
+          </div>
+          <div class="pipe-arrow">:</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#f9c846,#ff6b9d)">
+            <span class="fr">❌ false → else</span>
+            <span class="en">❌ false → else</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">C++ — Les carrefours de base</div>
+        <span class="type">int</span> note = <span class="comment">85</span>;<br><br>
+        <span class="keyword">if</span> (note >= <span class="comment">60</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Réussi ! 🎉"</span> << endl;<br>
+        } <span class="keyword">else if</span> (note >= <span class="comment">50</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Rattrapage... 😬"</span> << endl;<br>
+        } <span class="keyword">else</span> {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Échoué 😢"</span> << endl;<br>
+        }
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>⚔️ Les Opérateurs de Comparaison :</strong></span>
+        <span class="en"><strong>⚔️ The Comparison Operators:</strong></span>
+        <ul>
+          <li><code class="kbd">==</code> — Égal à (attention, <strong>deux</strong> signes égaux !)</li>
+          <li><code class="kbd">!=</code> — Différent de</li>
+          <li><code class="kbd">&lt;</code> — Plus petit que · <code class="kbd">&gt;</code> — Plus grand que</li>
+          <li><code class="kbd">&lt;=</code> — Plus petit ou égal · <code class="kbd">&gt;=</code> — Plus grand ou égal</li>
+        </ul>
+        <strong>⚠️ </strong>
+        <span class="fr">Le piège classique : <code class="kbd">=</code> (affectation) VS <code class="kbd">==</code> (comparaison) !</span>
+        <span class="en">The classic trap: <code class="kbd">=</code> (assignment) VS <code class="kbd">==</code> (comparison)!</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Quelle condition vérifie si un nombre <code class="kbd">x</code> est entre 1 et 100 (inclus) ?</span>
+          <span class="en">Which condition checks if a number <code class="kbd">x</code> is between 1 and 100 (inclusive)?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. <code class="kbd">if (1 &lt; x &lt; 100)</code></span>
+            <span class="en">A. <code class="kbd">if (1 &lt; x &lt; 100)</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. <code class="kbd">if (x &gt;= 1 &amp;&amp; x &lt;= 100)</code></span>
+            <span class="en">B. <code class="kbd">if (x &gt;= 1 &amp;&amp; x &lt;= 100)</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. <code class="kbd">if (x &gt; 1 || x &lt; 100)</code></span>
+            <span class="en">C. <code class="kbd">if (x &gt; 1 || x &lt; 100)</code></span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">✨ Parfait ! En C++, on ne peut PAS chaîner les comparaisons comme en maths. Il faut utiliser <code class="kbd">&amp;&amp;</code> (ET logique) pour combiner deux conditions !</span>
+          <span class="en">✨ Perfect! In C++, you CANNOT chain comparisons like in math. You must use <code class="kbd">&amp;&amp;</code> (logical AND) to combine two conditions!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Non ! (A) ne fonctionne pas en C++ (le compilateur l'accepte mais fait n'importe quoi). (C) est toujours vrai ! La bonne réponse est (B) avec <code class="kbd">&amp;&amp;</code>.</span>
+          <span class="en">🌀 No! (A) doesn't work in C++ (the compiler accepts it but does something random). (C) is always true! The correct answer is (B) with <code class="kbd">&amp;&amp;</code>.</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer les Boucles ✦</span>
+          <span class="en">Unlock the Loops ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Loops -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🔄</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Les Roues de la Répétition : while &amp; for</span>
+            <span class="en">II. The Wheels of Repetition: while &amp; for</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Boucles · Itération · Portes logiques · AND/OR/NOT</span>
+            <span class="en">Loops · Iteration · Logic gates · AND/OR/NOT</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Les <strong>boucles</strong> sont les roues magiques qui font répéter une action plusieurs fois. 
+        Sans elles, tu devrais copier-coller ton code des milliers de fois ! Il y a deux types principaux :
+      </p>
+      <p class="en">
+        <strong>Loops</strong> are the magic wheels that repeat an action multiple times. 
+        Without them, you'd have to copy-paste your code thousands of times! There are two main types:
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">C++ — while (tant que...)</div>
+        <span class="type">int</span> compteur = <span class="comment">1</span>;<br><br>
+        <span class="keyword">while</span> (compteur <= <span class="comment">5</span>) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << compteur << endl;<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;compteur++;  <span class="comment">// ⬅️ INDISPENSABLE ! Sinon boucle infinie !</span><br>
+        }<br>
+        <span class="comment">// Affiche: 1 2 3 4 5</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">C++ — for (pour chaque...)</div>
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="comment">1</span>; i <= <span class="comment">5</span>; i++) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << i << endl;<br>
+        }<br>
+        <span class="comment">// Affiche aussi: 1 2 3 4 5</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🔄 Structure du for (mémorise-la !) :</strong></span>
+        <span class="en"><strong>🔄 The for structure (memorize it!):</strong></span>
+        <div class="code-block" style="margin:0.75rem 0;">
+          <span class="keyword">for</span> (initialisation; condition; incrément) {<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// code à répéter</span><br>
+          }
+        </div>
+        <ul>
+          <li><strong>Initialisation</strong> : où on commence (ex: <code class="kbd">int i = 0</code>)</li>
+          <li><strong>Condition</strong> : quand on s'arrête (ex: <code class="kbd">i &lt; n</code>)</li>
+          <li><strong>Incrément</strong> : comment on avance (ex: <code class="kbd">i++</code>)</li>
+        </ul>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🚪 Les Portes Logiques (Logic Gates)</span>
+          <span class="en">🚪 The Logic Gates</span>
+        </div>
+        <div class="logic-gate">
+          <div class="gate-card and">
+            <div class="gate-name">&amp;&amp; (ET)</div>
+            <div class="gate-desc">
+              <span class="fr">true si LES DEUX sont vrais</span>
+              <span class="en">true if BOTH are true</span>
+            </div>
+          </div>
+          <div class="gate-card or">
+            <div class="gate-name">|| (OU)</div>
+            <div class="gate-desc">
+              <span class="fr">true si AU MOINS UN est vrai</span>
+              <span class="en">true if AT LEAST ONE is true</span>
+            </div>
+          </div>
+          <div class="gate-card not">
+            <div class="gate-name">! (NON)</div>
+            <div class="gate-desc">
+              <span class="fr">Inverse : true devient false</span>
+              <span class="en">Inverts: true becomes false</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">C++ — Portes logiques en action</div>
+        <span class="type">int</span> age = <span class="comment">16</span>;<br>
+        <span class="type">bool</span> aPermis = <span class="boolean">false</span>;<br><br>
+        <span class="keyword">if</span> (age >= <span class="comment">18</span> &amp;&amp; aPermis) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Peut conduire"</span>;<br>
+        } <span class="keyword">else if</span> (age >= <span class="comment">16</span> || aPermis) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Bientôt..."</span>;<br>
+        } <span class="keyword">else</span> {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;cout << <span class="comment">"Pas encore !"</span>;<br>
+        }
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Qu'affiche ce programme ?</span>
+          <span class="en">What does this program print?</span>
+        </p>
+        <div class="code-block" style="margin-bottom:1rem;">
+          <span class="type">int</span> total = <span class="comment">0</span>;<br>
+          <span class="keyword">for</span> (<span class="type">int</span> i = <span class="comment">1</span>; i <= <span class="comment">4</span>; i++) {<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;total = total + i;<br>
+          }<br>
+          cout << total;
+        </div>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            A. <code class="kbd">4</code>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            B. <code class="kbd">10</code> (1+2+3+4)
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            C. <code class="kbd">10</code> (1+2+3+4 = 10) ✅
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Excellent ! 1+2+3+4 = 10. La boucle for additionne successivement chaque valeur de i. Le for est parfait pour "faire quelque chose N fois" !</span>
+          <span class="en">🏆 Excellent! 1+2+3+4 = 10. The for loop successively adds each value of i. The for is perfect for "doing something N times"!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Presque ! La boucle fait bien 1+2+3+4 = 10. Relis le code : total commence à 0, et on ajoute i (1, puis 2, puis 3, puis 4). Réessaie !</span>
+          <span class="en">🌀 Almost! The loop does 1+2+3+4 = 10. Reread the code: total starts at 0, and we add i (1, then 2, then 3, then 4). Try again!</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour6_TonNom"</strong>) et complète ces missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day6_YourName"</strong>) and complete these missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Code : Vérificateur de notes :</strong> Écris un programme qui lit une note (0-100) et affiche "A" (≥90), "B" (≥80), "C" (≥70), "D" (≥60), ou "F" (&lt;60). Capture le code et un test.</span>
+            <span class="en"><strong>Code: Grade Checker:</strong> Write a program that reads a grade (0-100) and prints "A" (≥90), "B" (≥80), "C" (≥70), "D" (≥60), or "F" (&lt;60). Screenshot the code and a test.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Code : Table de multiplication :</strong> Écris un programme qui lit un nombre N et affiche sa table de multiplication de 1 à 10 (utilise une boucle for). Capture le résultat pour N=7.</span>
+            <span class="en"><strong>Code: Multiplication Table:</strong> Write a program that reads a number N and prints its multiplication table from 1 to 10 (use a for loop). Screenshot the result for N=7.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Code : Devine le nombre :</strong> Écris un programme où l'utilisateur doit deviner un nombre secret (fixé dans le code). Utilise while pour répéter tant que c'est faux. Donne des indices "trop grand" / "trop petit".</span>
+            <span class="en"><strong>Code: Guess the Number:</strong> Write a program where the user guesses a secret number (fixed in code). Use while to repeat until correct. Give hints "too high" / "too low".</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Table de vérité :</strong> Fais à la main la table de vérité de &amp;&amp; (ET) et || (OU) avec toutes les combinaisons de true/false. Insère-la dans ton portfolio.</span>
+            <span class="en"><strong>Truth table:</strong> Make by hand the truth table for &amp;&amp; (AND) and || (OR) with all true/false combinations. Insert it in your portfolio.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique la différence entre "if" (si) et "while" (tant que) avec une analogie de la vie quotidienne.</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> Explain the difference between "if" and "while" with an everyday life analogy.</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 6 🎓</span>
+          <span class="en">Validate my Day 6 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Gardien des Sentiers !</span>
+        <span class="en">Congratulations, Path Keeper!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu maîtrises les conditions, les boucles et la logique booléenne. Tu peux maintenant 
+        faire des programmes intelligents qui prennent des décisions et répètent des actions ! 
+        Tu es prêt pour la PAIO ! 🏆</span>
+        <span class="en">You master conditions, loops, and boolean logic. You can now make smart programs 
+        that make decisions and repeat actions! You are ready for PAIO! 🏆</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 0, day: 8,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p1-w2-d6',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

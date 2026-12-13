@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jour 2 — Le Tome du Scribe / Day 2 — The Scribe's Tome</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --glass: rgba(255, 255, 255, 0.06);
+      --code-bg: #0d0a1a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.lang-en .fr {
+      display: none !important;
+    }
+
+    body.lang-fr .en {
+      display: none !important;
+    }
+
+    .lang-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+    }
+
+    .dash-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--teal);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .dash-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+      color: var(--gold);
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--teal));
+      width: 0%;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 10px var(--teal);
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    header p.subtitle {
+      font-size: 1.1rem;
+      color: rgba(247, 242, 232, 0.7);
+      max-width: 560px;
+      margin: 0 auto 1.5rem;
+    }
+
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+    }
+
+    .lesson-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(155, 93, 229, 0.25);
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .lesson-section.visible {
+      display: block;
+      animation: fadeSlide 0.5s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .icon-purple {
+      background: rgba(108, 63, 197, 0.35);
+      border: 1px solid rgba(108, 63, 197, 0.5);
+    }
+
+    .icon-teal {
+      background: rgba(0, 201, 177, 0.2);
+      border: 1px solid rgba(0, 201, 177, 0.4);
+    }
+
+    .icon-pink {
+      background: rgba(255, 107, 157, 0.2);
+      border: 1px solid rgba(255, 107, 157, 0.4);
+    }
+
+    .icon-gold {
+      background: rgba(249, 200, 70, 0.18);
+      border: 1px solid rgba(249, 200, 70, 0.4);
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: rgba(247, 242, 232, 0.55);
+      margin-top: 0.2rem;
+    }
+
+    .lesson-section p,
+    .lesson-section li {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba(247, 242, 232, 0.88);
+    }
+
+    .lesson-section ul,
+    .lesson-section ol {
+      padding-left: 1.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .lesson-section li {
+      margin-bottom: 0.4rem;
+    }
+
+    .spell-box {
+      background: rgba(155, 93, 229, 0.15);
+      border-left: 4px solid var(--violet);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+    }
+
+    .spell-box strong {
+      color: var(--gold);
+    }
+
+    /* Code Blocks */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid rgba(155, 93, 229, 0.3);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.92rem;
+      overflow-x: auto;
+    }
+
+    .code-block .comment {
+      color: #6a9955;
+    }
+
+    .code-block .command {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .code-block .prompt {
+      color: var(--violet);
+    }
+
+    .code-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .diagram {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(155, 93, 229, 0.4);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+      text-align: center;
+    }
+
+    .diagram-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pipe-node {
+      border-radius: 12px;
+      padding: 0.6rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .pipeline .pipe-arrow {
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.15rem 0.5rem;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.85rem;
+      color: var(--teal);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .hotkey-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .hotkey-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 201, 177, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .hotkey-card .keys {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 1.1rem;
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .hotkey-card .desc {
+      font-size: 0.88rem;
+      color: rgba(247, 242, 232, 0.7);
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .task-list li {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 201, 177, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .task-num {
+      background: var(--teal);
+      color: var(--ink);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quiz-block {
+      background: rgba(249, 200, 70, 0.06);
+      border: 1px solid rgba(249, 200, 70, 0.3);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.75rem;
+    }
+
+    .quiz-block h3 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1.1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(155, 93, 229, 0.25);
+      border-color: var(--violet);
+      transform: translateX(4px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(0, 201, 177, 0.25);
+      border-color: var(--teal);
+    }
+
+    .opt-btn.wrong {
+      background: rgba(255, 107, 157, 0.18);
+      border-color: var(--pink);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 0.9rem;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .feedback.ok {
+      background: rgba(0, 201, 177, 0.18);
+      color: var(--teal);
+    }
+
+    .feedback.err {
+      background: rgba(255, 107, 157, 0.15);
+      color: var(--pink);
+    }
+
+    .next-btn {
+      display: none;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.85rem 2rem;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px var(--glow);
+    }
+
+    @media (max-width: 580px) {
+      .lesson-section {
+        padding: 1.4rem 1.1rem;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .lang-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .dash-toggle {
+        top: 10px;
+        left: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      header {
+        padding: 5.5rem 1rem 1.5rem;
+      }
+
+      .pipeline {
+        flex-direction: column;
+      }
+
+      .pipeline .pipe-arrow {
+        transform: rotate(90deg);
+      }
+
+      .hotkey-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .task-list li {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap">
+    <div id="progress-bar"></div>
+  </div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 2</span>
+      <span class="en">⚗️ Phase 0 · Week 0 · Day 2</span>
+    </div>
+    <h1>
+      <span class="fr">Le Tome du Scribe</span>
+      <span class="en">The Scribe's Tome</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Apprends à manier le terminal comme un véritable scribe numérique. Crée des fichiers, édite
+        des textes et maîtrise les raccourcis magiques.</span>
+      <span class="en">Learn to wield the terminal like a true digital scribe. Create files, edit texts, and master
+        magical shortcuts.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: File Management with touch -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📁</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. L'Art de la Création : touch</span>
+            <span class="en">I. The Art of Creation: touch</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Gestion de fichiers · Création instantanée · Vérification</span>
+            <span class="en">File management · Instant creation · Verification</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Avant d'écrire des sorts complexes, un mage doit savoir créer ses parchemins. Dans le monde Linux, 
+        la commande <strong>touch</strong> est ton stylo magique : elle crée un fichier vide en un instant !
+      </p>
+      <p class="en">
+        Before writing complex spells, a mage must know how to create scrolls. In the Linux world, 
+        the <strong>touch</strong> command is your magic pen: it creates an empty file instantly!
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Terminal — Le Manuscrit du Scribe</div>
+        <span class="prompt">$</span> <span class="command">touch</span> mon_premier_sort.txt<br>
+        <span class="prompt">$</span> <span class="command">ls</span><br>
+        <span style="color: var(--violet)">mon_premier_sort.txt</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>✨ Les Sortilèges de Création :</strong></span>
+        <span class="en"><strong>✨ The Creation Spells:</strong></span>
+        <ul>
+          <li>
+            <span class="fr"><code class="kbd">touch nom.txt</code> — Crée un fichier vide nommé <em>nom.txt</em></span>
+            <span class="en"><code class="kbd">touch name.txt</code> — Creates an empty file named <em>name.txt</em></span>
+          </li>
+          <li>
+            <span class="fr"><code class="kbd">ls</code> — Liste tous les fichiers du dossier actuel</span>
+            <span class="en"><code class="kbd">ls</code> — Lists all files in the current folder</span>
+          </li>
+          <li>
+            <span class="fr"><code class="kbd">ls -l</code> — Liste détaillée (taille, date, permissions)</span>
+            <span class="en"><code class="kbd">ls -l</code> — Detailed list (size, date, permissions)</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="fr">
+        <strong>🧪 Astuce du Scribe :</strong> Tu peux créer plusieurs fichiers en une seule commande !
+        Essaye <code class="kbd">touch sort1.cpp sort2.cpp sort3.cpp</code> et admire le résultat avec <code class="kbd">ls</code>.
+      </p>
+      <p class="en">
+        <strong>🧪 Scribe's Tip:</strong> You can create multiple files in a single command!
+        Try <code class="kbd">touch spell1.cpp spell2.cpp spell3.cpp</code> and admire the result with <code class="kbd">ls</code>.
+      </p>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3>
+          <span>🛡️</span>
+          <span class="fr">Épreuve Pratique 1</span>
+          <span class="en">Practical Trial 1</span>
+        </h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu dois préparer 3 parchemins pour ton grimoire : <em>feu.cpp</em>, <em>eau.cpp</em> et 
+          <em>terre.cpp</em>. Quelle commande utilises-tu ?</span>
+          <span class="en">You need to prepare 3 scrolls for your grimoire: <em>fire.cpp</em>, <em>water.cpp</em>, and 
+          <em>earth.cpp</em>. Which command do you use?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. <code class="kbd">create feu.cpp eau.cpp terre.cpp</code></span>
+            <span class="en">A. <code class="kbd">create fire.cpp water.cpp earth.cpp</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. <code class="kbd">touch feu.cpp eau.cpp terre.cpp</code></span>
+            <span class="en">B. <code class="kbd">touch fire.cpp water.cpp earth.cpp</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. <code class="kbd">new feu.cpp eau.cpp terre.cpp</code></span>
+            <span class="en">C. <code class="kbd">new fire.cpp water.cpp earth.cpp</code></span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">✨ Exactement ! <code class="kbd">touch</code> est le sortilège universel de création de fichiers sous Linux !</span>
+          <span class="en">✨ Exactly! <code class="kbd">touch</code> is the universal file creation spell in Linux!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Pas tout à fait. En Linux, c'est <code class="kbd">touch</code> qu'on utilise pour créer des fichiers. Pas <code class="kbd">create</code> ni <code class="kbd">new</code> !</span>
+          <span class="en">🌀 Not quite. In Linux, we use <code class="kbd">touch</code> to create files. Not <code class="kbd">create</code> or <code class="kbd">new</code>!</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer l'Édition ✦</span>
+          <span class="en">Unlock Editing ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Editing with nano -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">📝</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Le Stylo Enchanté : nano</span>
+            <span class="en">II. The Enchanted Pen: nano</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Éditeur de texte · Raccourcis magiques · Sauvegarde</span>
+            <span class="en">Text editor · Magic shortcuts · Saving</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Maintenant que tes parchemins existent, il faut savoir y écrire ! <strong>nano</strong> est l'éditeur de texte 
+        préféré des apprentis mages. Il est simple, rapide, et tout s'affiche à l'écran.
+      </p>
+      <p class="en">
+        Now that your scrolls exist, you must know how to write in them! <strong>nano</strong> is the text editor 
+        preferred by apprentice mages. It is simple, fast, and everything shows on screen.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Terminal — Ouvrir nano</div>
+        <span class="prompt">$</span> <span class="command">nano</span> mon_premier_sort.txt
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🎮 Les Runes de Contrôle de nano</span>
+          <span class="en">🎮 nano's Control Runes</span>
+        </div>
+        <div class="hotkey-grid">
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + O</div>
+            <div class="desc">
+              <span class="fr">💾 Sauvegarder (Write Out)</span>
+              <span class="en">💾 Save (Write Out)</span>
+            </div>
+          </div>
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + X</div>
+            <div class="desc">
+              <span class="fr">🚪 Quitter nano</span>
+              <span class="en">🚪 Exit nano</span>
+            </div>
+          </div>
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + K</div>
+            <div class="desc">
+              <span class="fr">✂️ Couper une ligne</span>
+              <span class="en">✂️ Cut a line</span>
+            </div>
+          </div>
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + U</div>
+            <div class="desc">
+              <span class="fr">📋 Coller une ligne</span>
+              <span class="en">📋 Paste a line</span>
+            </div>
+          </div>
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + W</div>
+            <div class="desc">
+              <span class="fr">🔍 Rechercher</span>
+              <span class="en">🔍 Search</span>
+            </div>
+          </div>
+          <div class="hotkey-card">
+            <div class="keys">Ctrl + G</div>
+            <div class="desc">
+              <span class="fr">❓ Aide intégrée</span>
+              <span class="en">❓ Built-in help</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🗺️ Guide du Voyageur dans nano :</strong></span>
+        <span class="en"><strong>🗺️ Traveler's Guide to nano:</strong></span>
+        <ol>
+          <li>
+            <span class="fr">Ouvre ton fichier avec <code class="kbd">nano nom.txt</code></span>
+            <span class="en">Open your file with <code class="kbd">nano name.txt</code></span>
+          </li>
+          <li>
+            <span class="fr">Écris ton code librement (c'est comme un bloc-notes)</span>
+            <span class="en">Write your code freely (it's like a notepad)</span>
+          </li>
+          <li>
+            <span class="fr">Sauvegarde avec <code class="kbd">Ctrl + O</code>, puis <code class="kbd">Entrée</code></span>
+            <span class="en">Save with <code class="kbd">Ctrl + O</code>, then <code class="kbd">Enter</code></span>
+          </li>
+          <li>
+            <span class="fr">Quitte avec <code class="kbd">Ctrl + X</code></span>
+            <span class="en">Exit with <code class="kbd">Ctrl + X</code></span>
+          </li>
+        </ol>
+      </div>
+
+      <p class="fr">
+        <strong>⚠️ Attention Jeune Mage :</strong> nano ne te demande pas "Tu es sûr ?" si tu quittes sans sauvegarder ! 
+        Il te demandera <em>"Save modified buffer?"</em> — réponds <code class="kbd">Y</code> (Yes) si tu veux garder tes changements.
+      </p>
+      <p class="en">
+        <strong>⚠️ Young Mage Warning:</strong> nano won't ask "Are you sure?" if you quit without saving!
+        It will ask <em>"Save modified buffer?"</em> — answer <code class="kbd">Y</code> (Yes) if you want to keep your changes.
+      </p>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3>
+          <span>🛡️</span>
+          <span class="fr">Épreuve Pratique 2</span>
+          <span class="en">Practical Trial 2</span>
+        </h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu viens d'écrire un magnifique sort dans nano. Quelle séquence de touches utilises-tu 
+          pour SAUVEGARDER et QUITTER proprement ?</span>
+          <span class="en">You just wrote a magnificent spell in nano. Which key sequence do you use 
+          to SAVE and EXIT cleanly?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. <code class="kbd">Ctrl + S</code> puis <code class="kbd">Ctrl + Q</code></span>
+            <span class="en">A. <code class="kbd">Ctrl + S</code> then <code class="kbd">Ctrl + Q</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. <code class="kbd">Ctrl + O</code> puis <code class="kbd">Ctrl + X</code></span>
+            <span class="en">B. <code class="kbd">Ctrl + O</code> then <code class="kbd">Ctrl + X</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. <code class="kbd">Ctrl + C</code> puis <code class="kbd">Ctrl + V</code></span>
+            <span class="en">C. <code class="kbd">Ctrl + C</code> then <code class="kbd">Ctrl + V</code></span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Parfait ! <code class="kbd">Ctrl + O</code> écrit le fichier (Output), et <code class="kbd">Ctrl + X</code> te fait sortir (eXit). Tu es un vrai scribe !</span>
+          <span class="en">🏆 Perfect! <code class="kbd">Ctrl + O</code> writes the file (Output), and <code class="kbd">Ctrl + X</code> exits. You are a true scribe!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Oups ! Ce ne sont pas les bonnes runes. Dans nano, c'est <code class="kbd">Ctrl + O</code> pour sauver et <code class="kbd">Ctrl + X</code> pour quitter. Réessaie !</span>
+          <span class="en">🌀 Oops! Those aren't the right runes. In nano, it's <code class="kbd">Ctrl + O</code> to save and <code class="kbd">Ctrl + X</code> to exit. Try again!</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Prouve ta valeur de scribe ! Ouvre un nouveau document dans ton dossier Google Drive 
+        (nomme-le <strong>"Portfolio_Jour1_TonNom"</strong>) et complète ces missions :
+      </p>
+      <p class="en">
+        Prove your worth as a scribe! Open a new document in your Google Drive folder 
+        (name it <strong>"Portfolio_Day1_YourName"</strong>) and complete these missions:
+      </p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>La Création des Parchemins :</strong> Fais une capture d'écran de ton terminal 
+            après avoir créé 3 fichiers avec <code class="kbd">touch</code> et vérifié avec <code class="kbd">ls -l</code>.</span>
+            <span class="en"><strong>Scroll Creation:</strong> Take a screenshot of your terminal after creating 
+            3 files with <code class="kbd">touch</code> and verifying with <code class="kbd">ls -l</code>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Journal de bord nano :</strong> Écris une petite histoire (3-4 phrases) dans un 
+            fichier <em>histoire.txt</em> avec nano. Capture l'écran de nano ouvert avec ton texte.</span>
+            <span class="en"><strong>nano Logbook:</strong> Write a short story (3-4 sentences) in a file called 
+            <em>story.txt</em> using nano. Screenshot nano open with your text.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Ta feuille de runes :</strong> Recopie à la main (ou tape) dans ton document 
+            portfolio les 6 raccourcis nano appris aujourd'hui avec leur fonction.</span>
+            <span class="en"><strong>Your rune sheet:</strong> Copy by hand (or type) in your portfolio document 
+            the 6 nano shortcuts learned today with their functions.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Défi du Scribe :</strong> Crée un fichier <em>grimoire.cpp</em> avec 
+            <code class="kbd">touch</code>, ouvre-le avec nano, et écris dedans : 
+            <code style="color:var(--teal)">#include &lt;iostream&gt;</code> (la première ligne de tout programme C++).</span>
+            <span class="en"><strong>Scribe's Challenge:</strong> Create a file <em>grimoire.cpp</em> with 
+            <code class="kbd">touch</code>, open it with nano, and write inside: 
+            <code style="color:var(--teal)">#include &lt;iostream&gt;</code> (the first line of every C++ program).</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique en 2 phrases maximum 
+            ce que fait la commande <code class="kbd">touch</code>, comme si tu parlais à ton petit frère/soeur.</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> Explain in 2 sentences maximum 
+            what the <code class="kbd">touch</code> command does, as if talking to your little brother/sister.</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 1 🎓</span>
+          <span class="en">Validate my Day 1 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion"
+      style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Scribe Apprenti !</span>
+        <span class="en">Congratulations, Apprentice Scribe!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu maîtrises désormais la création de fichiers et l'art de nano. Tes parchemins sont prêts 
+        à accueillir de puissants sorts C++ !</span>
+        <span class="en">You now master file creation and the art of nano. Your scrolls are ready 
+        to host powerful C++ spells!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr');
+        body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en');
+        body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0,
+        week: 0,
+        day: 3,
+        status: currentStatus,
+        record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p1-w1-d1',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      }
+      else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+
+</html>

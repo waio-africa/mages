@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module — Le Tri / Module — Sorting</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --code-bg: #0d0a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-pink { background: rgba(255, 107, 157, 0.2); border: 1px solid rgba(255, 107, 157, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .command { color: var(--teal); font-weight: 600; }
+    .code-block .kw { color: var(--pink); font-weight: 600; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    /* Widget: bubble sort visualizer */
+    .sort-bars { display: flex; align-items: flex-end; justify-content: center; gap: 0.5rem; height: 170px; margin-bottom: 1rem; }
+    .sort-bar-wrap { display: flex; flex-direction: column; align-items: center; }
+    .sort-bar { width: 34px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, var(--violet), var(--purple)); transition: background 0.2s, transform 0.25s; }
+    .sort-bar.compare { background: linear-gradient(180deg, var(--gold), #b5820a); }
+    .sort-bar.swap { background: linear-gradient(180deg, var(--pink), #a3184f); }
+    .sort-bar.sorted { background: linear-gradient(180deg, var(--teal), #007a68); }
+    .sort-bar-val { font-family: 'Source Code Pro', monospace; font-size: 0.8rem; color: rgba(247,242,232,.8); margin-top: 0.4rem; }
+    .sort-btn-row { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .str-btn { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(155,93,229,0.4); color: var(--parchment); font-family: 'Source Code Pro', monospace; font-size: 0.82rem; border-radius: 8px; padding: 0.5rem 0.8rem; cursor: pointer; transition: all 0.2s; }
+    .str-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(249,200,70,0.12); }
+    .str-btn:disabled { opacity: 0.4; cursor: default; }
+    .sort-status { font-family: 'Source Code Pro', monospace; font-size: 0.88rem; color: var(--gold); min-height: 1.4rem; }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .sort-bar { width: 24px; }
+      .sort-bars { gap: 0.3rem; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">🔀 Phase 0 · Semaine 1 · Jour 7</span>
+      <span class="en">🔀 Phase 0 · Week 1 · Day 7</span>
+    </div>
+    <h1>
+      <span class="fr">Les Systèmes de Tri</span>
+      <span class="en">Sorting Systems</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Comprends comment le tri fonctionne vraiment, en le construisant à la main — puis apprends à laisser la bibliothèque standard le faire pour toi.</span>
+      <span class="en">Understand how sorting really works by building it by hand — then learn to let the standard library do it for you.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Sorting Systems (bubble/selection) -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🫧</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. Les Systèmes de Tri Manuels</span>
+            <span class="en">I. Hand-Rolled Sorting Systems</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Tri à bulles et tri par sélection, passe par passe</span>
+            <span class="en">Bubble sort and selection sort, pass by pass</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Avant d'utiliser un outil, il faut comprendre ce qu'il fait. Le <strong>tri à bulles</strong>
+        est le plus simple à visualiser : à chaque passe, on compare deux voisins, et on les échange
+        s'ils sont dans le mauvais ordre. Après chaque passe complète, le plus grand élément "remonte"
+        à sa place, comme une bulle.
+      </p>
+      <p class="en">
+        Before using a tool, you should understand what it does. <strong>Bubble sort</strong> is the
+        easiest to visualize: on each pass, you compare two neighbors, and swap them if they're in the
+        wrong order. After each full pass, the largest element "bubbles up" into place.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Tri à bulles — passe par passe</div>
+        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n - 1; i++)<br>
+        &nbsp;&nbsp;<span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; n - 1 - i; j++)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (tab[j] &gt; tab[j + 1])<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;swap(tab[j], tab[j + 1]);<br>
+        <span class="comment">// n-1 passes, chacune comparant des voisins</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🥈 Le tri par sélection, une autre logique :</strong> à chaque passe, on cherche le <em>plus petit</em> élément restant et on l'échange directement à sa position finale — un seul échange par passe, au lieu de plusieurs.</span>
+        <span class="en"><strong>🥈 Selection sort, a different logic:</strong> on each pass, you find the <em>smallest</em> remaining element and swap it directly into its final position — one swap per pass, instead of several.</span>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🫧 Visualiseur de Tri à Bulles — teste en direct</span>
+          <span class="en">🫧 Bubble Sort Visualizer — test it live</span>
+        </div>
+        <div class="sort-bars" id="sort-bars"></div>
+        <div class="sort-btn-row">
+          <button class="str-btn" id="sort-step-btn" onclick="sortStep()">
+            <span class="fr">▶ Étape suivante</span><span class="en">▶ Next step</span>
+          </button>
+          <button class="str-btn" onclick="sortAutoRun()" id="sort-auto-btn">
+            <span class="fr">⏩ Lancer tout</span><span class="en">⏩ Run all</span>
+          </button>
+          <button class="str-btn" onclick="sortReset()">
+            <span class="fr">↺ Réinitialiser</span><span class="en">↺ Reset</span>
+          </button>
+        </div>
+        <div class="sort-status" id="sort-status"></div>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Pour un tableau de taille N, combien de comparaisons le tri à bulles effectue-t-il environ, dans le pire des cas ?</span>
+          <span class="en">For an array of size N, roughly how many comparisons does bubble sort perform, in the worst case?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. Environ N (proportionnel à N)</span><span class="en">A. About N (proportional to N)</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. Environ N² (proportionnel à N au carré)</span><span class="en">B. About N² (proportional to N squared)</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. Environ log(N)</span><span class="en">C. About log(N)</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">🏆 Exact ! Deux boucles imbriquées, chacune allant presque jusqu'à N — c'est la signature O(N²) que tu as vue hier.</span>
+          <span class="en">🏆 Correct! Two nested loops, each running almost up to N — that's the O(N²) signature you saw yesterday.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Pas tout à fait ! Regarde le code : une boucle imbriquée dans une autre, toutes deux liées à N. La bonne réponse est (B) O(N²).</span>
+          <span class="en">🌀 Not quite! Look at the code: a loop nested inside another, both tied to N. The correct answer is (B) O(N²).</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer la Section II ✦</span>
+          <span class="en">Unlock Section II ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Native Libraries (std::sort) -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">📚</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Les Bibliothèques Natives</span>
+            <span class="en">II. Native Libraries</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Trier avec std::sort, hautement optimisé</span>
+            <span class="en">Sorting with std::sort, highly tuned</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Maintenant que tu comprends le mécanisme, oublie-le en compétition : <strong>std::sort</strong>
+        est bien plus rapide qu'un tri à bulles fait main (il utilise un algorithme hybride optimisé),
+        et tient en <strong>une seule ligne</strong>.
+      </p>
+      <p class="en">
+        Now that you understand the mechanism, forget it in competition: <strong>std::sort</strong> is
+        far faster than a hand-rolled bubble sort (it uses an optimized hybrid algorithm), and fits in
+        <strong>a single line</strong>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">std::sort — usage de base</div>
+        <span class="command">#include</span> &lt;algorithm&gt;<br><br>
+        <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; v = {5, 3, 8, 1, 9};<br>
+        <span class="command">sort</span>(v.begin(), v.end());<br>
+        <span class="comment">// v devient {1, 3, 5, 8, 9}</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🔧 Trier dans l'autre sens :</strong> passe un troisième argument — un comparateur — pour changer l'ordre de tri.</span>
+        <span class="en"><strong>🔧 Sorting the other way:</strong> pass a third argument — a comparator — to change the sort order.</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Tri décroissant avec un comparateur</div>
+        <span class="command">sort</span>(v.begin(), v.end(), <span class="command">greater</span>&lt;<span class="kw">int</span>&gt;());<br>
+        <span class="comment">// v devient {9, 8, 5, 3, 1}</span><br><br>
+        <span class="comment">// ou avec une lambda personnalisée :</span><br>
+        <span class="command">sort</span>(v.begin(), v.end(), [](<span class="kw">int</span> a, <span class="kw">int</span> b) {<br>
+        &nbsp;&nbsp;<span class="kw">return</span> a &gt; b;<br>
+        });
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu veux trier un <code class="kbd">vector&lt;int&gt; v</code> du plus grand au plus petit. Quel appel utilises-tu ?</span>
+          <span class="en">You want to sort a <code class="kbd">vector&lt;int&gt; v</code> from largest to smallest. Which call do you use?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. sort(v.begin(), v.end());</span>
+            <span class="en">A. sort(v.begin(), v.end());</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. sort(v.begin(), v.end(), greater&lt;int&gt;());</span>
+            <span class="en">B. sort(v.begin(), v.end(), greater&lt;int&gt;());</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. v.reverse();</span>
+            <span class="en">C. v.reverse();</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Bravo ! Le comparateur <code class="kbd">greater&lt;int&gt;()</code> inverse l'ordre de tri directement.</span>
+          <span class="en">🏆 Well done! The <code class="kbd">greater&lt;int&gt;()</code> comparator flips the sort order directly.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait ! (A) trie croissant par défaut, et (C) n'existe pas sous cette forme pour trier. La bonne réponse est (B).</span>
+          <span class="en">🌀 Not quite! (A) sorts ascending by default, and (C) isn't a valid sorting call. The correct answer is (B).</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour7_TonNom"</strong>) et complète ces missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day7_YourName"</strong>) and complete these missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Implémente le tri à bulles :</strong> écris-le à la main sur un tableau de 8 nombres, sans utiliser std::sort. Capture le code et le résultat trié.</span>
+            <span class="en"><strong>Implement bubble sort:</strong> write it by hand on an array of 8 numbers, without using std::sort. Screenshot the code and the sorted result.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Implémente le tri par sélection :</strong> même tableau, mais avec la logique "trouver le minimum, l'échanger". Compare le nombre d'échanges avec le tri à bulles.</span>
+            <span class="en"><strong>Implement selection sort:</strong> same array, but with the "find the minimum, swap it" logic. Compare the number of swaps with bubble sort.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Passe à std::sort :</strong> refais le même tri avec <code class="kbd">std::sort</code> en une ligne, puis chronomètre les deux versions sur un grand tableau (N=5000) avec <code class="kbd">time</code>.</span>
+            <span class="en"><strong>Switch to std::sort:</strong> redo the same sort with <code class="kbd">std::sort</code> in one line, then time both versions on a large array (N=5000) with <code class="kbd">time</code>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Tri décroissant + comparateur personnalisé :</strong> trie un vecteur de paires (nom, score) par score décroissant à l'aide d'une lambda.</span>
+            <span class="en"><strong>Descending sort + custom comparator:</strong> sort a vector of pairs (name, score) by descending score using a lambda.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> explique la différence entre le tri à bulles (comparer des voisins un par un) et std::sort (un outil magique déjà optimisé), comme si tu comparais "ranger sa chambre toi-même" à "demander à un robot ultra-rapide de le faire".</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> explain the difference between bubble sort (comparing neighbors one by one) and std::sort (an already-optimized magic tool), as if comparing "tidying your room yourself" to "asking a super-fast robot to do it".</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 7 🎓</span>
+          <span class="en">Validate my Day 7 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Maître du Tri !</span>
+        <span class="en">Congratulations, Sorting Master!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu comprends maintenant le mécanisme derrière le tri à bulles et le tri par sélection, et tu sais utiliser std::sort comme un vrai compétiteur !</span>
+        <span class="en">You now understand the mechanism behind bubble sort and selection sort, and know how to use std::sort like a real competitor!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    // --- Widget: bubble sort visualizer ---
+    let sortArr = [5, 3, 8, 1, 9, 2, 7, 4];
+    let sortI = 0, sortJ = 0, sortDone = false, sortAutoTimer = null;
+    const maxVal = 10;
+
+    function renderSortBars(compareIdx, swapIdx) {
+      const container = document.getElementById('sort-bars');
+      container.innerHTML = '';
+      const sortedFrom = sortDone ? 0 : sortArr.length - sortI;
+      sortArr.forEach((val, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sort-bar-wrap';
+        const bar = document.createElement('div');
+        let cls = 'sort-bar';
+        if (sortDone || idx >= sortedFrom) cls += ' sorted';
+        else if (compareIdx && (idx === compareIdx[0] || idx === compareIdx[1])) cls += ' compare';
+        if (swapIdx && (idx === swapIdx[0] || idx === swapIdx[1])) cls = 'sort-bar swap';
+        bar.className = cls;
+        bar.style.height = (val / maxVal * 140) + 'px';
+        const label = document.createElement('div');
+        label.className = 'sort-bar-val';
+        label.textContent = val;
+        wrap.appendChild(bar);
+        wrap.appendChild(label);
+        container.appendChild(wrap);
+      });
+    }
+
+    function setSortStatus(text) {
+      document.getElementById('sort-status').textContent = text;
+    }
+
+    function sortStep() {
+      if (sortDone) return;
+      const n = sortArr.length;
+      if (sortI >= n - 1) { sortDone = true; renderSortBars(); setSortStatus('✅ Tableau entièrement trié !'); document.getElementById('sort-step-btn').disabled = true; return; }
+      if (sortJ >= n - 1 - sortI) {
+        sortI++; sortJ = 0;
+        if (sortI >= n - 1) { sortDone = true; renderSortBars(); setSortStatus('✅ Tableau entièrement trié !'); document.getElementById('sort-step-btn').disabled = true; return; }
+      }
+      const a = sortArr[sortJ], b = sortArr[sortJ + 1];
+      if (a > b) {
+        [sortArr[sortJ], sortArr[sortJ + 1]] = [sortArr[sortJ + 1], sortArr[sortJ]];
+        renderSortBars(null, [sortJ, sortJ + 1]);
+        setSortStatus(`Passe ${sortI + 1} — échange : ${a} > ${b} → swap`);
+      } else {
+        renderSortBars([sortJ, sortJ + 1]);
+        setSortStatus(`Passe ${sortI + 1} — comparaison : ${a} ≤ ${b} → pas d'échange`);
+      }
+      sortJ++;
+    }
+
+    function sortAutoRun() {
+      if (sortAutoTimer) return;
+      const btn = document.getElementById('sort-auto-btn');
+      btn.disabled = true;
+      sortAutoTimer = setInterval(() => {
+        if (sortDone) { clearInterval(sortAutoTimer); sortAutoTimer = null; btn.disabled = false; return; }
+        sortStep();
+      }, 450);
+    }
+
+    function sortReset() {
+      if (sortAutoTimer) { clearInterval(sortAutoTimer); sortAutoTimer = null; }
+      sortArr = [5, 3, 8, 1, 9, 2, 7, 4];
+      sortI = 0; sortJ = 0; sortDone = false;
+      document.getElementById('sort-step-btn').disabled = false;
+      document.getElementById('sort-auto-btn').disabled = false;
+      renderSortBars();
+      setSortStatus('');
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 1, day: 7,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'module-sorting',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    renderSortBars();
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

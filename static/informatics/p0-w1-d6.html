@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module — La Complexité / Module — Complexity Basics</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --code-bg: #0d0a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-pink { background: rgba(255, 107, 157, 0.2); border: 1px solid rgba(255, 107, 157, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .command { color: var(--teal); font-weight: 600; }
+    .code-block .kw { color: var(--pink); font-weight: 600; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .setup-steps { counter-reset: step; list-style: none; padding: 0; }
+    .setup-steps li { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 12px; padding: 1rem 1rem 1rem 3.5rem; margin-bottom: 1rem; position: relative; }
+    .setup-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    /* Widget: Big-O growth race */
+    .bigo-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .bigo-controls input[type="range"] { width: 220px; accent-color: var(--gold); }
+    .bigo-n-val { font-family: 'Source Code Pro', monospace; color: var(--gold); font-weight: 800; font-size: 1.1rem; min-width: 3.5rem; text-align: center; }
+    .bigo-chart { display: flex; align-items: flex-end; justify-content: center; gap: 1.8rem; height: 190px; margin-bottom: 0.5rem; }
+    .bigo-bar-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 64px; }
+    .bigo-bar-val { font-family: 'Source Code Pro', monospace; font-size: 0.78rem; color: var(--parchment); margin-bottom: 0.3rem; font-weight: 700; }
+    .bigo-bar { width: 40px; border-radius: 6px 6px 0 0; transition: height 0.35s ease; min-height: 3px; }
+    .bigo-bar.o1 { background: linear-gradient(180deg, var(--teal), #007a68); }
+    .bigo-bar.olog { background: linear-gradient(180deg, #00c9b1, #0077b6); }
+    .bigo-bar.on { background: linear-gradient(180deg, var(--gold), #b5820a); }
+    .bigo-bar.on2 { background: linear-gradient(180deg, var(--pink), #a3184f); }
+    .bigo-bar-label { font-size: 0.78rem; color: rgba(247,242,232,.7); margin-top: 0.5rem; font-family: 'Source Code Pro', monospace; }
+    .str-btn { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(155,93,229,0.4); color: var(--parchment); font-family: 'Source Code Pro', monospace; font-size: 0.82rem; border-radius: 8px; padding: 0.5rem 0.8rem; cursor: pointer; transition: all 0.2s; }
+    .str-btn:hover { border-color: var(--gold); background: rgba(249,200,70,0.12); }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .bigo-chart { gap: 0.8rem; }
+      .bigo-bar-wrap { width: 48px; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">📈 Phase 0 · Semaine 1 · Jour 6</span>
+      <span class="en">📈 Phase 0 · Week 1 · Day 6</span>
+    </div>
+    <h1>
+      <span class="fr">Les Fondations de la Complexité</span>
+      <span class="en">Complexity Foundations</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Apprends à prédire si ton code sera rapide ou lent — avant même de l'exécuter.</span>
+      <span class="en">Learn to predict whether your code will be fast or slow — before even running it.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Algorithmic Analysis -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📊</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. L'Analyse Algorithmique</span>
+            <span class="en">I. Algorithmic Analysis</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Visualiser les taux de croissance : O(1) vs O(N) vs O(N²)</span>
+            <span class="en">Visualizing growth rates: O(1) vs O(N) vs O(N²)</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        La <strong>complexité</strong> (notation Big-O) ne mesure pas le temps en secondes — elle
+        mesure comment le <strong>nombre d'opérations</strong> augmente quand la taille des données
+        (N) augmente. C'est ce qui te dit si ton programme survivra à un N = 100 000 ou s'effondrera.
+      </p>
+      <p class="en">
+        <strong>Complexity</strong> (Big-O notation) doesn't measure time in seconds — it measures how
+        the <strong>number of operations</strong> grows as the data size (N) grows. That's what tells
+        you whether your program will survive N = 100,000 or collapse.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Trois classes de croissance</div>
+        <span class="comment">// O(1) — temps constant, indépendant de N</span><br>
+        <span class="kw">int</span> premier = tab[0];<br><br>
+        <span class="comment">// O(N) — une seule boucle sur les N éléments</span><br>
+        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) somme += tab[i];<br><br>
+        <span class="comment">// O(N²) — boucle imbriquée : N × N opérations</span><br>
+        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++)<br>
+        &nbsp;&nbsp;<span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; n; j++) verifier(i, j);
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🔑 Le réflexe à avoir :</strong> compte les boucles imbriquées ! Une boucle simple sur N → O(N). Deux boucles imbriquées sur N → O(N²). Diviser l'espace en deux à chaque étape (comme la recherche binaire) → O(log N).</span>
+        <span class="en"><strong>🔑 The reflex to build:</strong> count nested loops! One simple loop over N → O(N). Two nested loops over N → O(N²). Halving the space at each step (like binary search) → O(log N).</span>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🏁 La Course de Croissance — teste en direct</span>
+          <span class="en">🏁 The Growth Race — test it live</span>
+        </div>
+        <div class="bigo-controls">
+          <span class="fr">N =</span><span class="en">N =</span>
+          <input type="range" id="bigo-slider" min="2" max="40" value="10" oninput="updateBigO(this.value)">
+          <span class="bigo-n-val" id="bigo-n-display">10</span>
+        </div>
+        <div class="bigo-chart">
+          <div class="bigo-bar-wrap">
+            <div class="bigo-bar-val" id="bigo-val-o1">1</div>
+            <div class="bigo-bar o1" id="bigo-bar-o1"></div>
+            <div class="bigo-bar-label">O(1)</div>
+          </div>
+          <div class="bigo-bar-wrap">
+            <div class="bigo-bar-val" id="bigo-val-olog">3</div>
+            <div class="bigo-bar olog" id="bigo-bar-olog"></div>
+            <div class="bigo-bar-label">O(log N)</div>
+          </div>
+          <div class="bigo-bar-wrap">
+            <div class="bigo-bar-val" id="bigo-val-on">10</div>
+            <div class="bigo-bar on" id="bigo-bar-on"></div>
+            <div class="bigo-bar-label">O(N)</div>
+          </div>
+          <div class="bigo-bar-wrap">
+            <div class="bigo-bar-val" id="bigo-val-on2">100</div>
+            <div class="bigo-bar on2" id="bigo-bar-on2"></div>
+            <div class="bigo-bar-label">O(N²)</div>
+          </div>
+        </div>
+        <p style="font-size:0.8rem; color:rgba(247,242,232,.6);">
+          <span class="fr">Fais glisser N et regarde à quel point O(N²) explose comparé aux autres !</span>
+          <span class="en">Drag N and watch how much O(N²) explodes compared to the others!</span>
+        </p>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Ce code contient deux boucles <code class="kbd">for</code> imbriquées, chacune allant de 0 à n. Quelle est sa complexité ?</span>
+          <span class="en">This code has two nested <code class="kbd">for</code> loops, each going from 0 to n. What is its complexity?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. O(N)</span><span class="en">A. O(N)</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. O(N²)</span><span class="en">B. O(N²)</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. O(log N)</span><span class="en">C. O(log N)</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">🏆 Exact ! Pour chacun des N tours de la boucle externe, la boucle interne fait N tours — soit N × N = N² opérations au total.</span>
+          <span class="en">🏆 Correct! For each of the N iterations of the outer loop, the inner loop runs N times — that's N × N = N² operations total.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Pas tout à fait ! Compte les boucles imbriquées : deux boucles sur N, l'une dans l'autre, donnent N × N. La bonne réponse est (B) O(N²).</span>
+          <span class="en">🌀 Not quite! Count the nested loops: two loops over N, one inside the other, give N × N. The correct answer is (B) O(N²).</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer la Section II ✦</span>
+          <span class="en">Unlock Section II ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Telemetry Profiling -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">📡</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Le Profilage Télémétrique</span>
+            <span class="en">II. Telemetry Profiling</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Mesurer la vitesse réelle à la milliseconde près, avec l'utilitaire time</span>
+            <span class="en">Benchmarking real speed down to the millisecond, with the time utility</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Big-O prédit une <strong>tendance</strong>, pas un chiffre exact. Pour confirmer que ton
+        algorithme se comporte comme prévu, tu dois le <strong>chronométrer</strong> réellement sur
+        différentes tailles de N, avec l'utilitaire <code class="kbd">time</code> du terminal.
+      </p>
+      <p class="en">
+        Big-O predicts a <strong>trend</strong>, not an exact number. To confirm your algorithm behaves
+        as expected, you need to <strong>actually time it</strong> on different sizes of N, using the
+        terminal's <code class="kbd">time</code> utility.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Profiler sur deux tailles différentes</div>
+        <span class="command">time</span> ./sol &lt; test_n1000.txt &gt; /dev/null<br>
+        <span class="comment">// real  0m0.041s</span><br><br>
+        <span class="command">time</span> ./sol &lt; test_n2000.txt &gt; /dev/null<br>
+        <span class="comment">// real  0m0.163s   ← ~4× plus lent quand N double !</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🧠 Lire les chiffres comme un détective :</strong> si N double et le temps double aussi → probablement O(N). Si N double et le temps <strong>quadruple</strong> → probablement O(N²). C'est la signature de chaque classe de complexité.</span>
+        <span class="en"><strong>🧠 Read the numbers like a detective:</strong> if N doubles and time also doubles → probably O(N). If N doubles and time <strong>quadruples</strong> → probably O(N²). That's the signature of each complexity class.</span>
+      </div>
+
+      <ol class="setup-steps">
+        <li>
+          <strong><span class="fr">Génère deux jeux de test</span><span class="en">Generate two test sets</span></strong><br>
+          <span class="fr">Un avec N=1000, un avec N=2000 (le double).</span>
+          <span class="en">One with N=1000, one with N=2000 (double).</span>
+        </li>
+        <li>
+          <strong><span class="fr">Chronomètre les deux</span><span class="en">Time both</span></strong><br>
+          <span class="fr">Avec <code class="kbd">time ./sol &lt; test.txt &gt; /dev/null</code></span>
+          <span class="en">With <code class="kbd">time ./sol &lt; test.txt &gt; /dev/null</code></span>
+        </li>
+        <li>
+          <strong><span class="fr">Compare le ratio</span><span class="en">Compare the ratio</span></strong><br>
+          <span class="fr">×2 le temps → O(N). ×4 le temps → O(N²). ×~1 (presque rien) → O(log N) ou O(1).</span>
+          <span class="en">×2 the time → O(N). ×4 the time → O(N²). ×~1 (barely changes) → O(log N) or O(1).</span>
+        </li>
+      </ol>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu chronomètres ton programme : N=1000 prend 40 ms, N=2000 prend environ 160 ms. Qu'est-ce que ça suggère sur sa complexité ?</span>
+          <span class="en">You benchmark your program: N=1000 takes 40 ms, N=2000 takes about 160 ms. What does this suggest about its complexity?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. O(N), car le temps a "juste un peu" augmenté</span>
+            <span class="en">A. O(N), because the time "just slightly" increased</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. O(N²), car doubler N a quadruplé le temps (40 → 160)</span>
+            <span class="en">B. O(N²), because doubling N roughly quadrupled the time (40 → 160)</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. O(log N), car le temps reste très petit</span>
+            <span class="en">C. O(log N), because the time stays very small</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Bravo ! 40 × 4 = 160 — c'est exactement la signature d'un algorithme O(N²) : doubler N quadruple le travail.</span>
+          <span class="en">🏆 Well done! 40 × 4 = 160 — that's exactly the signature of an O(N²) algorithm: doubling N quadruples the work.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait ! Un O(N) aurait donné ~80 ms (×2), pas 160 ms (×4). La bonne réponse est (B) O(N²).</span>
+          <span class="en">🌀 Not quite! An O(N) algorithm would give ~80 ms (×2), not 160 ms (×4). The correct answer is (B) O(N²).</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour6_TonNom"</strong>) et complète ces missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day6_YourName"</strong>) and complete these missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Classe chaque fonction :</strong> écris 3 courtes fonctions (une O(1), une O(N), une O(N²)) et annote chacune en commentaire avec sa complexité.</span>
+            <span class="en"><strong>Classify each function:</strong> write 3 short functions (one O(1), one O(N), one O(N²)) and annotate each with its complexity as a comment.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Double le N, mesure le temps :</strong> chronomètre ta fonction O(N²) sur N=1000 puis N=2000 avec <code class="kbd">time</code>, et capture les deux résultats côte à côte.</span>
+            <span class="en"><strong>Double N, measure the time:</strong> time your O(N²) function on N=1000 then N=2000 with <code class="kbd">time</code>, and screenshot both results side by side.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Prédiction avant mesure :</strong> avant de lancer <code class="kbd">time</code>, écris ta prédiction du ratio (×2, ×4, ×8...), puis compare avec le résultat réel.</span>
+            <span class="en"><strong>Predict before measuring:</strong> before running <code class="kbd">time</code>, write your predicted ratio (×2, ×4, ×8...), then compare with the actual result.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Chasse au N² caché :</strong> reprends un de tes anciens programmes (semaine 1) et vérifie s'il contient une boucle imbriquée non nécessaire. Explique comment tu pourrais l'optimiser.</span>
+            <span class="en"><strong>Hidden N² hunt:</strong> revisit one of your earlier programs (week 1) and check whether it has an unnecessary nested loop. Explain how you could optimize it.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> explique la différence entre O(N) et O(N²) comme si tu comparais "serrer la main de chaque invité une fois" à "faire serrer la main de chaque invité à tous les autres invités".</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> explain the difference between O(N) and O(N²) as if comparing "shaking each guest's hand once" to "having every guest shake hands with every other guest".</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 6 🎓</span>
+          <span class="en">Validate my Day 6 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Devin des Vitesses !</span>
+        <span class="en">Congratulations, Speed Seer!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu sais maintenant lire un code et prédire sa complexité avant de l'exécuter — et confirmer cette prédiction avec de vraies mesures de temps !</span>
+        <span class="en">You can now read code and predict its complexity before running it — and confirm that prediction with real timing measurements!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    // --- Widget: Big-O growth race ---
+    function updateBigO(n) {
+      n = parseInt(n, 10);
+      document.getElementById('bigo-n-display').textContent = n;
+      const v1 = 1;
+      const vlog = Math.max(1, Math.ceil(Math.log2(n)));
+      const vn = n;
+      const vn2 = n * n;
+      const maxH = 160;
+      const scale = maxH / vn2;
+      document.getElementById('bigo-val-o1').textContent = v1;
+      document.getElementById('bigo-val-olog').textContent = vlog;
+      document.getElementById('bigo-val-on').textContent = vn;
+      document.getElementById('bigo-val-on2').textContent = vn2;
+      document.getElementById('bigo-bar-o1').style.height = Math.max(3, v1 * scale) + 'px';
+      document.getElementById('bigo-bar-olog').style.height = Math.max(3, vlog * scale) + 'px';
+      document.getElementById('bigo-bar-on').style.height = Math.max(3, vn * scale) + 'px';
+      document.getElementById('bigo-bar-on2').style.height = maxH + 'px';
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 1, day: 6,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'module-complexity-basics',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    updateBigO(10);
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

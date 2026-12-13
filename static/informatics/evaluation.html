@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluation Finale - Les Mages du Mali</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800;900&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.85);
+      --code-bg: #0d0a1a;
+      --success: #00c9b1;
+      --danger: #ff6b9d;
+      --warning: #f9c846;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== CANVAS ETOILES ===== */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ===== HEADER ===== */
+    header {
+      position: relative; z-index: 10;
+      text-align: center; padding: 3rem 1rem 2rem;
+      background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+    }
+
+    .phase-badge {
+      display: inline-block; background: var(--purple); color: #fff;
+      font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.15; margin-bottom: 0.75rem;
+    }
+
+    header p.subtitle { font-size: 1.05rem; color: rgba(247,242,232,0.65); max-width: 560px; margin: 0 auto; }
+
+    /* ===== CONTAINER ===== */
+    .container { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    /* ===== CAMERA BOX ===== */
+    .camera-box {
+      position: fixed; bottom: 15px; right: 15px; z-index: 200;
+      width: 180px; height: 135px; border-radius: 12px;
+      border: 2px solid var(--teal); overflow: hidden;
+      background: var(--code-bg); box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 15px rgba(0,201,177,0.3);
+      transition: all 0.3s ease;
+    }
+    .camera-box.recording { border-color: var(--danger); animation: pulse-rec 2s infinite; }
+    @keyframes pulse-rec { 0%,100% { box-shadow: 0 0 10px rgba(255,107,157,0.4); } 50% { box-shadow: 0 0 25px rgba(255,107,157,0.7); } }
+    .camera-box video { width: 100%; height: 100%; object-fit: cover; }
+    .cam-label {
+      position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+      font-size: 0.65rem; font-weight: 700; color: var(--danger);
+      background: rgba(14,11,26,0.8); padding: 2px 8px; border-radius: 6px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .cam-dot { width: 6px; height: 6px; background: var(--danger); border-radius: 50%; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .cam-minimize {
+      position: absolute; top: 4px; right: 4px; background: rgba(14,11,26,0.8);
+      border: none; color: var(--parchment); font-size: 0.7rem; cursor: pointer;
+      padding: 2px 6px; border-radius: 4px; z-index: 10;
+    }
+
+    /* ===== SCORE PANEL ===== */
+    .score-panel {
+      position: fixed; top: 15px; right: 15px; z-index: 200;
+      background: var(--card-bg); border: 1px solid rgba(155,93,229,0.4);
+      border-radius: 14px; padding: 0.7rem 1rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 15px var(--glow);
+      display: none; text-align: center; min-width: 130px;
+    }
+    .score-panel.visible { display: block; animation: fadeSlide 0.4s ease; }
+    .score-label { font-size: 0.7rem; color: rgba(247,242,232,0.5); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+    .score-value { font-size: 1.8rem; font-weight: 900; color: var(--gold); line-height: 1; margin: 0.2rem 0; }
+    .score-max { font-size: 0.7rem; color: rgba(247,242,232,0.4); }
+    .score-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 0.4rem; overflow: hidden; }
+    .score-bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 2px; transition: width 0.5s ease; }
+
+    /* ===== PAGES ===== */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeSlide 0.5s ease; }
+
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* ===== LANDING PAGE ===== */
+    .landing { text-align: center; padding: 2rem 0; }
+    .landing-icon { font-size: 4rem; margin-bottom: 1rem; animation: float 3s ease infinite; }
+    .landing h2 { font-family: 'Cinzel Decorative', cursive; font-size: 1.6rem; color: var(--gold); margin-bottom: 1rem; }
+    .landing p { color: rgba(247,242,232,0.7); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+
+    .student-form { background: var(--card-bg); border: 1px solid rgba(155,93,229,0.25); border-radius: 16px; padding: 2rem; max-width: 480px; margin: 0 auto 2rem; text-align: left; }
+    .student-form label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--gold); margin-bottom: 0.4rem; }
+    .student-form input {
+      width: 100%; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem;
+      background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.15);
+      color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .student-form input:focus { border-color: var(--violet); box-shadow: 0 0 10px var(--glow); }
+    /* ===== VERSION CARDS ===== */
+    .version-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 560px; margin: 0 auto; }
+    .version-card {
+      background: var(--card-bg); border: 2px solid rgba(255,255,255,0.1); border-radius: 16px;
+      padding: 1.5rem 1rem; text-align: center; cursor: pointer;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .version-card::before {
+      content: ''; position: absolute; inset: 0; opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .version-card:hover { transform: translateY(-4px); border-color: var(--violet); box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 20px var(--glow); }
+    .version-card.v-a:hover::before { background: linear-gradient(135deg, rgba(255,107,157,0.1), transparent); opacity: 1; }
+    .version-card.v-b:hover::before { background: linear-gradient(135deg, rgba(0,201,177,0.1), transparent); opacity: 1; }
+    .version-card.v-c:hover::before { background: linear-gradient(135deg, rgba(249,200,70,0.1), transparent); opacity: 1; }
+    .version-card.v-d:hover::before { background: linear-gradient(135deg, rgba(155,93,229,0.1), transparent); opacity: 1; }
+    .version-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .version-name { font-family: 'Cinzel Decorative', cursive; font-size: 1.2rem; }
+    .version-card.v-a .version-name { color: var(--pink); }
+    .version-card.v-b .version-name { color: var(--teal); }
+    .version-card.v-c .version-name { color: var(--gold); }
+    .version-card.v-d .version-name { color: var(--violet); }
+    .version-desc { font-size: 0.8rem; color: rgba(247,242,232,0.5); margin-top: 0.3rem; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.85rem 2rem; border: none; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; box-shadow: 0 0 22px var(--glow); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #ff6b9d); color: var(--ink); }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(249,200,70,0.4); }
+    .btn-danger { background: linear-gradient(135deg, #e74c3c, var(--pink)); color: #fff; }
+
+    /* ===== SECTIONS ===== */
+    .exam-section { margin-bottom: 2rem; }
+    .section-header-bar {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;
+      padding: 10px 14px; background: rgba(108,63,197,0.15); border-radius: 10px;
+      border: 1px solid rgba(108,63,197,0.3);
+    }
+    .section-header-bar h3 { font-size: 0.95rem; font-weight: 700; color: var(--gold); }
+    .section-pts { margin-left: auto; font-size: 0.8rem; color: var(--teal); font-weight: 700; background: rgba(0,201,177,0.15); padding: 4px 10px; border-radius: 8px; }
+
+    /* ===== QUESTIONS ===== */
+    .question {
+      background: var(--card-bg); border: 1px solid rgba(155,93,229,0.2);
+      border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .q-num { font-size: 0.75rem; color: var(--violet); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .q-text { font-size: 0.95rem; color: rgba(247,242,232,0.92); line-height: 1.6; margin-bottom: 12px; }
+    .q-code {
+      background: var(--code-bg); border: 1px solid rgba(155,93,229,0.3);
+      border-radius: 8px; padding: 10px 14px; font-family: 'Source Code Pro', monospace;
+      font-size: 0.82rem; color: rgba(247,242,232,0.85); margin-bottom: 12px; white-space: pre-wrap;
+    }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem; font-weight: 600; padding: 0.7rem 1rem; cursor: pointer;
+      text-align: left; transition: all 0.25s ease; position: relative; overflow: hidden;
+    }
+    .opt-btn:hover:not(:disabled) { background: rgba(155,93,229,0.2); border-color: var(--violet); transform: translateX(5px); }
+    .opt-btn:disabled { cursor: default; opacity: 0.85; }
+    .opt-btn.correct { background: rgba(0,201,177,0.2) !important; border-color: var(--teal) !important; color: var(--teal) !important; }
+    .opt-btn.wrong { background: rgba(255,107,157,0.15) !important; border-color: var(--pink) !important; color: var(--pink) !important; }
+    .opt-btn .opt-letter { display: inline-block; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-size: 0.8rem; font-weight: 800; margin-right: 8px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+
+    .feedback { margin-top: 10px; border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.88rem; font-weight: 600; display: none; line-height: 1.5; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0,201,177,0.12); color: var(--teal); border-left: 3px solid var(--teal); }
+    .feedback.err { background: rgba(255,107,157,0.1); color: var(--pink); border-left: 3px solid var(--pink); }
+    .feedback .pts-earned { font-size: 0.8rem; font-weight: 700; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+    /* ===== ANSWER INPUTS (OPEN QUESTIONS) ===== */
+    .answer-area { margin-top: 10px; }
+    .answer-input {
+      width: 100%; min-height: 80px; padding: 0.75rem 1rem; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.15);
+      color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+      resize: vertical; outline: none;
+    }
+    .answer-input:focus { border-color: var(--violet); box-shadow: 0 0 10px var(--glow); }
+    .answer-line { border: none; border-bottom: 1px solid rgba(255,255,255,0.15); height: 32px; width: 100%; background: transparent; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.9rem; padding: 0 4px; margin-bottom: 6px; outline: none; }
+    .answer-line:focus { border-bottom-color: var(--violet); }
+
+    /* ===== CODE BOX ===== */
+    .code-area {
+      background: var(--code-bg); border: 1px solid rgba(155,93,229,0.25);
+      border-radius: 10px; min-height: 120px; padding: 12px;
+      font-family: 'Source Code Pro', monospace; font-size: 0.82rem;
+      color: rgba(247,242,232,0.7); margin-top: 10px; width: 100%; resize: vertical;
+    }
+
+    /* ===== RESULT PANEL ===== */
+    .result-panel {
+      text-align: center; background: var(--card-bg);
+      border: 2px solid var(--gold); border-radius: 20px;
+      padding: 3rem 2rem; box-shadow: 0 0 50px rgba(249,200,70,0.25);
+      display: none; animation: fadeSlide 0.6s ease;
+    }
+    .result-panel.show { display: block; }
+    .result-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .result-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.8rem; color: var(--gold); margin-bottom: 1rem; }
+    .result-score { font-size: 3rem; font-weight: 900; color: var(--teal); }
+    .result-max { font-size: 1rem; color: rgba(247,242,232,0.5); margin-bottom: 1rem; }
+    .result-message { font-size: 0.95rem; color: rgba(247,242,232,0.8); margin-bottom: 0.5rem; line-height: 1.6; }
+    .result-rank { display: inline-block; padding: 0.5rem 1.5rem; border-radius: 99px; font-size: 1rem; font-weight: 800; margin: 1rem 0; }
+    .rank-s { background: linear-gradient(135deg, var(--gold), #ff6b9d); color: var(--ink); }
+    .rank-a { background: linear-gradient(135deg, var(--teal), #00b4d8); color: var(--ink); }
+    .rank-b { background: linear-gradient(135deg, var(--purple), #7b68ee); color: #fff; }
+    .rank-c { background: linear-gradient(135deg, #e67e22, #f39c12); color: var(--ink); }
+    .rank-d { background: linear-gradient(135deg, #e74c3c, var(--pink)); color: #fff; }
+
+
+    /* ===== PROGRESS BAR ===== */
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 300; background: rgba(255,255,255,0.06); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    /* ===== TIMER ===== */
+    .timer-box {
+      position: fixed; top: 15px; left: 15px; z-index: 200;
+      background: var(--card-bg); border: 1px solid rgba(249,200,70,0.3);
+      border-radius: 10px; padding: 0.5rem 1rem;
+      backdrop-filter: blur(8px); display: none;
+      font-family: 'Source Code Pro', monospace; font-size: 1rem; color: var(--gold); font-weight: 700;
+    }
+    .timer-box.visible { display: block; }
+    .timer-box.warning { border-color: var(--danger); color: var(--danger); animation: pulse-rec 1s infinite; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .version-grid { grid-template-columns: 1fr; }
+      .camera-box { width: 120px; height: 90px; bottom: 10px; right: 10px; }
+      .score-panel { top: 10px; right: 10px; padding: 0.5rem 0.7rem; min-width: 100px; }
+      .score-value { font-size: 1.4rem; }
+      .question { padding: 1rem; }
+    }
+
+
+    /* ===== DASH / LANG TOGGLES (template format) ===== */
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26,16,64,0.75); border: 1px solid rgba(155,93,229,0.4);
+      padding: 0.5rem 1rem; border-radius: 99px;
+      color: var(--parchment); font-family: 'Nunito', sans-serif;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249,200,70,0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26,16,64,0.75); border: 1px solid rgba(0,201,177,0.4);
+      padding: 0.5rem 1rem; border-radius: 99px;
+      color: var(--teal); font-family: 'Nunito', sans-serif;
+      font-weight: 700; font-size: 0.85rem; text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); color: var(--gold); transform: scale(1.05); box-shadow: 0 0 20px rgba(249,200,70,0.4); }
+
+    /* ===== RECORDING STATUS BAR ===== */
+    .rec-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 250;
+      display: none; align-items: center; justify-content: center; gap: 1.5rem;
+      background: rgba(14,11,26,0.92); border-bottom: 1px solid rgba(255,107,157,0.3);
+      padding: 0.4rem 1rem; backdrop-filter: blur(8px); font-size: 0.78rem; font-weight: 700;
+    }
+    .rec-bar.active { display: flex; }
+    .rec-indicator { display: flex; align-items: center; gap: 6px; }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; animation: blink 1s infinite; }
+    .rec-dot.cam { background: var(--danger); }
+    .rec-dot.screen { background: var(--teal); }
+    .rec-label { color: rgba(247,242,232,0.8); }
+
+    /* ===== DOWNLOAD PANEL ===== */
+    .download-panel {
+      background: rgba(0,201,177,0.06); border: 1px solid rgba(0,201,177,0.25);
+      border-radius: 14px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; text-align: left;
+    }
+    .download-panel h4 { color: var(--teal); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .dl-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.85rem;
+    }
+    .dl-item:last-child { border-bottom: none; }
+    .dl-status { font-size: 1rem; min-width: 20px; }
+    .dl-name { color: rgba(247,242,232,0.8); flex: 1; }
+    .dl-btn {
+      padding: 5px 14px; border-radius: 8px; border: none; cursor: pointer;
+      font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--teal), #00b4d8); color: var(--ink);
+      transition: all 0.2s;
+    }
+    .dl-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,201,177,0.4); }
+    .dl-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+    /* Anti-cheat overlay */
+    .cheat-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(231,76,60,0.95); justify-content: center; align-items: center;
+      text-align: center; padding: 2rem;
+    }
+    .cheat-overlay.show { display: flex; }
+    .cheat-overlay h2 { font-family: 'Cinzel Decorative', cursive; font-size: 2rem; color: #fff; margin-bottom: 1rem; }
+    .cheat-overlay p { color: rgba(255,255,255,0.85); font-size: 1rem; }
+
+    /* Submit section */
+    .submit-section { text-align: center; margin: 2rem 0; padding: 2rem; background: var(--card-bg); border-radius: 16px; border: 1px solid rgba(249,200,70,0.3); }
+    .submit-section h3 { font-family: 'Cinzel Decorative', cursive; color: var(--gold); margin-bottom: 1rem; }
+
+    /* Instructions */
+    .instructions {
+      background: rgba(249,200,70,0.06); border: 1px solid rgba(249,200,70,0.25);
+      border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+      font-size: 0.88rem; color: rgba(247,242,232,0.8); line-height: 1.7;
+    }
+    .instructions strong { color: var(--gold); }
+  </style>
+</head>
+<body class="lang-fr">
+  <!-- DASH TOGGLE -->
+  <a class="dash-toggle" href="/">&#127968; Tableau de Bord</a>
+
+  <!-- LANG TOGGLE -->
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+
+  <!-- RECORDING STATUS BAR -->
+  <div class="rec-bar" id="recBar">
+    <div class="rec-indicator"><div class="rec-dot cam"></div><span class="rec-label">&#127909; Webcam REC</span></div>
+    <div style="width:1px;height:16px;background:rgba(255,255,255,0.15);"></div>
+    <div class="rec-indicator"><div class="rec-dot screen"></div><span class="rec-label">&#128250; Ecran REC</span></div>
+    <div style="margin-left:auto;font-size:0.72rem;color:rgba(247,242,232,0.4);">Enregistrement en cours &mdash; ne fermez pas cet onglet</div>
+  </div>
+
+  <!-- CANVAS ETOILES -->
+  <canvas id="stars"></canvas>
+
+  <!-- PROGRESS BAR -->
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+
+  <!-- TIMER -->
+  <div class="timer-box" id="timer">45:00</div>
+
+  <!-- SCORE PANEL -->
+  <div class="score-panel" id="scorePanel">
+    <div class="score-label">Score</div>
+    <div class="score-value" id="scoreValue">0</div>
+    <div class="score-max">/ <span id="scoreMax">40</span></div>
+    <div class="score-bar"><div class="score-bar-fill" id="scoreBarFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- CAMERA -->
+  <div class="camera-box" id="cameraBox" style="display:none;">
+    <button class="cam-minimize" onclick="toggleCamera()">&#128469;</button>
+    <video id="cameraVideo" autoplay muted playsinline></video>
+    <div class="cam-label"><div class="cam-dot"></div>REC</div>
+  </div>
+
+  <!-- ANTI-CHEAT OVERLAY -->
+  <div class="cheat-overlay" id="cheatOverlay">
+    <div>
+      <div style="font-size:4rem; margin-bottom:1rem;">&#128683;</div>
+      <h2>Alerte Anti-Triche !</h2>
+      <p>Vous avez quitte la page d'evaluation. Cette action a ete enregistree.<br>Veuillez ne pas quitter la page pendant l'examen.</p>
+    </div>
+  </div>
+
+  <!-- ========================= MAIN CONTAINER ========================= -->
+  <div class="container">
+
+    <!-- ======= PAGE LANDING ======= -->
+    <div class="page active" id="pageLanding">
+      <header>
+        <div class="phase-badge">Evaluation Finale - Phase 0</div>
+        <h1>L'Examen des Mages du Mali</h1>
+        <p class="subtitle">Prouve ta valeur et montre que tu as bien suivi l'enseignement des anciens mages.</p>
+      </header>
+
+      <div class="landing">
+        <div class="landing-icon">&#127775;&#129497;&#8205;&#9794;&#65039;&#127775;</div>
+        <h2>Bienvenue, jeune mage !</h2>
+        <p>Tu vas passer l'evaluation finale de la Phase 0. Cet examen couvre tout ce que tu as appris : Linux, C++, le terminal, la compilation, la logique et bien plus.<br><br>
+        &#128250; Ta webcam et ton ecran seront enregistres pendant l'examen.<br><br>
+        <strong>Choisis ta version ci-dessous pour commencer. Le sort soit avec toi !</strong></p>
+      </div>
+
+      <div style="text-align:center; margin-bottom:2rem;">
+        <p style="font-size:0.85rem; color:rgba(247,242,232,0.5); margin-bottom:0.5rem;">&#9888; Choisis une version. Tu ne pourras plus revenir en arriere.</p>
+        <p style="font-size:0.8rem; color:rgba(247,242,232,0.35);">Chaque version contient les memes themes mais dans un ordre different.</p>
+      </div>
+
+      <div class="version-grid">
+        <div class="version-card v-a" onclick="selectVersion('A')">
+          <div class="version-icon">&#127801;</div>
+          <div class="version-name">Version A</div>
+          <div class="version-desc">Grimoire du Feu</div>
+        </div>
+        <div class="version-card v-b" onclick="selectVersion('B')">
+          <div class="version-icon">&#127754;</div>
+          <div class="version-name">Version B</div>
+          <div class="version-desc">Grimoire de l'Eau</div>
+        </div>
+        <div class="version-card v-c" onclick="selectVersion('C')">
+          <div class="version-icon">&#127811;</div>
+          <div class="version-name">Version C</div>
+          <div class="version-desc">Grimoire de la Terre</div>
+        </div>
+        <div class="version-card v-d" onclick="selectVersion('D')">
+          <div class="version-icon">&#9729;&#65039;</div>
+          <div class="version-name">Version D</div>
+          <div class="version-desc">Grimoire de l'Air</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE EXAM ======= -->
+    <div class="page" id="pageExam">
+      <header>
+        <div class="phase-badge" id="examBadge">Evaluation - Version A</div>
+        <h1 id="examTitle">L'Examen des Mages</h1>
+        <p class="subtitle">Reponds avec soin. Chaque reponse compte !</p>
+      </header>
+
+      <div class="instructions">
+        <strong>&#128161; Consignes :</strong><br>
+        - Reponds seul, en silence. Toute communication est interdite.<br>
+        - Les QCM donnent un score immediat : vert = correct, rouge = incorrect.<br>
+        - Les questions ouvertes et le code sont a corriger par l'enseignant.<br>
+        - Ne quitte pas cette page pendant l'examen (alerte anti-triche active).<br>
+        - Duree : 45 minutes.
+      </div>
+
+      <!-- =========================== VERSION A =========================== -->
+      <div class="version-content" id="versionA" style="display:none;">
+
+        <!-- SECTION 1: QCM -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128220;</span>
+            <h3>Section 1 - QCM (1 point par question)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+
+          <div class="question" data-q="a1" data-points="1">
+            <div class="q-num">Question 1</div>
+            <div class="q-text">Sous Linux, tu tapes ton mot de passe administrateur mais rien ne s'affiche a l'ecran. Que fais-tu ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a1','A',false)"><span class="opt-letter">A</span>Tu redemarres l'ordinateur</button>
+              <button class="opt-btn" onclick="answerQ(this,'a1','B',true)"><span class="opt-letter">B</span>Tu continues a taper et tu appuies sur Entree</button>
+              <button class="opt-btn" onclick="answerQ(this,'a1','C',false)"><span class="opt-letter">C</span>Tu changes de clavier</button>
+            </div>
+            <div class="feedback" id="fb-a1"></div>
+          </div>
+
+          <div class="question" data-q="a2" data-points="1">
+            <div class="q-num">Question 2</div>
+            <div class="q-text">Quelle commande permet de savoir dans quel dossier tu te trouves actuellement ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a2','A',false)"><span class="opt-letter">A</span><code>ls</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a2','B',false)"><span class="opt-letter">B</span><code>cd</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a2','C',true)"><span class="opt-letter">C</span><code>pwd</code></button>
+            </div>
+            <div class="feedback" id="fb-a2"></div>
+          </div>
+
+          <div class="question" data-q="a3" data-points="1">
+            <div class="q-num">Question 3</div>
+            <div class="q-text">Tu veux creer un nouveau dossier nomme <code>projets</code>. Quelle commande utilises-tu ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a3','A',true)"><span class="opt-letter">A</span><code>mkdir projets</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a3','B',false)"><span class="opt-letter">B</span><code>cd projets</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a3','C',false)"><span class="opt-letter">C</span><code>touch projets</code></button>
+            </div>
+            <div class="feedback" id="fb-a3"></div>
+          </div>
+
+          <div class="question" data-q="a4" data-points="1">
+            <div class="q-num">Question 4</div>
+            <div class="q-text">Dans le cycle Input &rarr; Process &rarr; Output, a quelle etape appartient "verifier si tu as assez d'argent sur ton compte" dans un distributeur ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a4','A',false)"><span class="opt-letter">A</span>Input (Entree)</button>
+              <button class="opt-btn" onclick="answerQ(this,'a4','B',true)"><span class="opt-letter">B</span>Process (Traitement)</button>
+              <button class="opt-btn" onclick="answerQ(this,'a4','C',false)"><span class="opt-letter">C</span>Output (Sortie)</button>
+            </div>
+            <div class="feedback" id="fb-a4"></div>
+          </div>
+
+          <div class="question" data-q="a5" data-points="1">
+            <div class="q-num">Question 5</div>
+            <div class="q-text">Tu as ecrit un programme dans <code>mon_jeu.cpp</code>. Quelle commande le compile en un executable nomme <code>jeu</code> ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a5','A',false)"><span class="opt-letter">A</span><code>run mon_jeu.cpp -o jeu</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a5','B',true)"><span class="opt-letter">B</span><code>g++ -o jeu mon_jeu.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a5','C',false)"><span class="opt-letter">C</span><code>compile jeu mon_jeu.cpp</code></button>
+            </div>
+            <div class="feedback" id="fb-a5"></div>
+          </div>
+
+          <div class="question" data-q="a6" data-points="1">
+            <div class="q-num">Question 6</div>
+            <div class="q-text">Quelle declaration C++ est correcte pour stocker un entier de 64 bits ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a6','A',false)"><span class="opt-letter">A</span><code>int nombre = 10000000000;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a6','B',true)"><span class="opt-letter">B</span><code>long long nombre = 10000000000LL;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a6','C',false)"><span class="opt-letter">C</span><code>bool nombre = 10000000000;</code></button>
+            </div>
+            <div class="feedback" id="fb-a6"></div>
+          </div>
+
+          <div class="question" data-q="a7" data-points="1">
+            <div class="q-num">Question 7</div>
+            <div class="q-text">Pourquoi <code>cin</code> et <code>cout</code> sont-ils lents par defaut en C++ competitif ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a7','A',false)"><span class="opt-letter">A</span>Parce que le compilateur g++ est trop vieux</button>
+              <button class="opt-btn" onclick="answerQ(this,'a7','B',true)"><span class="opt-letter">B</span>Ils sont synchronises avec les bibliotheques C</button>
+              <button class="opt-btn" onclick="answerQ(this,'a7','C',false)"><span class="opt-letter">C</span>Parce que Linux est plus lent que Windows</button>
+            </div>
+            <div class="feedback" id="fb-a7"></div>
+          </div>
+
+          <div class="question" data-q="a8" data-points="1">
+            <div class="q-num">Question 8</div>
+            <div class="q-text">Quelle est la difference principale entre GUI et CLI ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a8','A',false)"><span class="opt-letter">A</span>GUI utilise le clavier, CLI utilise la souris</button>
+              <button class="opt-btn" onclick="answerQ(this,'a8','B',true)"><span class="opt-letter">B</span>GUI = interface graphique + souris, CLI = texte + clavier</button>
+              <button class="opt-btn" onclick="answerQ(this,'a8','C',false)"><span class="opt-letter">C</span>GUI est reserve aux experts, CLI aux debutants</button>
+            </div>
+            <div class="feedback" id="fb-a8"></div>
+          </div>
+
+          <div class="question" data-q="a9" data-points="1">
+            <div class="q-num">Question 9</div>
+            <div class="q-text">Quelle commande ouvre le dossier actuel de WSL dans VS Code ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a9','A',false)"><span class="opt-letter">A</span><code>vscode open</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a9','B',false)"><span class="opt-letter">B</span><code>open .</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a9','C',true)"><span class="opt-letter">C</span><code>code .</code></button>
+            </div>
+            <div class="feedback" id="fb-a9"></div>
+          </div>
+
+          <div class="question" data-q="a10" data-points="1">
+            <div class="q-num">Question 10</div>
+            <div class="q-text">Que fait la commande <code>cd ..</code> dans le terminal Linux ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a10','A',false)"><span class="opt-letter">A</span>Elle supprime deux fichiers</button>
+              <button class="opt-btn" onclick="answerQ(this,'a10','B',true)"><span class="opt-letter">B</span>Elle remonte d'un niveau vers le dossier parent</button>
+              <button class="opt-btn" onclick="answerQ(this,'a10','C',false)"><span class="opt-letter">C</span>Elle redemarre l'ordinateur</button>
+            </div>
+            <div class="feedback" id="fb-a10"></div>
+          </div>
+
+          <div class="question" data-q="a11" data-points="1">
+            <div class="q-num">Question 11</div>
+            <div class="q-text">Quelle commande cree trois fichiers <code>a.cpp</code>, <code>b.cpp</code>, <code>c.cpp</code> en une seule fois ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a11','A',false)"><span class="opt-letter">A</span><code>create a.cpp b.cpp c.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a11','B',true)"><span class="opt-letter">B</span><code>touch a.cpp b.cpp c.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a11','C',false)"><span class="opt-letter">C</span><code>new a.cpp b.cpp c.cpp</code></button>
+            </div>
+            <div class="feedback" id="fb-a11"></div>
+          </div>
+
+          <div class="question" data-q="a12" data-points="1">
+            <div class="q-num">Question 12</div>
+            <div class="q-text">Combien d'octets utilise le type <code>int</code> en C++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a12','A',false)"><span class="opt-letter">A</span>1 octet</button>
+              <button class="opt-btn" onclick="answerQ(this,'a12','B',false)"><span class="opt-letter">B</span>8 octets</button>
+              <button class="opt-btn" onclick="answerQ(this,'a12','C',true)"><span class="opt-letter">C</span>4 octets</button>
+            </div>
+            <div class="feedback" id="fb-a12"></div>
+          </div>
+
+          <div class="question" data-q="a13" data-points="1">
+            <div class="q-num">Question 13</div>
+            <div class="q-text">Dans ce code C++, quel texte s'affiche si <code>note = 45</code> ?</div>
+            <div class="q-code">if (note >= 60) { cout &lt;&lt; "Reussi"; }
+else if (note >= 50) { cout &lt;&lt; "Rattrapage"; }
+else { cout &lt;&lt; "Echoue"; }</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a13','A',false)"><span class="opt-letter">A</span>Reussi</button>
+              <button class="opt-btn" onclick="answerQ(this,'a13','B',false)"><span class="opt-letter">B</span>Rattrapage</button>
+              <button class="opt-btn" onclick="answerQ(this,'a13','C',true)"><span class="opt-letter">C</span>Echoue</button>
+            </div>
+            <div class="feedback" id="fb-a13"></div>
+          </div>
+
+          <div class="question" data-q="a14" data-points="1">
+            <div class="q-num">Question 14</div>
+            <div class="q-text">Pour executer un programme compile nomme <code>solution</code>, tu tapes :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a14','A',false)"><span class="opt-letter">A</span><code>run solution</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a14','B',true)"><span class="opt-letter">B</span><code>./solution</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'a14','C',false)"><span class="opt-letter">C</span><code>execute solution</code></button>
+            </div>
+            <div class="feedback" id="fb-a14"></div>
+          </div>
+
+          <div class="question" data-q="a15" data-points="1">
+            <div class="q-num">Question 15</div>
+            <div class="q-text">Qu'est-ce qu'une machine a etats (state machine) ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'a15','A',false)"><span class="opt-letter">A</span>Un programme dans plusieurs etats en meme temps</button>
+              <button class="opt-btn" onclick="answerQ(this,'a15','B',true)"><span class="opt-letter">B</span>Un seul etat a la fois, changement sur evenement</button>
+              <button class="opt-btn" onclick="answerQ(this,'a15','C',false)"><span class="opt-letter">C</span>Une machine physique dans une usine</button>
+            </div>
+            <div class="feedback" id="fb-a15"></div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: OPEN QUESTIONS -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#9997;&#65039;</span>
+            <h3>Section 2 - Reponses courtes (2 points par question)</h3>
+            <span class="section-pts">10 pts</span>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 16</div>
+            <div class="q-text">Explique avec tes propres mots ce qu'est WSL et pourquoi on l'utilise dans ce programme.</div>
+            <div class="answer-area">
+              <textarea class="answer-input" id="open-a16" placeholder="Ecris ta reponse ici..."></textarea>
+            </div>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 17</div>
+            <div class="q-text">Quel est ton nom d'utilisateur UNIX ? Pourquoi ce choix ?</div>
+            <div class="answer-area">
+              <textarea class="answer-input" id="open-a17" placeholder="Ecris ta reponse ici..."></textarea>
+            </div>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 18</div>
+            <div class="q-text">Decris les 3 etapes pour compiler et executer un programme C++ dans le terminal (commandes incluses).</div>
+            <div class="answer-area">
+              <textarea class="answer-input" id="open-a18" placeholder="Ecris ta reponse ici..."></textarea>
+            </div>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 19</div>
+            <div class="q-text">Identifie l'Entree, le Traitement et la Sortie pour une calculatrice sur smartphone.</div>
+            <div class="answer-area">
+              <textarea class="answer-input" id="open-a19" placeholder="Ecris ta reponse ici..."></textarea>
+            </div>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 20</div>
+            <div class="q-text">Explique en 2 phrases simples ce qu'apporte VS Code par rapport a <code>nano</code> pour un competiteur.</div>
+            <div class="answer-area">
+              <textarea class="answer-input" id="open-a20" placeholder="Ecris ta reponse ici..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: CODE -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128187;</span>
+            <h3>Section 3 - Exercice de code (15 points)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+
+          <div class="question" data-open="true">
+            <div class="q-num">Question 21 - Programme complet</div>
+            <div class="q-text">Ecris un programme C++ complet qui :<br>
+            &#8226; (3 pts) Inclut les optimisations I/O pour la competition<br>
+            &#8226; (4 pts) Lit deux entiers <code>a</code> et <code>b</code> depuis l'entree standard<br>
+            &#8226; (4 pts) Affiche "POSITIF" si leur somme est positive, "NEGATIF" si negative, "ZERO" si nulle<br>
+            &#8226; (4 pts) Utilise des noms de variables corrects et une syntaxe C++ valide<br><br>
+            <em>Exemple : si a=3, b=-5, alors affiche NEGATIF</em></div>
+            <textarea class="code-area" id="code-a21" placeholder="// Ecris ton programme ici...
+#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main() {
+    // Ton code...
+    return 0;
+}"></textarea>
+          </div>
+        </div>
+
+        <div class="submit-section">
+          <h3>&#127942; As-tu fini ?</h3>
+          <p style="color:rgba(247,242,232,0.6); margin-bottom:1rem;">Verifie bien toutes tes reponses avant de valider !</p>
+          <button class="btn btn-gold" onclick="submitExam()" style="font-size:1.1rem; padding:1rem 3rem;">
+            &#9989; Valider mon examen
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================== VERSION B =========================== -->
+      <div class="version-content" id="versionB" style="display:none;">
+
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128220;</span>
+            <h3>Section 1 - QCM (1 point par question)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+
+          <div class="question" data-q="b1" data-points="1">
+            <div class="q-num">Question 1</div>
+            <div class="q-text">Qu'est-ce qu'une machine a etats (state machine) ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b1','A',true)"><span class="opt-letter">A</span>Un seul etat a la fois, changement sur evenement</button>
+              <button class="opt-btn" onclick="answerQ(this,'b1','B',false)"><span class="opt-letter">B</span>Un programme dans plusieurs etats simultanes</button>
+              <button class="opt-btn" onclick="answerQ(this,'b1','C',false)"><span class="opt-letter">C</span>Une machine physique dans une usine</button>
+            </div>
+            <div class="feedback" id="fb-b1"></div>
+          </div>
+
+          <div class="question" data-q="b2" data-points="1">
+            <div class="q-num">Question 2</div>
+            <div class="q-text">Pour executer un programme compile nomme <code>solution</code>, tu tapes :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b2','A',true)"><span class="opt-letter">A</span><code>./solution</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b2','B',false)"><span class="opt-letter">B</span><code>run solution</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b2','C',false)"><span class="opt-letter">C</span><code>execute solution</code></button>
+            </div>
+            <div class="feedback" id="fb-b2"></div>
+          </div>
+
+          <div class="question" data-q="b3" data-points="1">
+            <div class="q-num">Question 3</div>
+            <div class="q-text">Quelle commande ouvre le dossier actuel de WSL dans VS Code ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b3','A',false)"><span class="opt-letter">A</span><code>open .</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b3','B',true)"><span class="opt-letter">B</span><code>code .</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b3','C',false)"><span class="opt-letter">C</span><code>wsl --vs-code</code></button>
+            </div>
+            <div class="feedback" id="fb-b3"></div>
+          </div>
+
+          <div class="question" data-q="b4" data-points="1">
+            <div class="q-num">Question 4</div>
+            <div class="q-text">Combien d'octets utilise le type <code>int</code> en C++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b4','A',false)"><span class="opt-letter">A</span>8 octets</button>
+              <button class="opt-btn" onclick="answerQ(this,'b4','B',false)"><span class="opt-letter">B</span>1 octet</button>
+              <button class="opt-btn" onclick="answerQ(this,'b4','C',true)"><span class="opt-letter">C</span>4 octets</button>
+            </div>
+            <div class="feedback" id="fb-b4"></div>
+          </div>
+
+          <div class="question" data-q="b5" data-points="1">
+            <div class="q-num">Question 5</div>
+            <div class="q-text">Quelle commande cree trois fichiers <code>a.cpp</code>, <code>b.cpp</code>, <code>c.cpp</code> d'un coup ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b5','A',true)"><span class="opt-letter">A</span><code>touch a.cpp b.cpp c.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b5','B',false)"><span class="opt-letter">B</span><code>new a.cpp b.cpp c.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b5','C',false)"><span class="opt-letter">C</span><code>create a.cpp b.cpp c.cpp</code></button>
+            </div>
+            <div class="feedback" id="fb-b5"></div>
+          </div>
+
+          <div class="question" data-q="b6" data-points="1">
+            <div class="q-num">Question 6</div>
+            <div class="q-text">Sous Linux, tu tapes ton mot de passe mais rien ne s'affiche. Que fais-tu ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b6','A',false)"><span class="opt-letter">A</span>Tu changes de clavier</button>
+              <button class="opt-btn" onclick="answerQ(this,'b6','B',false)"><span class="opt-letter">B</span>Tu redemarres l'ordinateur</button>
+              <button class="opt-btn" onclick="answerQ(this,'b6','C',true)"><span class="opt-letter">C</span>Tu continues a taper et tu appuies sur Entree</button>
+            </div>
+            <div class="feedback" id="fb-b6"></div>
+          </div>
+
+          <div class="question" data-q="b7" data-points="1">
+            <div class="q-num">Question 7</div>
+            <div class="q-text">Quelle commande permet de savoir dans quel dossier tu te trouves ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b7','A',false)"><span class="opt-letter">A</span><code>cd</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b7','B',true)"><span class="opt-letter">B</span><code>pwd</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b7','C',false)"><span class="opt-letter">C</span><code>ls</code></button>
+            </div>
+            <div class="feedback" id="fb-b7"></div>
+          </div>
+
+          <div class="question" data-q="b8" data-points="1">
+            <div class="q-num">Question 8</div>
+            <div class="q-text">Dans ce code, quel texte s'affiche si <code>note = 55</code> ?</div>
+            <div class="q-code">if (note >= 60) { cout &lt;&lt; "Reussi"; }
+else if (note >= 50) { cout &lt;&lt; "Rattrapage"; }
+else { cout &lt;&lt; "Echoue"; }</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b8','A',false)"><span class="opt-letter">A</span>Echoue</button>
+              <button class="opt-btn" onclick="answerQ(this,'b8','B',true)"><span class="opt-letter">B</span>Rattrapage</button>
+              <button class="opt-btn" onclick="answerQ(this,'b8','C',false)"><span class="opt-letter">C</span>Reussi</button>
+            </div>
+            <div class="feedback" id="fb-b8"></div>
+          </div>
+
+          <div class="question" data-q="b9" data-points="1">
+            <div class="q-num">Question 9</div>
+            <div class="q-text">Tu veux creer un dossier <code>concours</code>. Quelle commande ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b9','A',false)"><span class="opt-letter">A</span><code>touch concours</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b9','B',false)"><span class="opt-letter">B</span><code>cd concours</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b9','C',true)"><span class="opt-letter">C</span><code>mkdir concours</code></button>
+            </div>
+            <div class="feedback" id="fb-b9"></div>
+          </div>
+
+          <div class="question" data-q="b10" data-points="1">
+            <div class="q-num">Question 10</div>
+            <div class="q-text">Pourquoi <code>cin</code> et <code>cout</code> sont-ils lents par defaut ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b10','A',true)"><span class="opt-letter">A</span>Synchronisation avec les bibliotheques C</button>
+              <button class="opt-btn" onclick="answerQ(this,'b10','B',false)"><span class="opt-letter">B</span>Le compilateur g++ est trop vieux</button>
+              <button class="opt-btn" onclick="answerQ(this,'b10','C',false)"><span class="opt-letter">C</span>Linux est plus lent que Windows</button>
+            </div>
+            <div class="feedback" id="fb-b10"></div>
+          </div>
+
+          <div class="question" data-q="b11" data-points="1">
+            <div class="q-num">Question 11</div>
+            <div class="q-text">Dans le cycle Input &rarr; Process &rarr; Output, "l'ecran affiche le resultat" est :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b11','A',false)"><span class="opt-letter">A</span>Process (Traitement)</button>
+              <button class="opt-btn" onclick="answerQ(this,'b11','B',false)"><span class="opt-letter">B</span>Input (Entree)</button>
+              <button class="opt-btn" onclick="answerQ(this,'b11','C',true)"><span class="opt-letter">C</span>Output (Sortie)</button>
+            </div>
+            <div class="feedback" id="fb-b11"></div>
+          </div>
+
+          <div class="question" data-q="b12" data-points="1">
+            <div class="q-num">Question 12</div>
+            <div class="q-text">Tu compiles <code>tri.cpp</code> en executable <code>tri</code>. Quelle commande ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b12','A',false)"><span class="opt-letter">A</span><code>compile tri tri.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b12','B',true)"><span class="opt-letter">B</span><code>g++ -o tri tri.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b12','C',false)"><span class="opt-letter">C</span><code>run tri.cpp -o tri</code></button>
+            </div>
+            <div class="feedback" id="fb-b12"></div>
+          </div>
+
+          <div class="question" data-q="b13" data-points="1">
+            <div class="q-num">Question 13</div>
+            <div class="q-text">Quelle declaration C++ est correcte pour un tres grand entier ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b13','A',false)"><span class="opt-letter">A</span><code>bool x = 9000000000LL;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b13','B',false)"><span class="opt-letter">B</span><code>int x = 9000000000LL;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'b13','C',true)"><span class="opt-letter">C</span><code>long long x = 9000000000LL;</code></button>
+            </div>
+            <div class="feedback" id="fb-b13"></div>
+          </div>
+
+          <div class="question" data-q="b14" data-points="1">
+            <div class="q-num">Question 14</div>
+            <div class="q-text">Que fait <code>cd ..</code> dans le terminal ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b14','A',false)"><span class="opt-letter">A</span>Redemarre l'ordinateur</button>
+              <button class="opt-btn" onclick="answerQ(this,'b14','B',true)"><span class="opt-letter">B</span>Remonte d'un niveau vers le dossier parent</button>
+              <button class="opt-btn" onclick="answerQ(this,'b14','C',false)"><span class="opt-letter">C</span>Supprime deux fichiers</button>
+            </div>
+            <div class="feedback" id="fb-b14"></div>
+          </div>
+
+          <div class="question" data-q="b15" data-points="1">
+            <div class="q-num">Question 15</div>
+            <div class="q-text">Quelle est la difference principale entre GUI et CLI ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'b15','A',false)"><span class="opt-letter">A</span>GUI = clavier, CLI = souris</button>
+              <button class="opt-btn" onclick="answerQ(this,'b15','B',false)"><span class="opt-letter">B</span>GUI = experts, CLI = debutants</button>
+              <button class="opt-btn" onclick="answerQ(this,'b15','C',true)"><span class="opt-letter">C</span>GUI = graphique + souris, CLI = texte + clavier</button>
+            </div>
+            <div class="feedback" id="fb-b15"></div>
+          </div>
+        </div>
+
+        <!-- OPEN QUESTIONS B -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#9997;&#65039;</span>
+            <h3>Section 2 - Reponses courtes (2 pts par question)</h3>
+            <span class="section-pts">10 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 16</div>
+            <div class="q-text">Quel est ton nom d'utilisateur UNIX ? Pourquoi ce choix ?</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-b16" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 17</div>
+            <div class="q-text">Explique avec tes propres mots ce qu'est WSL et pourquoi on l'utilise.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-b17" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 18</div>
+            <div class="q-text">Identifie l'Entree, le Traitement et la Sortie pour un four a micro-ondes.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-b18" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 19</div>
+            <div class="q-text">Explique en 2 phrases ce qu'apporte VS Code par rapport a nano pour un competiteur.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-b19" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 20</div>
+            <div class="q-text">Decris les 3 etapes pour compiler et executer un programme C++ (commandes incluses).</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-b20" placeholder="Ta reponse..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- CODE B -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128187;</span>
+            <h3>Section 3 - Exercice de code (15 pts)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 21</div>
+            <div class="q-text">Ecris un programme C++ complet qui :<br>
+            &#8226; (3 pts) Inclut les optimisations I/O<br>
+            &#8226; (4 pts) Lit un entier <code>n</code> depuis l'entree<br>
+            &#8226; (4 pts) Affiche "PAIR" si n est pair, "IMPAIR" sinon<br>
+            &#8226; (4 pts) Syntaxe C++ valide et noms corrects<br><br>
+            <em>Exemple : n=6 affiche PAIR ; n=7 affiche IMPAIR</em></div>
+            <textarea class="code-area" id="code-b21" placeholder="// Ecris ton programme ici..."></textarea>
+          </div>
+        </div>
+
+        <div class="submit-section">
+          <h3>&#127942; As-tu fini ?</h3>
+          <p style="color:rgba(247,242,232,0.6); margin-bottom:1rem;">Verifie bien toutes tes reponses !</p>
+          <button class="btn btn-gold" onclick="submitExam()" style="font-size:1.1rem; padding:1rem 3rem;">&#9989; Valider mon examen</button>
+        </div>
+      </div>
+
+
+      <!-- =========================== VERSION C =========================== -->
+      <div class="version-content" id="versionC" style="display:none;">
+
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128220;</span>
+            <h3>Section 1 - QCM (1 point par question)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+
+          <div class="question" data-q="c1" data-points="1">
+            <div class="q-num">Question 1</div>
+            <div class="q-text">Quelle est la difference principale entre GUI et CLI ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c1','A',true)"><span class="opt-letter">A</span>GUI = interface graphique + souris, CLI = texte + clavier</button>
+              <button class="opt-btn" onclick="answerQ(this,'c1','B',false)"><span class="opt-letter">B</span>GUI est reserve aux experts, CLI aux debutants</button>
+              <button class="opt-btn" onclick="answerQ(this,'c1','C',false)"><span class="opt-letter">C</span>GUI = clavier, CLI = souris</button>
+            </div>
+            <div class="feedback" id="fb-c1"></div>
+          </div>
+
+          <div class="question" data-q="c2" data-points="1">
+            <div class="q-num">Question 2</div>
+            <div class="q-text">Quelle commande liste les fichiers dans le dossier courant ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c2','A',false)"><span class="opt-letter">A</span><code>pwd</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c2','B',false)"><span class="opt-letter">B</span><code>cd</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c2','C',true)"><span class="opt-letter">C</span><code>ls</code></button>
+            </div>
+            <div class="feedback" id="fb-c2"></div>
+          </div>
+
+          <div class="question" data-q="c3" data-points="1">
+            <div class="q-num">Question 3</div>
+            <div class="q-text">Pourquoi <code>cin</code> et <code>cout</code> sont-ils lents par defaut ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c3','A',false)"><span class="opt-letter">A</span>Linux est plus lent que Windows</button>
+              <button class="opt-btn" onclick="answerQ(this,'c3','B',true)"><span class="opt-letter">B</span>Synchronises avec les bibliotheques C</button>
+              <button class="opt-btn" onclick="answerQ(this,'c3','C',false)"><span class="opt-letter">C</span>Le compilateur g++ est trop vieux</button>
+            </div>
+            <div class="feedback" id="fb-c3"></div>
+          </div>
+
+          <div class="question" data-q="c4" data-points="1">
+            <div class="q-num">Question 4</div>
+            <div class="q-text">Dans ce code, quel texte s'affiche si <code>note = 60</code> ?</div>
+            <div class="q-code">if (note >= 60) { cout &lt;&lt; "Reussi"; }
+else if (note >= 50) { cout &lt;&lt; "Rattrapage"; }
+else { cout &lt;&lt; "Echoue"; }</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c4','A',false)"><span class="opt-letter">A</span>Rattrapage</button>
+              <button class="opt-btn" onclick="answerQ(this,'c4','B',false)"><span class="opt-letter">B</span>Echoue</button>
+              <button class="opt-btn" onclick="answerQ(this,'c4','C',true)"><span class="opt-letter">C</span>Reussi</button>
+            </div>
+            <div class="feedback" id="fb-c4"></div>
+          </div>
+
+          <div class="question" data-q="c5" data-points="1">
+            <div class="q-num">Question 5</div>
+            <div class="q-text">Sous Linux, tu tapes ton mot de passe mais rien ne s'affiche. Que fais-tu ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c5','A',false)"><span class="opt-letter">A</span>Tu redemarres l'ordinateur</button>
+              <button class="opt-btn" onclick="answerQ(this,'c5','B',false)"><span class="opt-letter">B</span>Tu changes de clavier</button>
+              <button class="opt-btn" onclick="answerQ(this,'c5','C',true)"><span class="opt-letter">C</span>Tu continues a taper et tu appuies sur Entree</button>
+            </div>
+            <div class="feedback" id="fb-c5"></div>
+          </div>
+
+          <div class="question" data-q="c6" data-points="1">
+            <div class="q-num">Question 6</div>
+            <div class="q-text">Quelle declaration C++ permet de stocker une valeur vrai/faux ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c6','A',false)"><span class="opt-letter">A</span><code>int estMage = true;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c6','B',true)"><span class="opt-letter">B</span><code>bool estMage = true;</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c6','C',false)"><span class="opt-letter">C</span><code>long long estMage = true;</code></button>
+            </div>
+            <div class="feedback" id="fb-c6"></div>
+          </div>
+
+          <div class="question" data-q="c7" data-points="1">
+            <div class="q-num">Question 7</div>
+            <div class="q-text">Tu compiles <code>somme.cpp</code> en executable <code>somme</code>. Quelle commande ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c7','A',false)"><span class="opt-letter">A</span><code>run somme.cpp -o somme</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c7','B',false)"><span class="opt-letter">B</span><code>compile somme somme.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c7','C',true)"><span class="opt-letter">C</span><code>g++ -o somme somme.cpp</code></button>
+            </div>
+            <div class="feedback" id="fb-c7"></div>
+          </div>
+
+          <div class="question" data-q="c8" data-points="1">
+            <div class="q-num">Question 8</div>
+            <div class="q-text">Que fait <code>cd ..</code> dans le terminal Linux ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c8','A',true)"><span class="opt-letter">A</span>Remonte d'un niveau vers le dossier parent</button>
+              <button class="opt-btn" onclick="answerQ(this,'c8','B',false)"><span class="opt-letter">B</span>Supprime deux fichiers</button>
+              <button class="opt-btn" onclick="answerQ(this,'c8','C',false)"><span class="opt-letter">C</span>Redemarre l'ordinateur</button>
+            </div>
+            <div class="feedback" id="fb-c8"></div>
+          </div>
+
+          <div class="question" data-q="c9" data-points="1">
+            <div class="q-num">Question 9</div>
+            <div class="q-text">Dans Input &rarr; Process &rarr; Output, "appuyer sur la touche 5 de la calculatrice" est :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c9','A',false)"><span class="opt-letter">A</span>Output (Sortie)</button>
+              <button class="opt-btn" onclick="answerQ(this,'c9','B',true)"><span class="opt-letter">B</span>Input (Entree)</button>
+              <button class="opt-btn" onclick="answerQ(this,'c9','C',false)"><span class="opt-letter">C</span>Process (Traitement)</button>
+            </div>
+            <div class="feedback" id="fb-c9"></div>
+          </div>
+
+          <div class="question" data-q="c10" data-points="1">
+            <div class="q-num">Question 10</div>
+            <div class="q-text">Quelle commande cree un fichier vide nomme <code>note.txt</code> ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c10','A',false)"><span class="opt-letter">A</span><code>create note.txt</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c10','B',false)"><span class="opt-letter">B</span><code>mkdir note.txt</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c10','C',true)"><span class="opt-letter">C</span><code>touch note.txt</code></button>
+            </div>
+            <div class="feedback" id="fb-c10"></div>
+          </div>
+
+          <div class="question" data-q="c11" data-points="1">
+            <div class="q-num">Question 11</div>
+            <div class="q-text">Quelle commande ouvre le dossier WSL dans VS Code ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c11','A',false)"><span class="opt-letter">A</span><code>wsl --vs-code</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c11','B',true)"><span class="opt-letter">B</span><code>code .</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c11','C',false)"><span class="opt-letter">C</span><code>open .</code></button>
+            </div>
+            <div class="feedback" id="fb-c11"></div>
+          </div>
+
+          <div class="question" data-q="c12" data-points="1">
+            <div class="q-num">Question 12</div>
+            <div class="q-text">Qu'est-ce qu'une machine a etats ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c12','A',false)"><span class="opt-letter">A</span>Une machine physique dans une usine</button>
+              <button class="opt-btn" onclick="answerQ(this,'c12','B',false)"><span class="opt-letter">B</span>Un programme dans plusieurs etats a la fois</button>
+              <button class="opt-btn" onclick="answerQ(this,'c12','C',true)"><span class="opt-letter">C</span>Un seul etat a la fois, changement sur evenement</button>
+            </div>
+            <div class="feedback" id="fb-c12"></div>
+          </div>
+
+          <div class="question" data-q="c13" data-points="1">
+            <div class="q-num">Question 13</div>
+            <div class="q-text">Pour executer un programme compile nomme <code>calcul</code>, tu tapes :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c13','A',false)"><span class="opt-letter">A</span><code>execute calcul</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c13','B',true)"><span class="opt-letter">B</span><code>./calcul</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c13','C',false)"><span class="opt-letter">C</span><code>run calcul</code></button>
+            </div>
+            <div class="feedback" id="fb-c13"></div>
+          </div>
+
+          <div class="question" data-q="c14" data-points="1">
+            <div class="q-num">Question 14</div>
+            <div class="q-text">Tu veux creer un dossier <code>mages</code>. Quelle commande ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c14','A',false)"><span class="opt-letter">A</span><code>cd mages</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c14','B',false)"><span class="opt-letter">B</span><code>touch mages</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'c14','C',true)"><span class="opt-letter">C</span><code>mkdir mages</code></button>
+            </div>
+            <div class="feedback" id="fb-c14"></div>
+          </div>
+
+          <div class="question" data-q="c15" data-points="1">
+            <div class="q-num">Question 15</div>
+            <div class="q-text">Combien d'octets utilise le type <code>long long</code> en C++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'c15','A',false)"><span class="opt-letter">A</span>4 octets</button>
+              <button class="opt-btn" onclick="answerQ(this,'c15','B',false)"><span class="opt-letter">B</span>1 octet</button>
+              <button class="opt-btn" onclick="answerQ(this,'c15','C',true)"><span class="opt-letter">C</span>8 octets</button>
+            </div>
+            <div class="feedback" id="fb-c15"></div>
+          </div>
+        </div>
+
+        <!-- OPEN QUESTIONS C -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#9997;&#65039;</span>
+            <h3>Section 2 - Reponses courtes (2 pts par question)</h3>
+            <span class="section-pts">10 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 16</div>
+            <div class="q-text">Decris les 3 etapes pour compiler et executer un programme C++ dans le terminal (commandes incluses).</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-c16" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 17</div>
+            <div class="q-text">Identifie l'Entree, le Traitement et la Sortie pour un four a micro-ondes.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-c17" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 18</div>
+            <div class="q-text">Explique avec tes propres mots ce qu'est WSL et pourquoi on l'utilise.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-c18" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 19</div>
+            <div class="q-text">Quel est ton nom d'utilisateur UNIX ? Pourquoi ce choix ?</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-c19" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 20</div>
+            <div class="q-text">Explique en 2 phrases simples ce qu'apporte VS Code par rapport a nano pour un competiteur.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-c20" placeholder="Ta reponse..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- CODE C -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128187;</span>
+            <h3>Section 3 - Exercice de code (15 pts)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 21</div>
+            <div class="q-text">Ecris un programme C++ complet qui :<br>
+            &#8226; (3 pts) Inclut les optimisations I/O<br>
+            &#8226; (4 pts) Lit deux entiers <code>x</code> et <code>y</code> depuis l'entree<br>
+            &#8226; (4 pts) Affiche le plus grand des deux (ou "EGAUX" si identiques)<br>
+            &#8226; (4 pts) Syntaxe C++ valide<br><br>
+            <em>Exemple : x=3, y=7 &rarr; affiche 7 ; x=5, y=5 &rarr; affiche EGAUX</em></div>
+            <textarea class="code-area" id="code-c21" placeholder="// Ecris ton programme ici..."></textarea>
+          </div>
+        </div>
+
+        <div class="submit-section">
+          <h3>&#127942; As-tu fini ?</h3>
+          <p style="color:rgba(247,242,232,0.6); margin-bottom:1rem;">Verifie bien toutes tes reponses !</p>
+          <button class="btn btn-gold" onclick="submitExam()" style="font-size:1.1rem; padding:1rem 3rem;">&#9989; Valider mon examen</button>
+        </div>
+      </div>
+
+      <!-- =========================== VERSION D =========================== -->
+      <div class="version-content" id="versionD" style="display:none;">
+
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128220;</span>
+            <h3>Section 1 - QCM (1 point par question)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+
+          <div class="question" data-q="d1" data-points="1">
+            <div class="q-num">Question 1</div>
+            <div class="q-text">Quel type C++ utilise 8 octets (64 bits) ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d1','A',false)"><span class="opt-letter">A</span><code>int</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d1','B',false)"><span class="opt-letter">B</span><code>bool</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d1','C',true)"><span class="opt-letter">C</span><code>long long</code></button>
+            </div>
+            <div class="feedback" id="fb-d1"></div>
+          </div>
+
+          <div class="question" data-q="d2" data-points="1">
+            <div class="q-num">Question 2</div>
+            <div class="q-text">Dans Input &rarr; Process &rarr; Output, "taper son code PIN" au distributeur est :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d2','A',true)"><span class="opt-letter">A</span>Input (Entree)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d2','B',false)"><span class="opt-letter">B</span>Process (Traitement)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d2','C',false)"><span class="opt-letter">C</span>Output (Sortie)</button>
+            </div>
+            <div class="feedback" id="fb-d2"></div>
+          </div>
+
+          <div class="question" data-q="d3" data-points="1">
+            <div class="q-num">Question 3</div>
+            <div class="q-text">Comment ouvrir un fichier <code>bonjour.cpp</code> avec nano ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d3','A',false)"><span class="opt-letter">A</span><code>open bonjour.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d3','B',true)"><span class="opt-letter">B</span><code>nano bonjour.cpp</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d3','C',false)"><span class="opt-letter">C</span><code>edit bonjour.cpp</code></button>
+            </div>
+            <div class="feedback" id="fb-d3"></div>
+          </div>
+
+          <div class="question" data-q="d4" data-points="1">
+            <div class="q-num">Question 4</div>
+            <div class="q-text">Que signifie l'option <code>-O2</code> dans la compilation g++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d4','A',false)"><span class="opt-letter">A</span>Cree un executable plus petit</button>
+              <button class="opt-btn" onclick="answerQ(this,'d4','B',true)"><span class="opt-letter">B</span>Optimise la vitesse du programme (niveau 2)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d4','C',false)"><span class="opt-letter">C</span>Desactive les avertissements</button>
+            </div>
+            <div class="feedback" id="fb-d4"></div>
+          </div>
+
+          <div class="question" data-q="d5" data-points="1">
+            <div class="q-num">Question 5</div>
+            <div class="q-text">Quelle touche sauvegarde dans nano ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d5','A',true)"><span class="opt-letter">A</span><code>Ctrl + O</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d5','B',false)"><span class="opt-letter">B</span><code>Ctrl + S</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d5','C',false)"><span class="opt-letter">C</span><code>Ctrl + P</code></button>
+            </div>
+            <div class="feedback" id="fb-d5"></div>
+          </div>
+
+          <div class="question" data-q="d6" data-points="1">
+            <div class="q-num">Question 6</div>
+            <div class="q-text">Une machine a etats classique peut etre dans combien d'etats a la fois ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d6','A',false)"><span class="opt-letter">A</span>Trois etats differents</button>
+              <button class="opt-btn" onclick="answerQ(this,'d6','B',true)"><span class="opt-letter">B</span>Un seul etat a la fois</button>
+              <button class="opt-btn" onclick="answerQ(this,'d6','C',false)"><span class="opt-letter">C</span>Aucun etat</button>
+            </div>
+            <div class="feedback" id="fb-d6"></div>
+          </div>
+
+          <div class="question" data-q="d7" data-points="1">
+            <div class="q-num">Question 7</div>
+            <div class="q-text">Pour quitter nano, quelle combinaison utilises-tu ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d7','A',false)"><span class="opt-letter">A</span><code>Ctrl + Q</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d7','B',false)"><span class="opt-letter">B</span><code>Ctrl + Z</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d7','C',true)"><span class="opt-letter">C</span><code>Ctrl + X</code></button>
+            </div>
+            <div class="feedback" id="fb-d7"></div>
+          </div>
+
+          <div class="question" data-q="d8" data-points="1">
+            <div class="q-num">Question 8</div>
+            <div class="q-text">Les deux lignes magiques pour accelerer cin/cout sont :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d8','A',true)"><span class="opt-letter">A</span><code>ios::sync_with_stdio(false); cin.tie(NULL);</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d8','B',false)"><span class="opt-letter">B</span><code>fast_io(); speed_up();</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d8','C',false)"><span class="opt-letter">C</span><code>cin.fast(); cout.fast();</code></button>
+            </div>
+            <div class="feedback" id="fb-d8"></div>
+          </div>
+
+          <div class="question" data-q="d9" data-points="1">
+            <div class="q-num">Question 9</div>
+            <div class="q-text">Quelle extension installe-t-on dans VS Code pour le C++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d9','A',false)"><span class="opt-letter">A</span>Python Extension</button>
+              <button class="opt-btn" onclick="answerQ(this,'d9','B',true)"><span class="opt-letter">B</span>C/C++ (Microsoft)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d9','C',false)"><span class="opt-letter">C</span>Java Extension Pack</button>
+            </div>
+            <div class="feedback" id="fb-d9"></div>
+          </div>
+
+          <div class="question" data-q="d10" data-points="1">
+            <div class="q-num">Question 10</div>
+            <div class="q-text">Que fait <code>ls -l</code> dans le terminal ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d10','A',false)"><span class="opt-letter">A</span>Liste uniquement les dossiers</button>
+              <button class="opt-btn" onclick="answerQ(this,'d10','B',true)"><span class="opt-letter">B</span>Liste detaillee avec tailles, dates, permissions</button>
+              <button class="opt-btn" onclick="answerQ(this,'d10','C',false)"><span class="opt-letter">C</span>Supprime les fichiers en liste</button>
+            </div>
+            <div class="feedback" id="fb-d10"></div>
+          </div>
+
+          <div class="question" data-q="d11" data-points="1">
+            <div class="q-num">Question 11</div>
+            <div class="q-text">Dans une boucle <code>for (int i=0; i&lt;5; i++)</code>, combien de tours fait la boucle ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d11','A',false)"><span class="opt-letter">A</span>4 tours</button>
+              <button class="opt-btn" onclick="answerQ(this,'d11','B',true)"><span class="opt-letter">B</span>5 tours</button>
+              <button class="opt-btn" onclick="answerQ(this,'d11','C',false)"><span class="opt-letter">C</span>6 tours</button>
+            </div>
+            <div class="feedback" id="fb-d11"></div>
+          </div>
+
+          <div class="question" data-q="d12" data-points="1">
+            <div class="q-num">Question 12</div>
+            <div class="q-text">Que fait l'operateur <code>&&</code> (ET logique) en C++ ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d12','A',false)"><span class="opt-letter">A</span>Vrai si au moins une condition est vraie</button>
+              <button class="opt-btn" onclick="answerQ(this,'d12','B',true)"><span class="opt-letter">B</span>Vrai si LES DEUX conditions sont vraies</button>
+              <button class="opt-btn" onclick="answerQ(this,'d12','C',false)"><span class="opt-letter">C</span>Inverse le resultat</button>
+            </div>
+            <div class="feedback" id="fb-d12"></div>
+          </div>
+
+          <div class="question" data-q="d13" data-points="1">
+            <div class="q-num">Question 13</div>
+            <div class="q-text">Le <code>#include &lt;iostream&gt;</code> sert a :</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d13','A',false)"><span class="opt-letter">A</span> Creer des fichiers</button>
+              <button class="opt-btn" onclick="answerQ(this,'d13','B',true)"><span class="opt-letter">B</span> Utiliser cin et cout (entrees/sorties)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d13','C',false)"><span class="opt-letter">C</span> Compiler le programme</button>
+            </div>
+            <div class="feedback" id="fb-d13"></div>
+          </div>
+
+          <div class="question" data-q="d14" data-points="1">
+            <div class="q-num">Question 14</div>
+            <div class="q-text">Dans VS Code, comment ouvrir le terminal integre ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d14','A',false)"><span class="opt-letter">A</span><code>Ctrl + T</code></button>
+              <button class="opt-btn" onclick="answerQ(this,'d14','B',true)"><span class="opt-letter">B</span><code>Ctrl + `</code> (backtick)</button>
+              <button class="opt-btn" onclick="answerQ(this,'d14','C',false)"><span class="opt-letter">C</span><code>Ctrl + E</code></button>
+            </div>
+            <div class="feedback" id="fb-d14"></div>
+          </div>
+
+          <div class="question" data-q="d15" data-points="1">
+            <div class="q-num">Question 15</div>
+            <div class="q-text">Quelle est la valeur maximale d'un <code>int</code> signe (32 bits) ?</div>
+            <div class="options">
+              <button class="opt-btn" onclick="answerQ(this,'d15','A',false)"><span class="opt-letter">A</span>9 223 372 036 854 775 807</button>
+              <button class="opt-btn" onclick="answerQ(this,'d15','B',true)"><span class="opt-letter">B</span>2 147 483 647</button>
+              <button class="opt-btn" onclick="answerQ(this,'d15','C',false)"><span class="opt-letter">C</span>255</button>
+            </div>
+            <div class="feedback" id="fb-d15"></div>
+          </div>
+        </div>
+
+        <!-- OPEN QUESTIONS D -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#9997;&#65039;</span>
+            <h3>Section 2 - Reponses courtes (2 pts par question)</h3>
+            <span class="section-pts">10 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 16</div>
+            <div class="q-text">Explique en 2 phrases simples ce qu'apporte VS Code par rapport a nano pour un competiteur.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-d16" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 17</div>
+            <div class="q-text">Quel est ton nom d'utilisateur UNIX ? Pourquoi ce choix ?</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-d17" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 18</div>
+            <div class="q-text">Decris les 3 etapes pour compiler et executer un programme C++ dans le terminal.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-d18" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 19</div>
+            <div class="q-text">Identifie l'Entree, le Traitement et la Sortie pour un four a micro-ondes.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-d19" placeholder="Ta reponse..."></textarea></div>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 20</div>
+            <div class="q-text">Explique avec tes propres mots ce qu'est WSL et pourquoi on l'utilise dans ce programme.</div>
+            <div class="answer-area"><textarea class="answer-input" id="open-d20" placeholder="Ta reponse..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- CODE D -->
+        <div class="exam-section">
+          <div class="section-header-bar">
+            <span style="font-size:1.2rem;">&#128187;</span>
+            <h3>Section 3 - Exercice de code (15 pts)</h3>
+            <span class="section-pts">15 pts</span>
+          </div>
+          <div class="question" data-open="true">
+            <div class="q-num">Question 21</div>
+            <div class="q-text">Ecris un programme C++ complet qui :<br>
+            &#8226; (3 pts) Inclut les optimisations I/O pour la competition<br>
+            &#8226; (4 pts) Lit trois entiers <code>a</code>, <code>b</code>, <code>c</code> depuis l'entree standard<br>
+            &#8226; (4 pts) Affiche la moyenne des trois nombres (entier)<br>
+            &#8226; (4 pts) Syntaxe C++ valide et noms corrects<br><br>
+            <em>Exemple : a=10, b=20, c=30 &rarr; affiche 20</em></div>
+            <textarea class="code-area" id="code-d21" placeholder="// Ecris ton programme ici...
+#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main() {
+    // Ton code...
+    return 0;
+}"></textarea>
+          </div>
+        </div>
+
+        <div class="submit-section">
+          <h3>&#127942; As-tu fini ?</h3>
+          <p style="color:rgba(247,242,232,0.6); margin-bottom:1rem;">Verifie bien toutes tes reponses !</p>
+          <button class="btn btn-gold" onclick="submitExam()" style="font-size:1.1rem; padding:1rem 3rem;">&#9989; Valider mon examen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE RESULT ======= -->
+    <div class="page" id="pageResult">
+      <div class="result-panel" id="resultPanel">
+        <div class="result-icon" id="resultIcon">&#127942;</div>
+        <div class="result-title" id="resultTitle">Felicitations, Mage !</div>
+        <div class="result-score" id="resultScore">0</div>
+        <div class="result-max">/ <span id="resultMax">40</span></div>
+        <div class="result-rank" id="resultRank">Rang: -</div>
+        <div class="result-message" id="resultMessage">-</div>
+
+        <div style="margin-top:1.5rem; text-align:left; background:rgba(255,255,255,0.03); border-radius:12px; padding:1rem; font-size:0.85rem; color:rgba(247,242,232,0.6); line-height:1.7;">
+          <strong style="color:var(--gold);">&#128221; Recapitulatif :</strong><br>
+          <span id="resultInfoVersion">Version: -</span><br>
+          <span id="resultInfoDate">Date/Heure: -</span><br>
+          <span id="resultInfoQcm">QCM corrects: -</span>
+        </div>
+
+        <div class="download-panel">
+          <h4>&#128229; Telecharger mes fichiers d'examen</h4>
+          <div class="dl-item">
+            <span class="dl-status" id="dlStatus1">&#128247;</span>
+            <span class="dl-name">Enregistrement webcam (.webm)</span>
+            <button class="dl-btn" id="dlBtnCam" disabled onclick="downloadBlob('cam')">Telecharger</button>
+          </div>
+          <div class="dl-item">
+            <span class="dl-status" id="dlStatus2">&#128250;</span>
+            <span class="dl-name">Enregistrement ecran (.webm)</span>
+            <button class="dl-btn" id="dlBtnScreen" disabled onclick="downloadBlob('screen')">Telecharger</button>
+          </div>
+          <div class="dl-item">
+            <span class="dl-status">&#128196;</span>
+            <span class="dl-name">Resultats (rapport HTML)</span>
+            <button class="dl-btn" id="dlBtnHtml" onclick="downloadResultHTML()">Telecharger</button>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="downloadAll()">&#128229; Tout Telecharger</button>
+          <button class="btn" style="background:rgba(255,255,255,0.1);color:var(--parchment);" onclick="window.print()">&#128424; Imprimer</button>
+        </div>
+        <p style="margin-top:0.75rem; font-size:0.75rem; color:rgba(247,242,232,0.35);">Les fichiers seront telecharges sur ton ordinateur. Transmets-les a ton enseignant.</p>
+      </div>
+    </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:1.5rem;">
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:var(--success);">15</div><div style="font-size:0.75rem; color:rgba(247,242,232,0.5);">pts QCM</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:var(--warning);">10</div><div style="font-size:0.75rem; color:rgba(247,242,232,0.5);">pts reponses</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:var(--violet);">15</div><div style="font-size:0.75rem; color:rgba(247,242,232,0.5);">pts code</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; text-align:center;">
+          <div style="font-size:1.5rem; font-weight:700; color:var(--danger);">40</div><div style="font-size:0.75rem; color:rgba(247,242,232,0.5);">pts TOTAL</div>
+        </div>
+      </div>
+
+
+
+  <!-- ========================= JAVASCRIPT ========================= -->
+  <script>
+    // ===================== ETAT GLOBAL =====================
+    let currentVersion = null;
+    let score = 0;
+    let maxQcmScore = 15;
+    let totalMaxScore = 40;
+    let answeredQuestions = {};
+    let timerInterval = null;
+    let timeRemaining = 45 * 60; // 45 minutes
+    let cameraStream = null;
+    let screenStream = null;
+    let webcamRecorder = null;
+    let screenRecorder = null;
+    let webcamChunks = [];
+    let screenChunks = [];
+    let camBlob = null;
+    let screenBlob = null;
+    let examTimestamp = '';
+    let cheatCount = 0;
+    let examSubmitted = false;
+
+    // ===================== ETOILES ANIMATION =====================
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    // ===================== LANGUE =====================
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr');
+        body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en');
+        body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    // ===================== TELEMETRY =====================
+    const urlParams = new URLSearchParams(window.location.search);
+    const evalMode = urlParams.get('mode'); // ex: ?mode=demo
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (evalMode === 'demo') return; // ne pas enregistrer en mode demo
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0,
+        week: 0,
+        day: 9,
+        status: currentStatus,
+        version: currentVersion,
+        score_qcm: score,
+        record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Evaluation state reported:', data))
+        .catch(err => console.error('🌀 Failed to report evaluation state:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p0-evaluation-finale',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    // ===================== SELECTION VERSION =====================
+    function selectVersion(version) {
+      currentVersion = version;
+      examTimestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+
+      // Lancer l'enregistrement ecran en arrière-plan (ne bloque pas la transition)
+      startScreenRecording().catch(() => {});
+
+      // Transition UI immediate
+      document.getElementById('pageLanding').classList.remove('active');
+      setTimeout(() => {
+        document.getElementById('pageLanding').style.display = 'none';
+        document.getElementById('pageExam').classList.add('active');
+        document.getElementById('pageExam').style.display = 'block';
+
+        // Afficher la bonne version
+        document.querySelectorAll('.version-content').forEach(el => el.style.display = 'none');
+        document.getElementById('version' + version).style.display = 'block';
+
+        // Update header
+        const names = { A: 'Grimoire du Feu', B: "Grimoire de l'Eau", C: 'Grimoire de la Terre', D: "Grimoire de l'Air" };
+        document.getElementById('examBadge').innerHTML = 'Evaluation Finale &mdash; Version ' + version;
+        document.getElementById('examTitle').innerHTML = "L'Examen des Mages &mdash; " + names[version];
+
+        // Afficher score panel + timer + camera
+        document.getElementById('scorePanel').classList.add('visible');
+        document.getElementById('timer').classList.add('visible');
+        document.getElementById('cameraBox').style.display = 'block';
+
+        // Afficher barre enregistrement
+        document.getElementById('recBar').classList.add('active');
+
+        // Demarrer camera + timer + anti-triche
+        startCamera();
+        startTimer();
+        initAntiCheat();
+        reportActivityState('exam_started', false);
+        reportTelemetryToParent('EXAM_STARTED', { version: currentVersion });
+      }, 300);
+    }
+    // ===================== CAMERA + WEBCAM RECORDING =====================
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        document.getElementById('cameraBox').classList.add('recording');
+
+        // Demarrer enregistrement webcam
+        webcamChunks = [];
+        const camOptions = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? { mimeType: 'video/webm;codecs=vp9' }
+          : { mimeType: 'video/webm' };
+        webcamRecorder = new MediaRecorder(cameraStream, camOptions);
+        webcamRecorder.ondataavailable = e => { if (e.data.size > 0) webcamChunks.push(e.data); };
+        webcamRecorder.onstop = () => {
+          camBlob = new Blob(webcamChunks, { type: 'video/webm' });
+          const btn = document.getElementById('dlBtnCam');
+          if (btn) { btn.disabled = false; }
+          const st = document.getElementById('dlStatus1');
+          if (st) st.textContent = '\u2705';
+        };
+        webcamRecorder.start(1000); // chunk toutes les secondes
+      } catch (err) {
+        console.warn('Camera non disponible:', err);
+        document.getElementById('cameraBox').style.display = 'none';
+        const st = document.getElementById('dlStatus1');
+        if (st) st.textContent = '\u274C';
+      }
+    }
+
+    // ===================== SCREEN RECORDING =====================
+    async function startScreenRecording() {
+      // Toujours resoudre, jamais rejeter
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser', frameRate: 30 },
+          audio: true
+        });
+        screenChunks = [];
+        const scrOptions = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? { mimeType: 'video/webm;codecs=vp9' }
+          : { mimeType: 'video/webm' };
+        screenRecorder = new MediaRecorder(screenStream, scrOptions);
+        screenRecorder.ondataavailable = e => { if (e.data.size > 0) screenChunks.push(e.data); };
+        screenRecorder.onstop = () => {
+          screenBlob = new Blob(screenChunks, { type: 'video/webm' });
+          const btn = document.getElementById('dlBtnScreen');
+          if (btn) { btn.disabled = false; }
+          const st = document.getElementById('dlStatus2');
+          if (st) st.textContent = '\u2705';
+        };
+        screenStream.getVideoTracks()[0].addEventListener('ended', () => {
+          // L'eleve a arrete le partage
+          if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop();
+        });
+        screenRecorder.start(1000);
+      } catch (err) {
+        console.warn('Enregistrement ecran non disponible:', err);
+        const st = document.getElementById('dlStatus2');
+        if (st) st.textContent = '\u274C';
+      }
+    }
+
+    function toggleCamera() {
+      const box = document.getElementById('cameraBox');
+      if (box.style.width === '50px') {
+        box.style.width = '180px'; box.style.height = '135px';
+      } else {
+        box.style.width = '50px'; box.style.height = '40px';
+      }
+    }
+
+    // ===================== TIMER =====================
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        const mins = Math.floor(timeRemaining / 60);
+        const secs = timeRemaining % 60;
+        document.getElementById('timer').textContent =
+          String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+
+        if (timeRemaining <= 300) { // 5 minutes warning
+          document.getElementById('timer').classList.add('warning');
+        }
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    // ===================== ANTI-CHEAT =====================
+    function initAntiCheat() {
+      // Detecter changement de visibilite
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !examSubmitted) {
+          cheatCount++;
+          document.getElementById('cheatOverlay').classList.add('show');
+          setTimeout(() => {
+            document.getElementById('cheatOverlay').classList.remove('show');
+          }, 3000);
+        }
+      });
+
+      // Detecter sortie de focus
+      window.addEventListener('blur', () => {
+        if (!examSubmitted) {
+          cheatCount++;
+        }
+      });
+
+      // Desactiver clic droit
+      document.addEventListener('contextmenu', e => { e.preventDefault(); return false; });
+
+      // Desactiver F12, Ctrl+Shift+I, Ctrl+U
+      document.addEventListener('keydown', e => {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+          e.preventDefault(); return false;
+        }
+      });
+    }
+
+    // ===================== REPONSE QCM =====================
+    const FEEDBACK_DB = {
+      // Version A
+      a1: { correct: "Exact ! Linux cache le mot de passe pour la securite. Continue a taper avec confiance !", wrong: "Non ! C'est le 'mot de passe aveugle', une protection Linux. Tu continues a taper normalement." },
+      a2: { correct: "Parfait ! pwd = Print Working Directory, ca affiche ton dossier actuel.", wrong: "Pas tout a fait. ls liste les fichiers, cd change de dossier. pwd affiche le dossier actuel." },
+      a3: { correct: "Exact ! mkdir = Make Directory. C'est la commande pour creer des dossiers.", wrong: "Non. cd change de dossier, touch cree un fichier. mkdir cree un dossier." },
+      a4: { correct: "Excellent ! Verifier le solde est un calcul, donc c'est le Traitement (Process).", wrong: "Reflechis : taper le code PIN = Input, l'argent qui sort = Output. Verifier le solde = Process." },
+      a5: { correct: "Exact ! g++ est le compilateur, -o nomme le fichier de sortie.", wrong: "En Linux, on utilise g++ pour compiler. 'run' et 'compile' ne sont pas des commandes Linux." },
+      a6: { correct: "Parfait ! long long = 64 bits. Il faut aussi le suffixe LL pour les grandes constantes.", wrong: "int = 32 bits seulement, ca ne suffit pas. bool est pour vrai/faux. long long = 64 bits est necessaire." },
+      a7: { correct: "Exact ! La synchronisation avec stdio C ralentit cin/cout. D'ou les 2 lignes magiques !", wrong: "Non, ce n'est ni le compilateur ni le systeme d'exploitation. C'est la synchronisation avec les bibliotheques C." },
+      a8: { correct: "Exact ! GUI = Graphical User Interface (souris + fenetres), CLI = Command Line Interface (texte).", wrong: "C'est l'inverse ! GUI utilise la souris et des fenetres graphiques, CLI utilise uniquement du texte au clavier." },
+      a9: { correct: "Exact ! 'code .' ouvre le dossier actuel (.) dans VS Code. Le point = 'ici'.", wrong: "Non. 'code .' est la commande magique. Ni 'vscode open' ni 'wsl --vs-code' n'existent." },
+      a10: { correct: "Exact ! cd .. remonte d'un niveau vers le dossier parent. Le '..' = dossier parent.", wrong: "Non, cd .. ne supprime rien et ne redemarre rien. C'est la navigation vers le dossier parent." },
+      a11: { correct: "Exact ! touch cree des fichiers vides. Tu peux en creer plusieurs en une seule commande !", wrong: "'create' et 'new' ne sont pas des commandes Linux. Seul 'touch' cree des fichiers vides." },
+      a12: { correct: "Exact ! int = 4 octets (32 bits). Ca peut stocker de -2 milliards a +2 milliards.", wrong: "1 octet = un bool/char. 8 octets = long long. 4 octets = int." },
+      a13: { correct: "Exact ! note=45, donc 45 < 50, on tombe dans le else : 'Echoue'.", wrong: "Relis le code : note >= 60 ? Non. note >= 50 ? Non (45 < 50). Donc else : 'Echoue'." },
+      a14: { correct: "Exact ! Le './' est obligatoire sous Linux pour executer un programme local.", wrong: "En Linux, on n'utilise pas 'run' ni 'execute'. C'est './nom' pour executer un programme." },
+      a15: { correct: "Exact ! Une machine a etats = un seul etat a la fois + changement sur evenement.", wrong: "Non, ce n'est ni plusieurs etats ni une machine physique. C'est un modele theorique : un etat, un evenement, une transition." },
+
+      // Version B
+      b1: { correct: "Exact ! Un seul etat a la fois, changement sur evenement.", wrong: "Non. Une machine a etats ne peut etre que dans UN seul etat a la fois. Ce n'est pas une machine physique." },
+      b2: { correct: "Exact ! ./solution est la commande Linux pour executer un programme local.", wrong: "'run' et 'execute' ne sont pas des commandes Linux. Il faut './' avant le nom du programme." },
+      b3: { correct: "Exact ! 'code .' ouvre le dossier courant dans VS Code.", wrong: "'code .' est la commande correcte. 'open .' et 'wsl --vs-code' n'existent pas." },
+      b4: { correct: "Exact ! int = 4 octets (32 bits).", wrong: "8 octets = long long. 1 octet = bool/char. 4 octets = int." },
+      b5: { correct: "Exact ! touch cree plusieurs fichiers vides en une seule commande.", wrong: "Seul 'touch' est une commande Linux valide. 'new' et 'create' n'existent pas." },
+      b6: { correct: "Exact ! Le mot de passe aveugle = continue a taper et appuie sur Entree.", wrong: "Non, rien n'est casse. C'est une securite Linux : le mot de passe reste invisible." },
+      b7: { correct: "Exact ! pwd = Print Working Directory.", wrong: "cd = change directory. ls = list. pwd = print working directory." },
+      b8: { correct: "Exact ! note=55, donc 55 >= 50 : on affiche 'Rattrapage'.", wrong: "Relis : note=55. 55 >= 60 ? Non. 55 >= 50 ? Oui ! Donc 'Rattrapage'." },
+      b9: { correct: "Exact ! mkdir = Make Directory.", wrong: "touch cree un fichier, cd change de dossier. mkdir cree un dossier." },
+      b10: { correct: "Exact ! La synchronisation avec stdio C ralentit cin/cout.", wrong: "Ce n'est pas le compilateur ni le systeme d'exploitation. C'est la synchronisation stdio." },
+      b11: { correct: "Exact ! L'ecran affiche = Output (Sortie).", wrong: "Afficher a l'ecran = sortie visuelle. C'est l'Output du systeme." },
+      b12: { correct: "Exact ! g++ -o tri tri.cpp compile tri.cpp en executable 'tri'.", wrong: "La syntaxe correcte est g++ -o [sortie] [entree]. 'compile' et 'run' n'existent pas." },
+      b13: { correct: "Exact ! long long = 64 bits pour les tres grands entiers.", wrong: "bool = 1 bit (vrai/faux). int = 32 bits (trop petit). long long = 64 bits." },
+      b14: { correct: "Exact ! cd .. remonte au dossier parent.", wrong: "cd .. ne redemarre rien et ne supprime rien. C'est la navigation vers le parent." },
+      b15: { correct: "Exact ! GUI = graphique + souris, CLI = texte + clavier.", wrong: "C'est l'inverse ! Et CLI n'est pas reserve aux debutants." },
+
+      // Version C
+      c1: { correct: "Exact ! GUI = interface graphique + souris, CLI = ligne de commande + texte.", wrong: "C'est l'inverse pour la souris/clavier. Et CLI n'est pas pour les debutants." },
+      c2: { correct: "Exact ! ls liste les fichiers du dossier courant.", wrong: "pwd = dossier actuel. cd = changer de dossier. ls = lister les fichiers." },
+      c3: { correct: "Exact ! Synchronisation avec stdio C.", wrong: "Ni le systeme d'exploitation ni le compilateur ne sont en cause." },
+      c4: { correct: "Exact ! note=60, donc 60 >= 60 : on affiche 'Reussi'.", wrong: "note=60. La premiere condition (>= 60) est VRAIE. Donc 'Reussi'." },
+      c5: { correct: "Exact ! Continue a taper et appuie sur Entree.", wrong: "Le clavier n'est pas casse. C'est le mot de passe aveugle, une securite Linux." },
+      c6: { correct: "Exact ! bool = boolean = vrai ou faux.", wrong: "int stocke des nombres entiers. long long stocke de grands entiers. bool = vrai/faux." },
+      c7: { correct: "Exact ! g++ -o somme somme.cpp.", wrong: "'run' et 'compile' ne sont pas des commandes valides." },
+      c8: { correct: "Exact ! cd .. remonte au dossier parent.", wrong: "cd .. ne supprime ni ne redemarre rien." },
+      c9: { correct: "Exact ! Appuyer sur une touche = Input (donnee entree).", wrong: "Appuyer = action d'entree. C'est l'Input, pas le Process ni l'Output." },
+      c10: { correct: "Exact ! touch cree un fichier vide.", wrong: "'create' n'existe pas. 'mkdir' cree un dossier, pas un fichier." },
+      c11: { correct: "Exact ! code . ouvre le dossier dans VS Code.", wrong: "'wsl --vs-code' et 'open .' ne sont pas les bonnes commandes." },
+      c12: { correct: "Exact ! Un seul etat a la fois, transition sur evenement.", wrong: "Ce n'est ni une machine physique ni plusieurs etats simultanes." },
+      c13: { correct: "Exact ! ./calcul execute le programme compile.", wrong: "'execute' et 'run' ne sont pas des commandes Linux." },
+      c14: { correct: "Exact ! mkdir mages cree le dossier.", wrong: "cd change de dossier, touch cree un fichier. mkdir cree un dossier." },
+      c15: { correct: "Exact ! long long = 8 octets = 64 bits.", wrong: "4 octets = int. 1 octet = bool/char. 8 octets = long long." },
+
+      // Version D
+      d1: { correct: "Exact ! long long utilise 8 octets (64 bits).", wrong: "int = 4 octets (32 bits). bool = 1 octet. long long = 8 octets (64 bits)." },
+      d2: { correct: "Exact ! Taper le code PIN = donnee entree par l'utilisateur = Input.", wrong: "Le traitement = verification. La sortie = argent ou message. Taper = Input." },
+      d3: { correct: "Exact ! nano bonjour.cpp ouvre le fichier dans nano.", wrong: "'open' et 'edit' ne sont pas les commandes nano. La bonne commande est 'nano'." },
+      d4: { correct: "Exact ! -O2 optimise la vitesse d'execution (niveau 2).", wrong: "-O2 n'est pas pour la taille ni pour les warnings. C'est l'optimisation vitesse." },
+      d5: { correct: "Exact ! Ctrl+O = Write Out (sauvegarder) dans nano.", wrong: "Ctrl+S n'existe pas dans nano. Ctrl+P n'est pas le save. C'est Ctrl+O." },
+      d6: { correct: "Exact ! Un seul etat a la fois.", wrong: "Trois etats en meme temps = impossible pour une machine a etats classique." },
+      d7: { correct: "Exact ! Ctrl+X = eXit (quitter) dans nano.", wrong: "Ctrl+Q et Ctrl+Z ne quittent pas nano proprement. C'est Ctrl+X." },
+      d8: { correct: "Exact ! ios::sync_with_stdio(false); cin.tie(NULL); = les 2 lignes magiques !", wrong: "Ces fonctions n'existent pas en C++. Seules les vraies lignes magiques fonctionnent." },
+      d9: { correct: "Exact ! C/C++ (Microsoft) est l'extension officielle pour le C++.", wrong: "Python Extension et Java Extension Pack sont pour d'autres langages." },
+      d10: { correct: "Exact ! ls -l affiche une liste detaillee avec permissions, tailles, dates.", wrong: "ls -l ne supprime rien et ne liste pas que les dossiers. C'est le format long (long listing)." },
+      d11: { correct: "Exact ! 5 tours : i = 0, 1, 2, 3, 4.", wrong: "i < 5 signifie i va de 0 a 4 inclusivement, donc 5 iterations." },
+      d12: { correct: "Exact ! && = ET logique. Vrai si LES DEUX conditions sont vraies.", wrong: "|| = OU (au moins un). ! = NON (inverse). && = ET (les deux)." },
+      d13: { correct: "Exact ! iostream = input/output stream, pour cin et cout.", wrong: "iostream sert aux entrees/sorties, pas a la compilation ou a la creation de fichiers." },
+      d14: { correct: "Exact ! Ctrl+` (backtick) ouvre le terminal integre de VS Code.", wrong: "Ctrl+T ouvre un nouvel onglet. Ctrl+E ouvre l'explorateur. C'est Ctrl+`." },
+      d15: { correct: "Exact ! 2 147 483 647 = 2^31 - 1, la valeur max d'un int signe 32 bits.", wrong: "9 quintillions = long long max. 255 = unsigned char max. 2 milliards = int max." }
+    };
+
+    function answerQ(btn, qid, letter, isCorrect) {
+      if (answeredQuestions[qid]) return; // Deja repondu
+      answeredQuestions[qid] = { correct: isCorrect, letter: letter };
+
+      const block = btn.closest('.question');
+      const btns = block.querySelectorAll('.opt-btn');
+
+      // Desactiver tous les boutons
+      btns.forEach(b => b.disabled = true);
+
+      // Marquer la reponse cliquee
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+      // Feedback
+      const fbEl = document.getElementById('fb-' + qid);
+      const data = FEEDBACK_DB[qid];
+      if (data) {
+        fbEl.innerHTML = (isCorrect
+          ? '&#9989; <strong>' + data.correct + '</strong>'
+          : '&#10060; <strong>' + data.wrong + '</strong>');
+      }
+
+      // Ajouter les points
+      const points = parseInt(block.getAttribute('data-points') || '1');
+      if (isCorrect) {
+        score += points;
+        fbEl.className = 'feedback show ok';
+        btn.style.animation = 'pop 0.4s ease';
+      } else {
+        fbEl.className = 'feedback show err';
+        block.style.animation = 'shake 0.5s ease';
+      }
+
+      // Afficher les points gagnes/perdus
+      const ptsText = isCorrect
+        ? '<div class="pts-earned">+' + points + ' point' + (points > 1 ? 's' : '') + ' &#127775;</div>'
+        : '<div class="pts-earned">+0 point (reponse : ' + getCorrectLetter(qid) + ')</div>';
+      fbEl.innerHTML += ptsText;
+
+      // Mettre a jour le score
+      updateScoreDisplay();
+
+      // Scroll vers le feedback
+      setTimeout(() => fbEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+
+    function getCorrectLetter(qid) {
+      const map = {
+        a1:'B',a2:'C',a3:'A',a4:'B',a5:'B',a6:'B',a7:'B',a8:'B',a9:'C',a10:'B',a11:'B',a12:'C',a13:'C',a14:'B',a15:'B',
+        b1:'A',b2:'A',b3:'B',b4:'C',b5:'A',b6:'C',b7:'B',b8:'B',b9:'C',b10:'A',b11:'C',b12:'B',b13:'C',b14:'B',b15:'C',
+        c1:'A',c2:'C',c3:'B',c4:'C',c5:'C',c6:'B',c7:'C',c8:'A',c9:'B',c10:'C',c11:'B',c12:'C',c13:'B',c14:'C',c15:'C',
+        d1:'C',d2:'A',d3:'B',d4:'B',d5:'A',d6:'B',d7:'C',d8:'A',d9:'B',d10:'B',d11:'B',d12:'B',d13:'B',d14:'B',d15:'B'
+      };
+      return map[qid] || '?';
+    }
+
+    function updateScoreDisplay() {
+      document.getElementById('scoreValue').textContent = score;
+      const pct = (score / maxQcmScore) * 100;
+      document.getElementById('scoreBarFill').style.width = pct + '%';
+
+      // Update progress bar
+      const qcmAnswered = Object.keys(answeredQuestions).length;
+      const progressPct = (qcmAnswered / 15) * 100;
+      document.getElementById('progress-bar').style.width = progressPct + '%';
+    }
+
+    // ===================== SUBMIT =====================
+    function submitExam() {
+      if (examSubmitted) return;
+      examSubmitted = true;
+
+      // Stop timer
+      if (timerInterval) clearInterval(timerInterval);
+
+      // Stop camera & webcam recorder
+      if (webcamRecorder && webcamRecorder.state !== 'inactive') webcamRecorder.stop();
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        document.getElementById('cameraBox').style.display = 'none';
+      }
+
+      // Stop screen recorder
+      if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop();
+      if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+
+      // Hide recording bar
+      document.getElementById('recBar').classList.remove('active');
+
+      // Hide score panel + timer
+      document.getElementById('scorePanel').classList.remove('visible');
+      document.getElementById('timer').classList.remove('visible');
+
+      // Calculate rank
+      let rank, rankClass, message, icon;
+      if (score >= 14) {
+        rank = 'Rang S - Mage Supreme'; rankClass = 'rank-s'; icon = '&#127775;&#129497;&#8205;&#9794;&#65039;&#127775;';
+        message = 'Exceptionnel ! Tu maitrises parfaitement les bases. Tu es pret pour les competitions !';
+      } else if (score >= 11) {
+        rank = 'Rang A - Mage Confirme'; rankClass = 'rank-a'; icon = '&#127942;';
+        message = 'Tres bon travail ! Ta maitrise est solide, quelques revisions mineures suffiront.';
+      } else if (score >= 8) {
+        rank = 'Rang B - Mage Apprenti'; rankClass = 'rank-b'; icon = '&#128218;';
+        message = 'Bon effort ! Il te reste des lacunes a combler. Continue a pratiquer !';
+      } else if (score >= 5) {
+        rank = 'Rang C - Novice'; rankClass = 'rank-c'; icon = '&#128295;';
+        message = 'Des progres a faire. Repasse les cours et n\'hesite pas a demander de l\'aide.';
+      } else {
+        rank = 'Rang D - Initie'; rankClass = 'rank-d'; icon = '&#128679;';
+        message = 'Il te faut serieusement reviser les bases. Ne te decourage pas, chaque mage commence un jour !';
+      }
+
+      // Show result
+      reportActivityState('exam_submitted', false);
+      reportTelemetryToParent('EXAM_SUBMITTED', { version: currentVersion, score: score, cheatCount: cheatCount });
+      document.getElementById('pageExam').style.display = 'none';
+      document.getElementById('pageResult').classList.add('active');
+      document.getElementById('pageResult').style.display = 'block';
+
+      document.getElementById('resultIcon').innerHTML = icon;
+      document.getElementById('resultTitle').textContent = 'Evaluation Terminee !';
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultMax').textContent = totalMaxScore;
+      document.getElementById('resultRank').textContent = rank;
+      document.getElementById('resultRank').className = 'result-rank ' + rankClass;
+      document.getElementById('resultMessage').textContent = message;
+
+      // Info eleve
+      document.getElementById('resultInfoVersion').textContent = 'Version: ' + currentVersion + ' — ' + {A:'Grimoire du Feu',B:"Grimoire de l'Eau",C:'Grimoire de la Terre',D:"Grimoire de l'Air"}[currentVersion];
+      document.getElementById('resultInfoDate').textContent = 'Date/Heure: ' + new Date().toLocaleString('fr-FR');
+      document.getElementById('resultInfoQcm').textContent = 'QCM corrects: ' + score + '/' + maxQcmScore + ' (' + score + ' pts)';
+
+      document.getElementById('resultPanel').classList.add('show');
+    }
+
+    // ===================== DOWNLOAD FUNCTIONS =====================
+    function downloadBlob(type) {
+      const blob = type === 'cam' ? camBlob : screenBlob;
+      const suffix = type === 'cam' ? 'webcam' : 'ecran';
+      if (!blob) { alert('Enregistrement non disponible.'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mages_V' + currentVersion + '_' + suffix + '_' + examTimestamp + '.webm';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function downloadResultHTML() {
+      const versionNames = {A:'Grimoire du Feu',B:"Grimoire de l'Eau",C:'Grimoire de la Terre',D:"Grimoire de l'Air"};
+      const ranks = {14:'Rang S - Mage Supreme',11:'Rang A - Mage Confirme',8:'Rang B - Mage Apprenti',5:'Rang C - Novice',0:'Rang D - Initie'};
+      let rank = 'Rang D - Initie';
+      for (const [min, name] of Object.entries(ranks).sort((a,b)=>b[0]-a[0])) {
+        if (score >= parseInt(min)) { rank = name; break; }
+      }
+
+      // Collect open answers
+      const version = currentVersion.toLowerCase();
+      const openAnswers = [];
+      for (let i = 16; i <= 20; i++) {
+        const el = document.getElementById('open-' + version + i);
+        openAnswers.push({ q: i, text: el ? el.value.trim() : '' });
+      }
+      const codeEl = document.getElementById('code-' + version + '21');
+      const codeAnswer = codeEl ? codeEl.value.trim() : '';
+
+      // Build QCM summary
+      let qcmRows = '';
+      for (const [qid, ans] of Object.entries(answeredQuestions)) {
+        qcmRows += `<tr><td>${qid.toUpperCase()}</td><td style="color:${ans.correct?'#00c9b1':'#ff6b9d'}">${ans.correct?'✓ Correct':'✗ Incorrect'} (${ans.letter})</td></tr>`;
+      }
+
+      const reportHtml = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Resultats - Mages du Mali - Version ${currentVersion}</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f5f5f5;color:#222;max-width:800px;margin:0 auto;padding:2rem;}
+  h1{color:#6c3fc5;} h2{color:#333;border-bottom:2px solid #6c3fc5;padding-bottom:0.5rem;margin-top:2rem;}
+  .score-box{background:#1a1040;color:#f9c846;padding:1.5rem;border-radius:12px;text-align:center;margin:1.5rem 0;}
+  .score-box .big{font-size:3rem;font-weight:900;}
+  .rank{display:inline-block;background:#6c3fc5;color:#fff;padding:0.4rem 1.2rem;border-radius:99px;font-weight:700;}
+  table{width:100%;border-collapse:collapse;margin-top:1rem;}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #ddd;}
+  th{background:#6c3fc5;color:#fff;}
+  .open-answer{background:#fff;border:1px solid #ddd;border-radius:8px;padding:1rem;margin-bottom:1rem;white-space:pre-wrap;}
+  pre{background:#0d0a1a;color:#00c9b1;padding:1rem;border-radius:8px;overflow:auto;font-size:0.85rem;}
+  .meta{background:#fff;padding:1rem;border-radius:8px;border:1px solid #ddd;margin-bottom:1.5rem;}
+  .meta p{margin:0.3rem 0;}
+</style>
+</head><body class="lang-fr">
+<h1>&#127775; Evaluation Finale — Les Mages du Mali</h1>
+<div class="meta">
+  <p><strong>Version :</strong> ${currentVersion} — ${versionNames[currentVersion]}</p>
+  <p><strong>Date/Heure :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+  <p><strong>Timestamp :</strong> ${examTimestamp}</p>
+</div>
+
+<div class="score-box">
+  <div class="big">${score} <span style="font-size:1.5rem;color:rgba(255,255,255,0.5)">/ ${totalMaxScore}</span></div>
+  <div style="margin-top:0.5rem"><span class="rank">${rank}</span></div>
+  <div style="margin-top:0.5rem;font-size:0.9rem;color:rgba(255,255,255,0.6)">QCM : ${score}/${maxQcmScore} pts automatiques | Reponses ouvertes + Code : a corriger</div>
+</div>
+
+<h2>Section 1 — QCM (${score}/${maxQcmScore} pts)</h2>
+<table><tr><th>Question</th><th>Resultat</th></tr>${qcmRows}</table>
+
+<h2>Section 2 — Reponses courtes (correction enseignant)</h2>
+${openAnswers.map(a => `<p><strong>Question ${a.q} :</strong></p><div class="open-answer">${a.text || '(vide)'}</div>`).join('')}
+
+<h2>Section 3 — Code C++ (correction enseignant)</h2>
+<pre>${codeAnswer || '(vide)'}</pre>
+
+<hr style="margin-top:3rem;border-color:#ddd;">
+<p style="color:#999;font-size:0.8rem;text-align:center;">Document genere automatiquement — Mages du Mali Phase 0 Evaluation</p>
+</body></html>`;
+
+      const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mages_V' + currentVersion + '_resultats_' + examTimestamp + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function downloadAll() {
+      // Download each with a small delay to avoid browser blocking
+      if (camBlob) setTimeout(() => downloadBlob('cam'), 0);
+      if (screenBlob) setTimeout(() => downloadBlob('screen'), 300);
+      setTimeout(() => downloadResultHTML(), 600);
+    }
+
+  </script>
+</body>
+</html>

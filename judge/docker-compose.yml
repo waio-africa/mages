@@ -1,0 +1,47 @@
+# Judge0 CE for WAIO / Mages — run on a dedicated VM (not on Vercel).
+# See README.md in this folder before starting.
+services:
+  server:
+    image: judge0/judge0:1.13.1
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+    privileged: true
+    restart: always
+    logging: { driver: json-file, options: { max-size: "50m", max-file: "3" } }
+
+  workers:
+    image: judge0/judge0:1.13.1
+    command: ["./scripts/workers"]
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+    privileged: true
+    restart: always
+    logging: { driver: json-file, options: { max-size: "50m", max-file: "3" } }
+
+  db:
+    image: postgres:16.2
+    env_file: judge0.conf
+    volumes:
+      - data:/var/lib/postgresql/data/
+    restart: always
+
+  redis:
+    image: redis:7.2.4
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    env_file: judge0.conf
+    restart: always
+
+  # HTTPS in front of Judge0 (automatic Let's Encrypt certificate for JUDGE_DOMAIN).
+  caddy:
+    image: caddy:2.8
+    ports: ["80:80", "443:443"]
+    environment:
+      JUDGE_DOMAIN: ${JUDGE_DOMAIN:-judge.wafricanio.org}
+    command: ["caddy", "reverse-proxy", "--from", "${JUDGE_DOMAIN:-judge.wafricanio.org}", "--to", "server:2358"]
+    volumes:
+      - caddy:/data
+    restart: always
+
+volumes:
+  data:
+  caddy:

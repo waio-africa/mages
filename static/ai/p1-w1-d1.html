@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jour 1 — La Machine Qui Devine / Day 1 — The Guessing Machine</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Translation Mechanism ── */
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        /* ── Language Floating Toggle ── */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* ── Dashboard Floating Button ── */
+        .dash-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(0, 201, 177, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--teal);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dash-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+            color: var(--gold);
+        }
+
+        /* ── Starfield ── */
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Header ── */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 900;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 650px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* ── Layout ── */
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 1.25rem 5rem;
+        }
+
+        /* ── Section cards ── */
+        .lesson-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .lesson-section.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.12);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-purple {
+            background: rgba(108, 63, 197, .35);
+            border: 1px solid rgba(108, 63, 197, .5);
+        }
+
+        .icon-teal {
+            background: rgba(0, 201, 177, .2);
+            border: 1px solid rgba(0, 201, 177, .4);
+        }
+
+        .icon-pink {
+            background: rgba(255, 107, 157, .2);
+            border: 1px solid rgba(255, 107, 157, .4);
+        }
+
+        .icon-gold {
+            background: rgba(249, 200, 70, .18);
+            border: 1px solid rgba(249, 200, 70, .4);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .lesson-section p,
+        .lesson-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .lesson-section ul,
+        .lesson-section ol {
+            padding-left: 1.5rem;
+            margin-top: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lesson-section li {
+            margin-bottom: .4rem;
+        }
+
+        /* ── Spell-highlight box ── */
+        .spell-box {
+            background: rgba(155, 93, 229, .15);
+            border-left: 4px solid var(--violet);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .spell-box strong {
+            color: var(--gold);
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        /* ── Diagram / Visual ── */
+        .diagram {
+            background: rgba(0, 0, 0, .35);
+            border: 1px dashed rgba(155, 93, 229, .4);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin: 1.25rem 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--teal);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .pipe-node {
+            border-radius: 12px;
+            padding: .6rem 1.1rem;
+            font-weight: 700;
+            font-size: .9rem;
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        .pipeline .pipe-arrow {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        /* ── Compare table ── */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            margin-top: .75rem;
+        }
+
+        .compare-table th {
+            background: rgba(155, 93, 229, .3);
+            padding: .6rem 1rem;
+            text-align: left;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--teal);
+        }
+
+        .compare-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table td {
+            background: rgba(255, 255, 255, .04);
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .compare-table td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table tr:hover td {
+            background: rgba(155, 93, 229, .12);
+        }
+
+        /* ── Portfolio tasks ── */
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(0, 201, 177, .3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .task-num {
+            background: var(--teal);
+            color: var(--ink);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── Quiz ── */
+        .quiz-block {
+            background: rgba(249, 200, 70, .06);
+            border: 1px solid rgba(249, 200, 70, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(155, 93, 229, .25);
+            border-color: var(--violet);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+        }
+
+        .opt-btn.wrong {
+            background: rgba(255, 107, 157, .18);
+            border-color: var(--pink);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .feedback.err {
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        /* ── Next button ── */
+        .next-btn {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: .85rem 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 22px var(--glow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .next-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            animation: fadeSlide .4s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--glow);
+        }
+
+        /* ── Progress bar ── */
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        /* ── Fill-in-the-blank ── */
+        .blank-input {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, .45);
+            border: 1.5px solid var(--violet);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: .95rem;
+            font-weight: 700;
+            padding: .35rem .6rem;
+            width: 130px;
+            text-align: center;
+            outline: none;
+        }
+
+        .blank-input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .blank-input.correct {
+            border-color: var(--teal);
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .blank-input.wrong {
+            border-color: var(--pink);
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        .check-btn {
+            background: rgba(0, 201, 177, .25);
+            border: 1.5px solid var(--teal);
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: .85rem;
+            padding: .45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: .5rem;
+            transition: transform .15s, box-shadow .2s;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 14px var(--glow);
+        }
+
+        /* ── Drag & Drop sorting game ── */
+        .dragdrop-wrap {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin-top: 1.25rem;
+        }
+
+        .drag-pool {
+            flex: 1 1 100%;
+            background: rgba(0, 0, 0, .3);
+            border: 1px dashed rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+            min-height: 60px;
+        }
+
+        .drag-chip {
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            font-weight: 700;
+            font-size: .9rem;
+            padding: .55rem 1rem;
+            border-radius: 99px;
+            cursor: grab;
+            box-shadow: 0 0 14px var(--glow);
+            user-select: none;
+            touch-action: none;
+        }
+
+        .drag-chip.placed {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .drag-chip:active {
+            cursor: grabbing;
+        }
+
+        .drop-zones {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            flex: 1 1 100%;
+        }
+
+        .drop-zone {
+            flex: 1 1 220px;
+            min-height: 130px;
+            background: rgba(255, 255, 255, .04);
+            border: 2px dashed rgba(0, 201, 177, .45);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--gold);
+            background: rgba(249, 200, 70, .1);
+        }
+
+        .drop-zone-label {
+            font-weight: 800;
+            font-size: .85rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--teal);
+            text-align: center;
+            margin-bottom: .25rem;
+        }
+
+        .drop-zone .drag-chip {
+            cursor: default;
+            font-size: .85rem;
+            text-align: center;
+        }
+
+        .dragdrop-feedback {
+            margin-top: 1rem;
+        }
+
+        /* ── Mini robot face / playful visuals ── */
+        .robot-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .robot-card {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(155, 93, 229, .3);
+            border-radius: 16px;
+            padding: 1rem 1.4rem;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .robot-card .emoji {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: .4rem;
+        }
+
+        .robot-card .label {
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        @media (max-width: 580px) {
+            .lesson-section {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline .pipe-arrow {
+                transform: rotate(90deg);
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .dash-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            header {
+                padding: 5.5rem 1rem 1.5rem;
+            }
+
+            .compare-table,
+            .compare-table thead,
+            .compare-table tbody,
+            .compare-table th,
+            .compare-table td,
+            .compare-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .compare-table thead {
+                display: none;
+            }
+
+            .compare-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid rgba(155, 93, 229, 0.2);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .compare-table td {
+                text-align: left;
+                padding: 0.5rem 0.75rem;
+                border: none !important;
+            }
+
+            .task-list li {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .dragdrop-wrap {
+                flex-direction: column;
+            }
+
+            .drop-zones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">🤖 Phase 1 · Semaine 1 · Jour 1</span>
+            <span class="en">🤖 Phase 1 · Week 1 · Day 1</span>
+        </div>
+        <h1>
+            <span class="fr">La Machine Qui Devine</span>
+            <span class="en">The Guessing Machine</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Bienvenue, petits mages de Mali ! Aujourd'hui, nous découvrons comment un ordinateur
+                apprend à deviner, grâce à des Entrées, des Poids et des Sorties.</span>
+            <span class="en">Welcome, little mages of Mali! Today we discover how a computer learns to guess,
+                using Inputs, Weights, and Outputs.</span>
+        </p>
+    </header>
+
+    <main>
+        <!-- ════════ SECTION 1 ════════ -->
+        <div class="lesson-section visible" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-purple">📥</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. Ce Qui Entre, Ce Qui Sort</span>
+                        <span class="en">I. What Goes In, What Comes Out</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Entrée (Input) et Sortie (Output)</span>
+                        <span class="en">Input and Output</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Imagine une machine magique. Tu lui donnes quelque chose, elle réfléchit un peu, puis elle
+                te redonne une réponse. Ce que tu lui donnes s'appelle l'<strong>Entrée</strong> (Input). Ce qu'elle
+                te redonne s'appelle la <strong>Sortie</strong> (Output).</p>
+            <p class="en">Imagine a magic machine. You give it something, it thinks for a moment, and then it gives
+                you back an answer. What you give it is called the <strong>Input</strong>. What it gives back is
+                called the <strong>Output</strong>.</p>
+
+            <div class="robot-row">
+                <div class="robot-card">
+                    <span class="emoji">🍎🍌🥕</span>
+                    <span class="label fr">ENTRÉE</span>
+                    <span class="label en">INPUT</span>
+                </div>
+                <div style="font-size:2rem;color:var(--gold);">➜</div>
+                <div class="robot-card">
+                    <span class="emoji">🤖</span>
+                    <span class="label fr">MACHINE</span>
+                    <span class="label en">MACHINE</span>
+                </div>
+                <div style="font-size:2rem;color:var(--gold);">➜</div>
+                <div class="robot-card">
+                    <span class="emoji">🥕❓</span>
+                    <span class="label fr">SORTIE</span>
+                    <span class="label en">OUTPUT</span>
+                </div>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Le Vrai Vocabulaire des Mages :</strong></span>
+                <span class="en"><strong>📜 The Real Mage Vocabulary:</strong></span>
+                <ul style="margin-top: 0.5rem;">
+                    <li>
+                        <span class="fr"><strong>Entrée (Input) :</strong> les informations qu'on donne à la machine,
+                            par exemple une photo, un nombre, une couleur.</span>
+                        <span class="en"><strong>Input:</strong> the information we give the machine, for example a
+                            picture, a number, a color.</span>
+                    </li>
+                    <li>
+                        <span class="fr"><strong>Sortie (Output) :</strong> la réponse que la machine nous donne
+                            après avoir réfléchi.</span>
+                        <span class="en"><strong>Output:</strong> the answer the machine gives back after
+                            thinking.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="fr">Par exemple : si on montre la photo d'un chat à une machine qui reconnaît les animaux,
+                l'<strong>entrée</strong> est la photo, et la <strong>sortie</strong> est le mot "chat" 🐱.</p>
+            <p class="en">For example: if we show a picture of a cat to a machine that recognizes animals, the
+                <strong>input</strong> is the picture, and the <strong>output</strong> is the word "cat" 🐱.
+            </p>
+
+            <!-- Fill in the blank -->
+            <div class="quiz-block" id="quiz-1-1">
+                <h3>
+                    <span>✏️</span>
+                    <span class="fr">Complète la Phrase</span>
+                    <span class="en">Complete the Sentence</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">On donne une photo de chien 🐶 à la machine, et elle répond "chien". La photo
+                        est une ______, et le mot "chien" est une ______.</span>
+                    <span class="en">We give a picture of a dog 🐶 to the machine, and it answers "dog". The
+                        picture is an ______, and the word "dog" is an ______.</span>
+                </p>
+                <p style="margin-bottom: .75rem;">
+                    <span class="fr">1<sup>ère</sup> case :</span><span class="en">1st blank:</span>
+                    <input type="text" class="blank-input" id="blank-1-1-a" placeholder="?">
+                    &nbsp;&nbsp;
+                    <span class="fr">2<sup>ème</sup> case :</span><span class="en">2nd blank:</span>
+                    <input type="text" class="blank-input" id="blank-1-1-b" placeholder="?">
+                    <button class="check-btn"
+                        onclick="checkBlanks('1-1', [['entrée','entree','input'],['sortie','output']])">
+                        <span class="fr">Vérifier ✓</span><span class="en">Check ✓</span>
+                    </button>
+                </p>
+                <div class="feedback" id="fb-quiz-1-1-ok">
+                    <span class="fr">🏆 Parfait ! La photo entre, le mot sort !</span>
+                    <span class="en">🏆 Perfect! The picture goes in, the word comes out!</span>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-err">
+                    <span class="fr">🌀 Pas tout à fait. Relis l'encadré violet au-dessus et réessaie.</span>
+                    <span class="en">🌀 Not quite. Re-read the purple box above and try again.</span>
+                </div>
+            </div>
+
+            <!-- Sorting drag and drop -->
+            <div class="quiz-block" id="quiz-1-2">
+                <h3>
+                    <span>🧲</span>
+                    <span class="fr">Jeu de Tri : Entrée ou Sortie ?</span>
+                    <span class="en">Sorting Game: Input or Output?</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Fais glisser chaque étiquette dans la bonne boîte. (Sur téléphone : touche puis
+                        glisse avec ton doigt.)</span>
+                    <span class="en">Drag each label into the right box. (On phone: touch and drag with your
+                        finger.)</span>
+                </p>
+
+                <div class="dragdrop-wrap">
+                    <div class="drag-pool" id="drag-pool-1">
+                        <div class="drag-chip" draggable="true" data-answer="input">
+                            <span class="fr">📸 Une photo donnée à la machine</span>
+                            <span class="en">📸 A picture given to the machine</span>
+                        </div>
+                        <div class="drag-chip" draggable="true" data-answer="output">
+                            <span class="fr">🗣️ Le mot "chat" deviné</span>
+                            <span class="en">🗣️ The guessed word "cat"</span>
+                        </div>
+                        <div class="drag-chip" draggable="true" data-answer="input">
+                            <span class="fr">🔢 Les nombres qu'on tape</span>
+                            <span class="en">🔢 The numbers you type in</span>
+                        </div>
+                        <div class="drag-chip" draggable="true" data-answer="output">
+                            <span class="fr">☀️ La prédiction "il pleuvra"</span>
+                            <span class="en">☀️ The prediction "it will rain"</span>
+                        </div>
+                    </div>
+                    <div class="drop-zones">
+                        <div class="drop-zone" id="zone-input" ondragover="dragOver(event)"
+                            ondrop="dropChip(event,'input')">
+                            <div class="drop-zone-label">📥 <span class="fr">ENTRÉE</span><span class="en">INPUT</span>
+                            </div>
+                        </div>
+                        <div class="drop-zone" id="zone-output" ondragover="dragOver(event)"
+                            ondrop="dropChip(event,'output')">
+                            <div class="drop-zone-label">📤 <span class="fr">SORTIE</span><span class="en">OUTPUT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dragdrop-feedback feedback" id="fb-dragdrop-1-ok">
+                    <span class="fr">🏆 Bravo ! Toutes les étiquettes sont bien rangées !</span>
+                    <span class="en">🏆 Great job! All the labels are sorted correctly!</span>
+                </div>
+                <div class="dragdrop-feedback feedback" id="fb-dragdrop-1-err">
+                    <span class="fr">🌀 Pas encore tout juste. Regarde les étiquettes mal placées et réessaie.</span>
+                    <span class="en">🌀 Not quite right yet. Look at the misplaced labels and try again.</span>
+                </div>
+                <p style="text-align:center; margin-top: .75rem;">
+                    <button class="check-btn" onclick="checkDragDrop()">
+                        <span class="fr">Vérifier mon tri ✓</span><span class="en">Check my sort ✓</span>
+                    </button>
+                </p>
+
+                <button class="next-btn" id="next-1-2" onclick="showSection(2)">
+                    <span class="fr">Suite de l'Aventure ✦</span>
+                    <span class="en">Continue the Adventure ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 2 ════════ -->
+        <div class="lesson-section" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-teal">⚖️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Les Poids Magiques</span>
+                        <span class="en">II. The Magic Weights</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">À quoi servent les Poids (Weights) ?</span>
+                        <span class="en">What are Weights for?</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">À l'intérieur de la machine, il y a des petits boutons invisibles appelés
+                <strong>Poids</strong> (Weights). Chaque poids dit à la machine : "fais plus attention à cette
+                information" ou "ignore un peu celle-là".
+            </p>
+            <p class="en">Inside the machine, there are little invisible dials called <strong>Weights</strong>.
+                Each weight tells the machine: "pay more attention to this piece of information" or "ignore that
+                one a bit".</p>
+
+            <div class="diagram">
+                <div class="diagram-title">
+                    <span class="fr">🍕 Exemple : Devine si tu vas aimer une pizza</span>
+                    <span class="en">🍕 Example: Guess if you will like a pizza</span>
+                </div>
+                <div class="pipeline">
+                    <div class="pipe-node" style="background: rgba(108,63,197,.4); border: 1px solid var(--violet)">
+                        <span class="fr">🧀 Beaucoup de fromage</span>
+                        <span class="en">🧀 Lots of cheese</span>
+                    </div>
+                    <div class="pipe-arrow">
+                        <span style="font-size:0.78rem; display:block; color:var(--gold)">x Poids fort</span>
+                        →
+                    </div>
+                    <div class="pipe-node" style="border: 1px solid var(--gold)">
+                        <span class="fr">🤖 La machine réfléchit</span>
+                        <span class="en">🤖 The machine thinks</span>
+                    </div>
+                    <div class="pipe-arrow">
+                        →
+                    </div>
+                    <div class="pipe-node" style="border: 1px solid var(--teal)">
+                        <span class="fr">😋 "Tu vas adorer !"</span>
+                        <span class="en">😋 "You will love it!"</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Si la machine sait que tu adores le fromage, elle met un <strong>poids fort</strong> sur
+                "fromage" : cette information compte beaucoup dans sa décision. Si un ingrédient ne t'intéresse pas,
+                elle met un <strong>poids faible</strong> : elle en tient moins compte.</p>
+            <p class="en">If the machine knows you love cheese, it puts a <strong>strong weight</strong> on
+                "cheese": that information counts a lot in its decision. If an ingredient doesn't matter to you, it
+                puts a <strong>weak weight</strong>: it counts that less.</p>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Retiens Bien :</strong> Les poids, ce sont les réglages internes que la
+                    machine ajuste petit à petit, à force de s'entraîner, pour devenir meilleure en deviné.</span>
+                <span class="en"><strong>📜 Remember:</strong> Weights are the internal settings the machine
+                    adjusts little by little, as it practices, to become better at guessing.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-1">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve 1</span>
+                    <span class="en">Trial 1</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Un poids fort sur une information veut dire que la machine...</span>
+                    <span class="en">A strong weight on a piece of information means the machine...</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',true)">
+                        <span class="fr">A. Lui fait très attention pour décider.</span>
+                        <span class="en">A. Pays close attention to it when deciding.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)">
+                        <span class="fr">B. L'oublie complètement.</span>
+                        <span class="en">B. Completely forgets it.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)">
+                        <span class="fr">C. La rend plus lourde physiquement.</span>
+                        <span class="en">C. Makes it physically heavier.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-ok">
+                    <span class="fr">🏆 Exact ! Plus le poids est fort, plus cette information influence la
+                        réponse.</span>
+                    <span class="en">🏆 Exactly! The stronger the weight, the more that information influences the
+                        answer.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-err">
+                    <span class="fr">🌀 Pas tout à fait. Pense à un projecteur de lumière : un poids fort = lumière
+                        forte sur cette info.</span>
+                    <span class="en">🌀 Not quite. Think of a spotlight: a strong weight = bright light on that
+                        info.</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-2">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve 2</span>
+                    <span class="en">Trial 2</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Comment la machine trouve-t-elle les bons poids à utiliser ?</span>
+                    <span class="en">How does the machine find the right weights to use?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)">
+                        <span class="fr">A. Elle les choisit au hasard une seule fois et ne change jamais.</span>
+                        <span class="en">A. It picks them randomly once and never changes them.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',true)">
+                        <span class="fr">B. Elle les ajuste petit à petit en s'entraînant sur beaucoup
+                            d'exemples.</span>
+                        <span class="en">B. It adjusts them little by little while practicing on lots of
+                            examples.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)">
+                        <span class="fr">C. Un humain doit les peser sur une balance.</span>
+                        <span class="en">C. A human has to weigh them on a scale.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-ok">
+                    <span class="fr">🏆 Bien joué ! C'est exactement ça : on appelle ça "s'entraîner" ou
+                        "apprendre".</span>
+                    <span class="en">🏆 Well done! That's exactly it: we call this "training" or "learning".</span>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-err">
+                    <span class="fr">🌀 Non. La machine s'améliore en pratiquant, comme toi quand tu apprends à
+                        vélo !</span>
+                    <span class="en">🌀 No. The machine improves by practicing, just like you learning to ride a
+                        bike!</span>
+                </div>
+                <button class="next-btn" id="next-2-2" onclick="showSection(3)">
+                    <span class="fr">Débloquer le Grimoire ✦</span>
+                    <span class="en">Unlock the Grimoire ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 3 ════════ -->
+        <div class="lesson-section" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-pink">📚</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Pourquoi Tant d'Exemples ?</span>
+                        <span class="en">III. Why So Many Examples?</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">L'idée de l'entraînement et du test</span>
+                        <span class="en">The idea of training and testing</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Pour deviner juste, la machine a besoin de voir <strong>beaucoup d'exemples</strong>, pas
+                juste un ou deux ! Si on ne lui montre que 2 photos de chats, elle pourrait croire que "tous les
+                chats sont noirs" — ce qui est faux !</p>
+            <p class="en">To guess correctly, the machine needs to see <strong>lots of examples</strong>, not just
+                one or two! If we only show it 2 cat pictures, it might think "all cats are black" — which is
+                wrong!</p>
+
+            <div class="robot-row">
+                <div class="robot-card">
+                    <span class="emoji">📚</span>
+                    <span class="label fr">EXEMPLES D'ENTRAÎNEMENT</span>
+                    <span class="label en">TRAINING EXAMPLES</span>
+                </div>
+                <div style="font-size:2rem;color:var(--gold);">➜</div>
+                <div class="robot-card">
+                    <span class="emoji">🤖💪</span>
+                    <span class="label fr">MACHINE PLUS FORTE</span>
+                    <span class="label en">STRONGER MACHINE</span>
+                </div>
+            </div>
+
+            <p class="fr">Ensuite, pour vérifier si la machine a bien appris, on lui montre des
+                <strong>exemples qu'elle n'a jamais vus</strong> : c'est le <strong>test</strong>. Si elle devine
+                juste sur des choses nouvelles, c'est qu'elle a vraiment compris, pas juste mémorisé par cœur !
+            </p>
+            <p class="en">Then, to check if the machine really learned, we show it
+                <strong>examples it has never seen before</strong>: this is the <strong>test</strong>. If it
+                guesses correctly on new things, it really understood — not just memorized by heart!
+            </p>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Retiens Bien :</strong> Entraînement = pratiquer avec des exemples connus.
+                    Test = vérifier avec des exemples jamais vus avant, pour être sûr que la machine a vraiment
+                    compris.</span>
+                <span class="en"><strong>📜 Remember:</strong> Training = practicing with known examples. Testing =
+                    checking with examples never seen before, to make sure the machine truly understood.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-1">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve Finale</span>
+                    <span class="en">Final Trial</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi est-ce risqué de n'entraîner la machine qu'avec 2 photos de
+                        chats ?</span>
+                    <span class="en">Why is it risky to train the machine with only 2 cat pictures?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)">
+                        <span class="fr">A. Parce que les chats n'aiment pas être photographiés.</span>
+                        <span class="en">A. Because cats don't like being photographed.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',true)">
+                        <span class="fr">B. Parce qu'elle pourrait croire des choses fausses, comme "tous les chats
+                            sont noirs".</span>
+                        <span class="en">B. Because it might believe false things, like "all cats are black".</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)">
+                        <span class="fr">C. Parce que les photos coûtent trop cher.</span>
+                        <span class="en">C. Because photos are too expensive.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-1-ok">
+                    <span class="fr">🏆 Excellent ! Plus d'exemples variés = une machine qui comprend mieux la vraie
+                        diversité du monde.</span>
+                    <span class="en">🏆 Excellent! More varied examples = a machine that better understands the
+                        real diversity of the world.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-3-1-err">
+                    <span class="fr">🌀 Réessaie ! Pense à ce qui arrive si la machine ne voit jamais de chat blanc
+                        ou roux.</span>
+                    <span class="en">🌀 Try again! Think about what happens if the machine never sees a white or
+                        orange cat.</span>
+                </div>
+                <button class="next-btn" id="next-3-1" onclick="showSection(4)">
+                    <span class="fr">Débloquer le Grimoire ✦</span>
+                    <span class="en">Unlock the Grimoire ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 4 — PORTFOLIO ════════ -->
+        <div class="lesson-section" id="sec-4">
+            <div class="section-header">
+                <div class="section-icon icon-gold">📁</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">IV. Le Grimoire Portfolio</span>
+                        <span class="en">IV. The Portfolio Grimoire</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Missions pratiques pour ton cahier</span>
+                        <span class="en">Practical missions for your notebook</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Ouvre ton cahier ou ton document (nommé <strong>"Portfolio_Jour1_TonNom"</strong>) et
+                complète ces 5 petites missions :</p>
+            <p class="en">Open your notebook or document (named <strong>"Portfolio_Day1_YourName"</strong>) and
+                complete these 5 small missions:</p>
+
+            <ul class="task-list">
+                <li>
+                    <div class="task-num">1</div>
+                    <div>
+                        <span class="fr"><strong>Mon Entrée, Ma Sortie :</strong> Dessine une machine imaginaire.
+                            Écris ce que tu lui donnes (Entrée) et ce qu'elle te répond (Sortie).</span>
+                        <span class="en"><strong>My Input, My Output:</strong> Draw an imaginary machine. Write what
+                            you give it (Input) and what it answers back (Output).</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">2</div>
+                    <div>
+                        <span class="fr"><strong>Trouve 3 Exemples :</strong> Trouve 3 exemples autour de toi où il
+                            y a une Entrée et une Sortie (par exemple : un interrupteur de lumière).</span>
+                        <span class="en"><strong>Find 3 Examples:</strong> Find 3 examples around you that have an
+                            Input and an Output (for example: a light switch).</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">3</div>
+                    <div>
+                        <span class="fr"><strong>Mon Poids Préféré :</strong> Si une machine devait deviner ton plat
+                            préféré, quel ingrédient devrait avoir un poids très fort ? Explique en une phrase.</span>
+                        <span class="en"><strong>My Favorite Weight:</strong> If a machine had to guess your
+                            favorite dish, which ingredient should have a very strong weight? Explain in one
+                            sentence.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">4</div>
+                    <div>
+                        <span class="fr"><strong>Beaucoup d'Exemples :</strong> Dessine 5 chats différents (couleurs,
+                            tailles) pour montrer pourquoi une machine a besoin de voir plein d'exemples variés.</span>
+                        <span class="en"><strong>Lots of Examples:</strong> Draw 5 different cats (colors, sizes) to
+                            show why a machine needs to see lots of varied examples.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">5</div>
+                    <div>
+                        <span class="fr"><strong>Explique à un Copain :</strong> En 2 phrases maximum, explique à un
+                            ami ce qu'est l'Entrée, la Sortie, et un Poids.</span>
+                        <span class="en"><strong>Explain to a Friend:</strong> In 2 sentences max, explain to a
+                            friend what an Input, an Output, and a Weight are.</span>
+                    </div>
+                </li>
+            </ul>
+
+            <p style="text-align:center; margin-top: 2rem;">
+                <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+                    <span class="fr">Valider mon Jour 1 🎓</span>
+                    <span class="en">Validate my Day 1 🎓</span>
+                </button>
+            </p>
+        </div>
+
+        <div id="completion"
+            style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Bravo, Petit Mage de l'IA !</span>
+                <span class="en">Bravo, Little AI Mage!</span>
+            </h2>
+            <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+                <span class="fr">Tu connais maintenant les Entrées, les Sorties et les Poids. Tu es prêt à découvrir
+                    comment les machines apprennent vraiment !</span>
+                <span class="en">You now know about Inputs, Outputs, and Weights. You're ready to discover how
+                    machines really learn!</span>
+            </p>
+
+            <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+                <span class="fr">Retourner au Tableau de Bord 🔮</span>
+                <span class="en">Return to Dashboard 🔮</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        /* ── Starfield background effect ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+                }));
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init(); draw();
+        })();
+
+        /* ── Language Switch Logic ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Interactive Quiz & Navigation Mechanics ── */
+        let sectionCount = 4;
+        let sectionsUnlocked = 1;
+        let quizFailCounter = 0;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const lessonMode = urlParams.get('mode');
+
+        function reportActivityState(currentStatus, isFailureEvent) {
+            if (lessonMode === 'review') return;
+
+            const payload = {
+                student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+                track: localStorage.getItem('mage_track') || 'ai',
+                phase: 1,
+                week: 1,
+                day: 1,
+                status: currentStatus,
+                record_fail: isFailureEvent
+            };
+
+            fetch('/api/progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => console.log('⚡ Progress enshrined in backend:', data))
+                .catch(err => console.error('🌀 Failed to report progress:', err));
+        }
+
+        function reportTelemetryToParent(eventType, detailData) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    source: 'olympiad-lesson-frame',
+                    type: eventType,
+                    lessonId: 'p1-w1-d1',
+                    detail: detailData
+                }, '*');
+            }
+        }
+
+        function answer(btn, quizId, correct) {
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+
+            if (correct) {
+                okEl.classList.add('show', 'ok');
+
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+            }
+            else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+
+                setTimeout(() => {
+                    btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+                    errEl.classList.remove('show');
+                }, 1800);
+            }
+        }
+
+        /* ── Fill-in-the-blank checker ── */
+        function normalize(str) {
+            return str.trim().toLowerCase()
+                .replace(/é|è|ê/g, 'e').replace(/à|â/g, 'a').replace(/ô/g, 'o')
+                .replace(/ç/g, 'c');
+        }
+
+        function checkBlanks(quizId, acceptedAnswersList) {
+            const inputs = [
+                document.getElementById('blank-' + quizId + '-a'),
+                document.getElementById('blank-' + quizId + '-b')
+            ];
+            let allCorrect = true;
+
+            inputs.forEach((input, idx) => {
+                const userVal = normalize(input.value);
+                const accepted = acceptedAnswersList[idx].map(normalize);
+                const isRight = accepted.includes(userVal);
+                input.classList.remove('correct', 'wrong');
+                input.classList.add(isRight ? 'correct' : 'wrong');
+                if (!isRight) allCorrect = false;
+            });
+
+            const okEl = document.getElementById('fb-quiz-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-quiz-' + quizId + '-err');
+            okEl.classList.remove('show'); errEl.classList.remove('show');
+
+            if (allCorrect) {
+                okEl.classList.add('show', 'ok');
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('FILLBLANK_SUCCESS', { quizId });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('FILLBLANK_FAIL', { quizId, totalFails: quizFailCounter });
+            }
+        }
+
+        /* ── Drag & Drop sorting game ── */
+        let draggedChip = null;
+
+        function attachDragHandlers() {
+            document.querySelectorAll('.drag-chip[draggable="true"]').forEach(chip => {
+                chip.addEventListener('dragstart', (e) => {
+                    draggedChip = chip;
+                    e.dataTransfer.setData('text/plain', '');
+                });
+            });
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function dropChip(e, zoneType) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            if (draggedChip) {
+                e.currentTarget.appendChild(draggedChip);
+                draggedChip.style.animation = 'pop .3s ease';
+                draggedChip = null;
+            }
+        }
+
+        // Remove dragover styling when leaving a zone
+        document.addEventListener('dragleave', (e) => {
+            if (e.target.classList && e.target.classList.contains('drop-zone')) {
+                e.target.classList.remove('dragover');
+            }
+        });
+
+        function checkDragDrop() {
+            const inputZone = document.getElementById('zone-input');
+            const outputZone = document.getElementById('zone-output');
+            const pool = document.getElementById('drag-pool-1');
+
+            let allPlaced = true;
+            let allCorrect = true;
+
+            document.querySelectorAll('#quiz-1-2 .drag-chip').forEach(chip => {
+                const inZone = chip.parentElement.id === 'zone-input' || chip.parentElement.id === 'zone-output';
+                if (!inZone) { allPlaced = false; return; }
+                const expected = chip.dataset.answer;
+                const actualZone = chip.parentElement.id === 'zone-input' ? 'input' : 'output';
+                if (expected !== actualZone) allCorrect = false;
+            });
+
+            const okEl = document.getElementById('fb-dragdrop-1-ok');
+            const errEl = document.getElementById('fb-dragdrop-1-err');
+            okEl.classList.remove('show'); errEl.classList.remove('show');
+
+            if (!allPlaced) {
+                errEl.classList.add('show', 'err');
+                return;
+            }
+
+            if (allCorrect) {
+                okEl.classList.add('show', 'ok');
+                const nextBtn = document.getElementById('next-1-2');
+                if (nextBtn) nextBtn.classList.add('show');
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('DRAGDROP_SUCCESS', { quizId: 'quiz-1-2' });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('DRAGDROP_FAIL', { quizId: 'quiz-1-2', totalFails: quizFailCounter });
+            }
+        }
+
+        function showSection(n) {
+            if (n > sectionCount) { completeLesson(); return; }
+            const sec = document.getElementById('sec-' + n);
+            if (sec) {
+                sec.classList.add('visible');
+                sectionsUnlocked = Math.max(sectionsUnlocked, n);
+                updateProgress();
+                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+
+            reportActivityState('completed', false);
+            reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+
+        attachDragHandlers();
+
+        if (lessonMode !== 'review') {
+            reportActivityState('in_progress', false);
+        }
+        updateProgress();
+    </script>
+</body>
+
+</html>

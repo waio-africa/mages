@@ -1,0 +1,47 @@
+[
+  {
+    "id": "waio-launch",
+    "date": "2026-11-11",
+    "href": "/2027",
+    "title": {
+      "en": "WAIO 2027: the first West African Informatics Olympiad",
+      "fr": "WAIO 2027 : la première Olympiade d'Informatique de l'Afrique de l'Ouest",
+      "pt": "WAIO 2027: a primeira Olimpíada de Informática da África Ocidental"
+    },
+    "excerpt": {
+      "en": "Eight countries are preparing their teams for the inaugural edition. Dates and host will be announced soon.",
+      "fr": "Huit pays préparent leurs équipes pour l'édition inaugurale. Les dates et le pays hôte seront annoncés prochainement.",
+      "pt": "Oito países preparam as suas equipas para a edição inaugural. As datas e o anfitrião serão anunciados em breve."
+    }
+  },
+  {
+    "id": "mages-open",
+    "date": "2026-11-11",
+    "href": "/contestants/practice",
+    "title": {
+      "en": "Mages, the WAIO learning portal, is open",
+      "fr": "Mages, le portail d'apprentissage de la WAIO, est ouvert",
+      "pt": "Mages, o portal de aprendizagem da WAIO, está aberto"
+    },
+    "excerpt": {
+      "en": "Free lessons in informatics and artificial intelligence for students preparing for national selections.",
+      "fr": "Des leçons gratuites en informatique et en intelligence artificielle pour les élèves qui préparent les sélections nationales.",
+      "pt": "Lições gratuitas de informática e inteligência artificial para alunos que se preparam para as seleções nacionais."
+    }
+  },
+  {
+    "id": "join-countries",
+    "date": "2026-11-11",
+    "href": "/calls#new-members",
+    "title": {
+      "en": "Call for new member countries",
+      "fr": "Appel à de nouveaux pays membres",
+      "pt": "Chamada para novos países membros"
+    },
+    "excerpt": {
+      "en": "National olympiad organisations in West Africa are invited to join WAIO and send a delegation in 2027.",
+      "fr": "Les organisations nationales d'olympiades d'Afrique de l'Ouest sont invitées à rejoindre la WAIO et à envoyer une délégation en 2027.",
+      "pt": "As organizações nacionais de olimpíadas da África Ocidental são convidadas a aderir à WAIO e a enviar uma delegação em 2027."
+    }
+  }
+]

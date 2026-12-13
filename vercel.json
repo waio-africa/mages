@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxDuration": 30,
+        "includeFiles": "api/**",
+        "excludeFiles": "{web/**,static/**,deploy/**,judge/**,*.sh,*.txt,*.csv,*.md,api/__pycache__/**,api/tests/**,api/scripts/**,api/problems/*/solutions/**,api/problems/_tools/**}"
+      }
+    },
+    {
+      "src": "web/package.json",
+      "use": "@vercel/static-build",
+      "config": { "distDir": "dist-mages" }
+    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.py" },
+    { "src": "/(informatics|ai)/(.+\\.html)", "status": 308, "headers": { "Location": "/legacy/$1/$2" } },
+    { "src": "/assets/(.*)", "headers": { "Cache-Control": "public, max-age=31536000, immutable" }, "dest": "/web/assets/$1" },
+    { "src": "/(legacy/.*|brand/.*|images/.*|favicon\\.png|apple-touch-icon\\.png)", "dest": "/web/$1" },
+    { "src": "/preview/?", "dest": "/web/preview/index.html" },
+    { "src": "/(.*)", "dest": "/web/index.html" }
+  ]
+}

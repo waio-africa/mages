@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jour 1 — Les Fondations de la Navigation / Day 1 — The Foundations of Navigation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Translation Mechanism ── */
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        /* ── Language Floating Toggle ── */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* ── Starfield ── */
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Header ── */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 650px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* ── Layout ── */
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 1.25rem 5rem;
+        }
+
+        /* ── Section cards ── */
+        .lesson-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .lesson-section.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-purple {
+            background: rgba(108, 63, 197, .35);
+            border: 1px solid rgba(108, 63, 197, .5);
+        }
+
+        .icon-teal {
+            background: rgba(0, 201, 177, .2);
+            border: 1px solid rgba(0, 201, 177, .4);
+        }
+
+        .icon-pink {
+            background: rgba(255, 107, 157, .2);
+            border: 1px solid rgba(255, 107, 157, .4);
+        }
+
+        .icon-gold {
+            background: rgba(249, 200, 70, .18);
+            border: 1px solid rgba(249, 200, 70, .4);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .lesson-section p,
+        .lesson-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .lesson-section ul,
+        .lesson-section ol {
+            padding-left: 1.5rem;
+            margin-top: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lesson-section li {
+            margin-bottom: .4rem;
+        }
+
+        /* ── Spell-highlight box ── */
+        .spell-box {
+            background: rgba(155, 93, 229, .15);
+            border-left: 4px solid var(--violet);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .spell-box strong {
+            color: var(--gold);
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        /* ── Diagram / Visual ── */
+        .diagram {
+            background: rgba(0, 0, 0, .35);
+            border: 1px dashed rgba(155, 93, 229, .4);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin: 1.25rem 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--teal);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .pipe-node {
+            border-radius: 12px;
+            padding: .6rem 1.1rem;
+            font-weight: 700;
+            font-size: .9rem;
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        .pipeline .pipe-arrow {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        /* ── Compare table ── */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            margin-top: .75rem;
+        }
+
+        .compare-table th {
+            background: rgba(155, 93, 229, .3);
+            padding: .6rem 1rem;
+            text-align: left;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--teal);
+        }
+
+        .compare-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table td {
+            background: rgba(255, 255, 255, .04);
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .compare-table td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table tr:hover td {
+            background: rgba(155, 93, 229, .12);
+        }
+
+        /* ── Portfolio tasks ── */
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(0, 201, 177, .3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .task-num {
+            background: var(--teal);
+            color: var(--ink);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── Quiz ── */
+        .quiz-block {
+            background: rgba(249, 200, 70, .06);
+            border: 1px solid rgba(249, 200, 70, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(155, 93, 229, .25);
+            border-color: var(--violet);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+        }
+
+        .opt-btn.wrong {
+            background: rgba(255, 107, 157, .18);
+            border-color: var(--pink);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .feedback.err {
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        /* ── Next button ── */
+        .next-btn {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: .85rem 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 22px var(--glow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .next-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            animation: fadeSlide .4s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--glow);
+        }
+
+        /* ── Progress bar ── */
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        @media (max-width: 580px) {
+            .lesson-section {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline .pipe-arrow {
+                transform: rotate(90deg);
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ── Dashboard Floating Button ── */
+        .dash-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(0, 201, 177, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--teal);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dash-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+            color: var(--gold);
+        }
+
+        @media (max-width: 580px) {
+
+            /* Existing code inside this block stays... */
+            .lesson-section {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline .pipe-arrow {
+                transform: rotate(90deg);
+            }
+
+            /* NEW RULES TO ADD FOR FULL OPTIMIZATION: */
+
+            /* 1. Prevent overlapping top utility toggles with standard headers */
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .dash-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            header {
+                padding: 5.5rem 1rem 1.5rem;
+                /* Pad top to push titles safe from floating elements */
+            }
+
+            /* 2. Responsive Table adaptation (Forces individual cell cards instead of horizontal rows) */
+            .compare-table,
+            .compare-table thead,
+            .compare-table tbody,
+            .compare-table th,
+            .compare-table td,
+            .compare-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .compare-table thead {
+                display: none;
+                /* Hide standard structural headers */
+            }
+
+            .compare-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid rgba(155, 93, 229, 0.2);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .compare-table td {
+                text-align: left;
+                padding: 0.5rem 0.75rem;
+                border: none !important;
+            }
+
+            /* Optional: If needed, you can use dataset attributes to inject responsive labels here */
+
+            /* 3. Stack task lists beautifully */
+            .task-list li {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 1</span>
+            <span class="en">⚗️ Phase 0 · Week 0 · Day 1</span>
+        </div>
+        <h1>
+            <span class="fr">Les Fondations de la Navigation</span>
+            <span class="en">The Foundations of Navigation</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Bienvenue, mages du Mali ! Aujourd'hui, nous maîtrisons la navigation dans le
+                terminal et étudions les machines à états abstraites.</span>
+            <span class="en">Welcome, mages of Mali! Today, we master terminal navigation and study abstract
+                state machines.</span>
+        </p>
+    </header>
+
+    <main>
+        <div class="lesson-section visible" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-purple">🧭</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. Pratique du Système : La Carte du Terminal</span>
+                        <span class="en">I. System Practice: The Terminal Map</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Bases du CLI Linux · pwd, ls, cd, mkdir, rmdir</span>
+                        <span class="en">Linux CLI Basics · pwd, ls, cd, mkdir, rmdir</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Un atelier magique est inutile si tu ne sais pas t'y déplacer. Dans le terminal interactif de
+                Linux, tu n'as pas de souris. Tu utilises des commandes textuelles pures pour naviguer dans
+                l'arborescence des fichiers de ton système[cite: 4].</p>
+            <p class="en">A magical workshop is useless if you don't know how to move around in it. In the interactive
+                Linux terminal, you have no mouse. You use pure textual commands to navigate your system's file
+                tree[cite: 4].</p>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Les 5 Incantations Fondamentales :</strong></span>
+                <span class="en"><strong>📜 The 5 Fundamental Incantations:</strong></span>
+                <ul style="margin-top: 0.5rem;">
+                    <li>
+                        <code>pwd</code> <span class="fr"><strong>(Print Working Directory) :</strong> Révèle ta
+                            position exacte dans le labyrinthe des dossiers.</span>
+                        <span class="en"><strong>(Print Working Directory):</strong> Reveals your exact position in the
+                            folder labyrinth.</span>
+                    </li>
+                    <li>
+                        <code>ls</code> <span class="fr"><strong>(List) :</strong> Donne la vue véritable, affichant
+                            tout ce qui se trouve autour de toi.</span>
+                        <span class="en"><strong>(List):</strong> Grants true sight, displaying everything around
+                            you.</span>
+                    </li>
+                    <li>
+                        <code>cd</code> <span class="fr"><strong>(Change Directory) :</strong> Le sort de téléportation.
+                            <code>cd nom_dossier</code> pour avancer, <code>cd ..</code> pour reculer d'un
+                            niveau.</span>
+                        <span class="en"><strong>(Change Directory):</strong> The teleportation spell.
+                            <code>cd folder_name</code> to move forward, <code>cd ..</code> to step back one
+                            level.</span>
+                    </li>
+                    <li>
+                        <code>mkdir</code> <span class="fr"><strong>(Make Directory) :</strong> Forge une nouvelle pièce
+                            ou un nouveau dossier à partir du néant.</span>
+                        <span class="en"><strong>(Make Directory):</strong> Forges a new room or folder out of
+                            nothingness.</span>
+                    </li>
+                    <li>
+                        <code>rmdir</code> <span class="fr"><strong>(Remove Directory) :</strong> Désintègre un dossier
+                            (qui doit impérativement être vide !).</span>
+                        <span class="en"><strong>(Remove Directory):</strong> Disintegrates a folder (which must
+                            absolutely be empty!).</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-1">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve de Navigation 1</span>
+                    <span class="en">Navigation Trial 1</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Tu es perdu au plus profond de l'arborescence Linux et tu veux savoir exactement
+                        dans quel dossier tu te trouves. Quelle commande utilises-tu ?</span>
+                    <span class="en">You are lost deep within the Linux tree and want to know exactly which directory
+                        you are currently in. Which command do you use?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)">A. <code>ls</code></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',true)">B. <code>pwd</code></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)">C. <code>cd</code></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-ok">
+                    <span class="fr">✨ Correct ! PWD imprime le "Working Directory" (répertoire de travail).</span>
+                    <span class="en">✨ Correct! PWD prints the Working Directory.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-err">
+                    <span class="fr">🌀 Incorrect. Relis tes incantations fondamentales !</span>
+                    <span class="en">🌀 Incorrect. Re-read your fundamental incantations!</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-2">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve de Navigation 2</span>
+                    <span class="en">Navigation Trial 2</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Tu as besoin d'un nouveau dossier nommé "sortileges". Comment le forger ?</span>
+                    <span class="en">You need a new folder named "spells". How do you forge it?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)">A.
+                        <code>cd sortileges</code></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)">B.
+                        <code>rmdir sortileges</code></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',true)">
+                        <span class="fr">C. <code>mkdir sortileges</code></span>
+                        <span class="en">C. <code>mkdir spells</code></span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-2-ok">
+                    <span class="fr">✨ Parfait ! "Make Directory" construit ton nouvel espace.</span>
+                    <span class="en">✨ Perfect! "Make Directory" builds your new space.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-1-2-err">
+                    <span class="fr">🌀 Raté ! Souviens-toi : "Make" signifie créer.</span>
+                    <span class="en">🌀 Missed! Remember: "Make" means to create.</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-3">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve de Navigation 3</span>
+                    <span class="en">Navigation Trial 3</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Que se passe-t-il lorsque tu tapes la commande <code>cd ..</code> ?</span>
+                    <span class="en">What happens when you type the command <code>cd ..</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-3',false)">
+                        <span class="fr">A. Le système redémarre l'ordinateur.</span>
+                        <span class="en">A. The system restarts the computer.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-3',true)">
+                        <span class="fr">B. Tu remontes d'un niveau dans le dossier parent.</span>
+                        <span class="en">B. You move up one level to the parent directory.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-3',false)">
+                        <span class="fr">C. Tu supprimes deux fichiers.</span>
+                        <span class="en">C. You delete two files.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-3-ok">
+                    <span class="fr">✨ Oui ! Les deux points (..) sont ton passeport vers le dossier précédent.</span>
+                    <span class="en">✨ Yes! The two dots (..) are your passport to the previous folder.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-1-3-err">
+                    <span class="fr">🌀 Faux. Les deux points (..) représentent toujours le "dossier parent".</span>
+                    <span class="en">🌀 Wrong. The two dots (..) always represent the "parent directory".</span>
+                </div>
+                <button class="next-btn" id="next-1-3" onclick="showSection(2)">
+                    <span class="fr">Débloquer la Théorie ✦</span>
+                    <span class="en">Unlock Theory ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="lesson-section" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-teal">⚙️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Théorie : Machines Abstraites & Pipelines</span>
+                        <span class="en">II. Theory: Abstract Machines & Pipelines</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Machines à Transition d'États · Flux de Traitement des Données</span>
+                        <span class="en">State Transition Machines · Data Processing Pipelines</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">En informatique, une <strong>Machine à États</strong> (ou State Transition Machine) est une
+                façon de modéliser l'intelligence de nos programmes. Imagine que ton logiciel ne peut exister que dans
+                un seul "État" à la fois. Lorsqu'un événement précis se produit, il fait la "transition" vers un nouvel
+                état[cite: 4].</p>
+            <p class="en">In computer science, a <strong>State Machine</strong> (or State Transition Machine) is a way
+                to model the intelligence of our programs. Imagine your software can only exist in a single "State" at
+                one time. When a specific event happens, it "transitions" to a new state[cite: 4].</p>
+
+            <div class="diagram">
+                <div class="diagram-title">
+                    <span class="fr">🔄 Exemple : Le Coffre Magique</span>
+                    <span class="en">🔄 Example: The Magical Chest</span>
+                </div>
+                <div class="pipeline" style="margin-bottom: 1rem;">
+                    <div class="pipe-node" style="border: 1px solid var(--pink)">
+                        <span class="fr">État 1 : VERROUILLÉ</span>
+                        <span class="en">State 1: LOCKED</span>
+                    </div>
+                    <div class="pipe-arrow">
+                        <span style="font-size:0.8rem; display:block; color:var(--parchment)">+ Clé</span>
+                        →
+                    </div>
+                    <div class="pipe-node" style="border: 1px solid var(--gold)">
+                        <span class="fr">État 2 : DÉVERROUILLÉ</span>
+                        <span class="en">State 2: UNLOCKED</span>
+                    </div>
+                    <div class="pipe-arrow">
+                        <span style="font-size:0.8rem; display:block; color:var(--parchment)">+ Poussée</span>
+                        →
+                    </div>
+                    <div class="pipe-node" style="border: 1px solid var(--teal)">
+                        <span class="fr">État 3 : OUVERT</span>
+                        <span class="en">State 3: OPEN</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr"><strong>Pipelines de Traitement des Données</strong><br>
+                De plus, nous gérons souvent des informations complexes via des "pipelines de données" (Data Pipelines).
+                C'est un processus en chaîne où la <em>sortie</em> d'une étape devient l'<em>entrée</em> de la suivante,
+                nettoyant ou transformant la donnée à chaque passage[cite: 4]. C'est vital pour les systèmes
+                d'apprentissage automatique de SƐBƐN.</p>
+            <p class="en"><strong>Data Processing Pipelines</strong><br>
+                Furthermore, we often handle complex information via "Data Pipelines". It's a chain process where the
+                <em>output</em> of one step becomes the <em>input</em> of the next, cleaning or transforming the data at
+                each pass[cite: 4]. This is vital for the machine learning systems of SƐBƐN.
+            </p>
+
+            <div class="quiz-block" id="quiz-2-1">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve Théorique 1</span>
+                    <span class="en">Theoretical Trial 1</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Vrai ou Faux : Une machine à transition d'états classique peut se trouver dans
+                        trois états différents en même temps.</span>
+                    <span class="en">True or False: A classic state transition machine can be in three different states
+                        at the exact same time.</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)">
+                        <span class="fr">A. Vrai</span>
+                        <span class="en">A. True</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',true)">
+                        <span class="fr">B. Faux</span>
+                        <span class="en">B. False</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-ok">
+                    <span class="fr">🏆 Correct ! Elle ne peut être que dans UN SEUL état à un moment T.</span>
+                    <span class="en">🏆 Correct! It can only be in ONE state at a given time T.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-err">
+                    <span class="fr">🌀 C'est faux. L'ordinateur déteste la confusion : c'est soit allumé, soit
+                        éteint.</span>
+                    <span class="en">🌀 Wrong. The computer hates confusion: it's either on, or off.</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-2">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve Théorique 2</span>
+                    <span class="en">Theoretical Trial 2</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Qu'est-ce qui provoque le passage (la transition) d'un état à un autre ?</span>
+                    <span class="en">What causes the passage (transition) from one state to another?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',true)">
+                        <span class="fr">A. Un événement externe ou une entrée (Input).</span>
+                        <span class="en">A. An external event or an Input.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)">
+                        <span class="fr">B. Le hasard de la machine.</span>
+                        <span class="en">B. The randomness of the machine.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)">
+                        <span class="fr">C. La couleur de l'écran.</span>
+                        <span class="en">C. The color of the screen.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-ok">
+                    <span class="fr">🏆 Bien joué ! La transition s'active toujours grâce à une cause précise.</span>
+                    <span class="en">🏆 Well done! The transition is always activated by a specific cause.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-err">
+                    <span class="fr">🌀 Non. En programmation, il faut une cause (un événement) pour avoir un
+                        effet.</span>
+                    <span class="en">🌀 No. In programming, you need a cause (an event) to have an effect.</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-3">
+                <h3>
+                    <span>🛡️</span>
+                    <span class="fr">Épreuve Théorique 3</span>
+                    <span class="en">Theoretical Trial 3</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Dans un pipeline de données de traitement (Data Pipeline), comment circule
+                        l'information ?</span>
+                    <span class="en">In a Data Processing Pipeline, how does information flow?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-3',false)">
+                        <span class="fr">A. En un seul gros bloc inchangeable.</span>
+                        <span class="en">A. In one single unchangeable block.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-3',true)">
+                        <span class="fr">B. Par étapes consécutives, où la sortie de l'étape 1 devient l'entrée de
+                            l'étape 2.</span>
+                        <span class="en">B. In consecutive steps, where the output of step 1 becomes the input of step
+                            2.</span>
+                    </button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-3',false)">
+                        <span class="fr">C. Elle est effacée à chaque fois.</span>
+                        <span class="en">C. It is deleted every time.</span>
+                    </button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-3-ok">
+                    <span class="fr">🏆 Exact ! C'est exactement le principe de conception d'un pipeline[cite:
+                        4].</span>
+                    <span class="en">🏆 Exact! That is precisely the design principle of a pipeline[cite: 4].</span>
+                </div>
+                <div class="feedback" id="fb-quiz-2-3-err">
+                    <span class="fr">🌀 Essaie encore. Pense au mot "tuyauterie" (pipeline).</span>
+                    <span class="en">🌀 Try again. Think of the word "pipeline".</span>
+                </div>
+                <button class="next-btn" id="next-2-3" onclick="showSection(3)">
+                    <span class="fr">Débloquer le Grimoire ✦</span>
+                    <span class="en">Unlock the Grimoire ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="lesson-section" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-gold">📁</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Le Grimoire Portfolio</span>
+                        <span class="en">III. The Portfolio Grimoire</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+                        <span class="en">Practical missions for your Google Drive folder</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Ouvre ton document Google Drive (nommé <strong>"Portfolio_Jour1_TonNom"</strong>) et complète
+                ces 7 missions d'architecture :</p>
+            <p class="en">Open your Google Drive document (named <strong>"Portfolio_Day1_YourName"</strong>) and
+                complete these 7 architecture missions:</p>
+
+            <ul class="task-list">
+                <li>
+                    <div class="task-num">1</div>
+                    <div>
+                        <span class="fr"><strong>Localisation (pwd) :</strong> Ouvre ton terminal Ubuntu. Tape
+                            <code>pwd</code> et fais une capture d'écran de ton emplacement actuel.</span>
+                        <span class="en"><strong>Location (pwd):</strong> Open your Ubuntu terminal. Type
+                            <code>pwd</code> and take a screenshot of your current location.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">2</div>
+                    <div>
+                        <span class="fr"><strong>Création (mkdir) :</strong> Utilise la commande
+                            <code>mkdir SƐBƐN_test</code>. Tape ensuite <code>ls</code> pour vérifier sa présence.
+                            Prends une capture d'écran.</span>
+                        <span class="en"><strong>Creation (mkdir):</strong> Use the command
+                            <code>mkdir SƐBƐN_test</code>. Then type <code>ls</code> to verify it exists. Take a
+                            screenshot.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">3</div>
+                    <div>
+                        <span class="fr"><strong>Exploration (cd) :</strong> Entre dans ce nouveau dossier avec
+                            <code>cd SƐBƐN_test</code>, et prends en capture le prompt terminal qui a changé.</span>
+                        <span class="en"><strong>Exploration (cd):</strong> Enter this new folder using
+                            <code>cd SƐBƐN_test</code>, and screenshot the terminal prompt which has now changed.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">4</div>
+                    <div>
+                        <span class="fr"><strong>Destruction (rmdir) :</strong> Remonte d'un cran avec
+                            <code>cd ..</code> et détruis le dossier avec <code>rmdir SƐBƐN_test</code>. Prends une
+                            dernière capture d'écran prouvant l'absence du dossier avec <code>ls</code>.</span>
+                        <span class="en"><strong>Destruction (rmdir):</strong> Go back up with <code>cd ..</code> and
+                            destroy the folder using <code>rmdir SƐBƐN_test</code>. Take a final screenshot proving the
+                            folder is gone using <code>ls</code>.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">5</div>
+                    <div>
+                        <span class="fr"><strong>Explication Abstraite :</strong> Rédige en tes propres mots (2 phrases
+                            maximum) la définition d'une Machine à États.</span>
+                        <span class="en"><strong>Abstract Explanation:</strong> Write in your own words (2 sentences
+                            max) the definition of a State Machine.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">6</div>
+                    <div>
+                        <span class="fr"><strong>Dessin d'États :</strong> Sur une feuille, dessine les états d'un Feu
+                            Tricolore (Rouge, Orange, Vert) et les flèches de transition. Prends-le en photo et
+                            insère-le.</span>
+                        <span class="en"><strong>State Drawing:</strong> On a piece of paper, draw the states of a
+                            Traffic Light (Red, Yellow, Green) and the transition arrows. Take a photo and insert
+                            it.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">7</div>
+                    <div>
+                        <span class="fr"><strong>Le Pipeline du Quotidien :</strong> Décris un pipeline de données dans
+                            la vraie vie (par exemple, filtrer de l'eau sale en eau potable). Identifie les étapes de
+                            transformation séquentielle[cite: 4].</span>
+                        <span class="en"><strong>The Everyday Pipeline:</strong> Describe a data pipeline in real life
+                            (for example, filtering dirty water into drinking water). Identify the sequential
+                            transformation steps[cite: 4].</span>
+                    </div>
+                </li>
+            </ul>
+
+            <p style="text-align:center; margin-top: 2rem;">
+                <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+                    <span class="fr">Valider mon Jour 1 🎓</span>
+                    <span class="en">Validate my Day 1 🎓</span>
+                </button>
+            </p>
+        </div>
+
+        <div id="completion"
+            style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Excellence, Apprenti Mage !</span>
+                <span class="en">Excellence, Apprentice Mage!</span>
+            </h2>
+            <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+                <span class="fr">Tu sais maintenant manipuler l'espace virtuel et construire les algorithmes conceptuels
+                    de base. Le terminal n'a plus de secrets pour toi.</span>
+                <span class="en">You now know how to manipulate virtual space and build basic conceptual algorithms. The
+                    terminal holds no more secrets for you.</span>
+            </p>
+
+            <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+                <span class="fr">Retourner au Tableau de Bord 🔮</span>
+                <span class="en">Return to Dashboard 🔮</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        /* ── Starfield background effect ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+                }));
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init(); draw();
+        })();
+
+        /* ── Language Switch Logic ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Interactive Quiz & Navigation Mechanics ── */
+        let sectionCount = 3;
+        let sectionsUnlocked = 1;
+        let quizFailCounter = 0;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const lessonMode = urlParams.get('mode');
+
+        function reportActivityState(currentStatus, isFailureEvent) {
+            if (lessonMode === 'review') return;
+
+            const payload = {
+                student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+                track: localStorage.getItem('mage_track') || 'informatics',
+                phase: 0,
+                week: 0,
+                day: 2,
+                status: currentStatus,
+                record_fail: isFailureEvent
+            };
+
+            fetch('/api/progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => console.log('⚡ Progress enshrined in backend:', data))
+                .catch(err => console.error('🌀 Failed to report progress:', err));
+        }
+
+        function reportTelemetryToParent(eventType, detailData) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    source: 'olympiad-lesson-frame',
+                    type: eventType,
+                    lessonId: 'p0-w0-d2',
+                    detail: detailData
+                }, '*');
+            }
+        }
+
+        function answer(btn, quizId, correct) {
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+
+            if (correct) {
+                okEl.classList.add('show', 'ok');
+
+                // Find next button within the same block and show it
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+            }
+            else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+
+                setTimeout(() => {
+                    btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+                    errEl.classList.remove('show');
+                }, 1800);
+            }
+        }
+
+        function showSection(n) {
+            if (n > sectionCount) { completeLesson(); return; }
+            const sec = document.getElementById('sec-' + n);
+            if (sec) {
+                sec.classList.add('visible');
+                sectionsUnlocked = Math.max(sectionsUnlocked, n);
+                updateProgress();
+                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+
+            reportActivityState('completed', false);
+            reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+
+        if (lessonMode !== 'review') {
+            reportActivityState('in_progress', false);
+        }
+        updateProgress();
+    </script>
+</body>
+
+</html>

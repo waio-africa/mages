@@ -1,0 +1,14 @@
+{
+  "id": "best-field",
+  "title": { "en": "The Best Field", "fr": "Le Meilleur Champ", "pt": "O Melhor Campo" },
+  "difficulty": 1,
+  "tags": ["arrays"],
+  "lesson": "p0-w1-d2",
+  "time_limit_ms": 1000,
+  "memory_mb": 256,
+  "subtasks": [
+    { "points": 0, "tests": "sample", "samples": true, "description": { "en": "Examples", "fr": "Exemples" } },
+    { "points": 30, "tests": "small", "description": { "en": "N ≤ 100, 0 ≤ vᵢ ≤ 1 000", "fr": "N ≤ 100, 0 ≤ vᵢ ≤ 1 000" } },
+    { "points": 70, "tests": "full", "description": { "en": "N ≤ 50 000, |vᵢ| ≤ 10⁹ (values can be negative!)", "fr": "N ≤ 50 000, |vᵢ| ≤ 10⁹ (les valeurs peuvent être négatives !)" } }
+  ]
+}

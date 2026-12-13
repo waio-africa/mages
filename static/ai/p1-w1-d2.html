@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jour 2 — La Grille de Pouvoir & La Table Vivante / Day 2 — The Grid of Power & The Living Table</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --emerald: #2ecc71;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Translation Mechanism ── */
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        /* ── Language Floating Toggle ── */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* ── Dashboard Floating Button ── */
+        .dash-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(0, 201, 177, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--teal);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dash-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+            color: var(--gold);
+        }
+
+        /* ── Starfield ── */
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Header ── */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.7rem, 4.6vw, 3rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* ── Layout ── */
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.25rem 5rem;
+        }
+
+        /* ── Section cards ── */
+        .lesson-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .lesson-section.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.12);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-purple {
+            background: rgba(108, 63, 197, .35);
+            border: 1px solid rgba(108, 63, 197, .5);
+        }
+
+        .icon-teal {
+            background: rgba(0, 201, 177, .2);
+            border: 1px solid rgba(0, 201, 177, .4);
+        }
+
+        .icon-pink {
+            background: rgba(255, 107, 157, .2);
+            border: 1px solid rgba(255, 107, 157, .4);
+        }
+
+        .icon-gold {
+            background: rgba(249, 200, 70, .18);
+            border: 1px solid rgba(249, 200, 70, .4);
+        }
+
+        .icon-emerald {
+            background: rgba(46, 204, 113, .18);
+            border: 1px solid rgba(46, 204, 113, .45);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .lesson-section p,
+        .lesson-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .lesson-section ul,
+        .lesson-section ol {
+            padding-left: 1.5rem;
+            margin-top: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lesson-section li {
+            margin-bottom: .4rem;
+        }
+
+        /* ── Spell-highlight box ── */
+        .spell-box {
+            background: rgba(155, 93, 229, .15);
+            border-left: 4px solid var(--violet);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .spell-box strong {
+            color: var(--gold);
+        }
+
+        /* ── Olympiad challenge box ── */
+        .olympiad-box {
+            background: rgba(255, 107, 157, .08);
+            border: 1.5px solid rgba(255, 107, 157, .4);
+            border-radius: 12px;
+            padding: 1.1rem 1.3rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .olympiad-box .ob-label {
+            font-weight: 800;
+            color: var(--pink);
+            text-transform: uppercase;
+            font-size: .78rem;
+            letter-spacing: .08em;
+            display: block;
+            margin-bottom: .5rem;
+        }
+
+        /* ── Warning / pitfall box ── */
+        .warn-box {
+            background: rgba(249, 200, 70, .08);
+            border: 1.5px dashed rgba(249, 200, 70, .5);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .93rem;
+        }
+
+        .warn-box .wb-label {
+            font-weight: 800;
+            color: var(--gold);
+            display: block;
+            margin-bottom: .4rem;
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        /* ── Code block (terminal style) ── */
+        .code-block {
+            background: #0a0716;
+            border: 1px solid rgba(155, 93, 229, .35);
+            border-radius: 12px;
+            margin: 1.25rem 0;
+            overflow-x: auto;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, .4);
+        }
+
+        .code-block .code-header {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .55rem 1rem;
+            border-bottom: 1px solid rgba(155, 93, 229, .25);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: rgba(247, 242, 232, .45);
+            font-weight: 700;
+        }
+
+        .code-block .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            font-family: 'Source Code Pro', monospace;
+            font-size: .85rem;
+            line-height: 1.65;
+            color: #d9d3ff;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-block .c-out {
+            border-top: 1px dashed rgba(0, 201, 177, .3);
+            background: rgba(0, 201, 177, .04);
+        }
+
+        .code-block .c-out pre {
+            color: var(--teal);
+        }
+
+        .code-block .cm {
+            color: rgba(247, 242, 232, .4);
+        }
+
+        .code-block .ck {
+            color: var(--pink);
+        }
+
+        .code-block .cs {
+            color: var(--gold);
+        }
+
+        .code-block .cn {
+            color: #87b2ff;
+        }
+
+        /* ── Diagram / Visual ── */
+        .diagram {
+            background: rgba(0, 0, 0, .35);
+            border: 1px dashed rgba(155, 93, 229, .4);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin: 1.25rem 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--teal);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .pipe-node {
+            border-radius: 12px;
+            padding: .6rem 1.1rem;
+            font-weight: 700;
+            font-size: .9rem;
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        .pipeline .pipe-arrow {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        /* ── Grid visual for ndarray shapes ── */
+        .matrix-grid {
+            display: inline-grid;
+            gap: 4px;
+            margin: .5rem auto;
+        }
+
+        .matrix-cell {
+            min-width: 42px;
+            min-height: 42px;
+            background: rgba(155, 93, 229, .22);
+            border: 1px solid rgba(155, 93, 229, .55);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Source Code Pro', monospace;
+            font-weight: 700;
+            font-size: .85rem;
+            color: var(--parchment);
+        }
+
+        .matrix-cell.hl {
+            background: rgba(249, 200, 70, .3);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .matrix-cell.hl2 {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .matrix-cell.dim {
+            opacity: .25;
+        }
+
+        .axis-label {
+            font-size: .75rem;
+            color: rgba(247, 242, 232, .55);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .4rem;
+        }
+
+        /* ── Compare table ── */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            margin-top: .75rem;
+        }
+
+        .compare-table th {
+            background: rgba(155, 93, 229, .3);
+            padding: .6rem 1rem;
+            text-align: left;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--teal);
+        }
+
+        .compare-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table td {
+            background: rgba(255, 255, 255, .04);
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .compare-table td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table tr:hover td {
+            background: rgba(155, 93, 229, .12);
+        }
+
+        /* ── Data table (dataset preview) ── */
+        .data-table-wrap {
+            overflow-x: auto;
+            margin: 1.25rem 0;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 201, 177, .3);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Source Code Pro', monospace;
+            font-size: .82rem;
+            min-width: 480px;
+        }
+
+        .data-table th {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+            padding: .55rem .75rem;
+            text-align: left;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: .5rem .75rem;
+            background: rgba(255, 255, 255, .03);
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            white-space: nowrap;
+            color: rgba(247, 242, 232, .85);
+        }
+
+        .data-table tr:nth-child(even) td {
+            background: rgba(255, 255, 255, .015);
+        }
+
+        .data-table td.idx,
+        .data-table th.idx {
+            color: var(--gold);
+            font-weight: 700;
+            background: rgba(249, 200, 70, .08);
+        }
+
+        .data-table td.nan {
+            color: var(--pink);
+            font-style: italic;
+        }
+
+        /* ── Portfolio tasks ── */
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(0, 201, 177, .3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .task-num {
+            background: var(--teal);
+            color: var(--ink);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── Quiz ── */
+        .quiz-block {
+            background: rgba(249, 200, 70, .06);
+            border: 1px solid rgba(249, 200, 70, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(155, 93, 229, .25);
+            border-color: var(--violet);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+        }
+
+        .opt-btn.wrong {
+            background: rgba(255, 107, 157, .18);
+            border-color: var(--pink);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-btn.multi.picked {
+            background: rgba(155, 93, 229, .3);
+            border-color: var(--violet);
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .feedback.err {
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        /* ── Next button ── */
+        .next-btn {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: .85rem 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 22px var(--glow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .next-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            animation: fadeSlide .4s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--glow);
+        }
+
+        /* ── Progress bar ── */
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        /* ── Fill-in-the-blank ── */
+        .blank-input {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, .45);
+            border: 1.5px solid var(--violet);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: .95rem;
+            font-weight: 700;
+            padding: .35rem .6rem;
+            width: 140px;
+            text-align: center;
+            outline: none;
+        }
+
+        .blank-input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .blank-input.correct {
+            border-color: var(--teal);
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .blank-input.wrong {
+            border-color: var(--pink);
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        .check-btn {
+            background: rgba(0, 201, 177, .25);
+            border: 1.5px solid var(--teal);
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: .85rem;
+            padding: .45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: .5rem;
+            transition: transform .15s, box-shadow .2s;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 14px var(--glow);
+        }
+
+        /* ── Drag & Drop sorting game ── */
+        .dragdrop-wrap {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin-top: 1.25rem;
+        }
+
+        .drag-pool {
+            flex: 1 1 100%;
+            background: rgba(0, 0, 0, .3);
+            border: 1px dashed rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+            min-height: 60px;
+        }
+
+        .drag-chip {
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            font-weight: 700;
+            font-size: .85rem;
+            padding: .55rem 1rem;
+            border-radius: 99px;
+            cursor: grab;
+            box-shadow: 0 0 14px var(--glow);
+            user-select: none;
+            touch-action: none;
+            font-family: 'Source Code Pro', monospace;
+        }
+
+        .drag-chip.placed {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .drag-chip:active {
+            cursor: grabbing;
+        }
+
+        .drop-zones {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            flex: 1 1 100%;
+        }
+
+        .drop-zone {
+            flex: 1 1 220px;
+            min-height: 130px;
+            background: rgba(255, 255, 255, .04);
+            border: 2px dashed rgba(0, 201, 177, .45);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--gold);
+            background: rgba(249, 200, 70, .1);
+        }
+
+        .drop-zone-label {
+            font-weight: 800;
+            font-size: .85rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--teal);
+            text-align: center;
+            margin-bottom: .25rem;
+        }
+
+        .drop-zone .drag-chip {
+            cursor: default;
+            font-size: .8rem;
+            text-align: center;
+        }
+
+        .dragdrop-feedback {
+            margin-top: 1rem;
+        }
+
+        /* ── Mini robot face / playful visuals ── */
+        .robot-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .robot-card {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(155, 93, 229, .3);
+            border-radius: 16px;
+            padding: 1rem 1.4rem;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .robot-card .emoji {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: .4rem;
+        }
+
+        .robot-card .label {
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* ── Table of Contents nav ── */
+        .toc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: .75rem;
+            margin-top: 1.25rem;
+        }
+
+        .toc a {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(155, 93, 229, .3);
+            border-radius: 10px;
+            padding: .75rem .9rem;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--parchment);
+            text-decoration: none;
+            display: block;
+            transition: all .2s;
+        }
+
+        .toc a:hover {
+            border-color: var(--gold);
+            background: rgba(249, 200, 70, .12);
+            transform: translateY(-2px);
+        }
+
+        .toc a .toc-num {
+            color: var(--teal);
+            margin-right: .4rem;
+        }
+
+        @media (max-width: 580px) {
+            .lesson-section {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .pipeline {
+                flex-direction: column;
+            }
+
+            .pipeline .pipe-arrow {
+                transform: rotate(90deg);
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .dash-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            header {
+                padding: 5.5rem 1rem 1.5rem;
+            }
+
+            .compare-table,
+            .compare-table thead,
+            .compare-table tbody,
+            .compare-table th,
+            .compare-table td,
+            .compare-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .compare-table thead {
+                display: none;
+            }
+
+            .compare-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid rgba(155, 93, 229, 0.2);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .compare-table td {
+                text-align: left;
+                padding: 0.5rem 0.75rem;
+                border: none !important;
+            }
+
+            .task-list li {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .dragdrop-wrap {
+                flex-direction: column;
+            }
+
+            .drop-zones {
+                flex-direction: column;
+            }
+
+            .matrix-cell {
+                min-width: 34px;
+                min-height: 34px;
+                font-size: .72rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">🌾 Phase 1 · Semaine 1 · Jour 2</span>
+            <span class="en">🌾 Phase 1 · Week 1 · Day 2</span>
+        </div>
+        <h1>
+            <span class="fr">La Grille de Pouvoir & La Table Vivante</span>
+            <span class="en">The Grid of Power & The Living Table</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Apprenti mage, aujourd'hui tu maîtrises les deux artefacts fondamentaux de tout data
+                scientist : la <strong>Grille NumPy</strong> (le tableau magique de nombres) et la
+                <strong>Table Pandas</strong> (le grimoire vivant des données). Notre terrain d'exercice :
+                les rendements agricoles de quatre régions du Mali.</span>
+            <span class="en">Apprentice mage, today you master the two foundational artifacts of every data
+                scientist: the <strong>NumPy Grid</strong> (the magic array of numbers) and the
+                <strong>Pandas Table</strong> (the living grimoire of data). Our training ground: agricultural
+                yield records from four regions of Mali.</span>
+        </p>
+    </header>
+
+    <main>
+        <!-- ════════ SECTION 0 — ROADMAP ════════ -->
+        <div class="lesson-section visible" id="sec-0">
+            <div class="section-header">
+                <div class="section-icon icon-gold">🗺️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">Carte de la Quête du Jour</span>
+                        <span class="en">Today's Quest Map</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">8 chapitres du grimoire à débloquer</span>
+                        <span class="en">8 grimoire chapters to unlock</span>
+                    </div>
+                </div>
+            </div>
+            <p class="fr">Cette leçon couvre les chapitres 4, 5 et 6 de <em>Python for Data Analysis</em> (Wes
+                McKinney). Niveau Olympiade : chaque section combine théorie rigoureuse, exemples concrets sur des
+                données agricoles maliennes, pièges classiques de compétition, et exercices chronométrés. Prends ton
+                temps — un mage ne se précipite jamais sur un sortilège qu'il ne maîtrise pas.</p>
+            <p class="en">This lesson covers Chapters 4, 5, and 6 of <em>Python for Data Analysis</em> (Wes
+                McKinney). Olympiad level: every section combines rigorous theory, concrete examples on Malian
+                agricultural data, classic competition pitfalls, and timed exercises. Take your time — a mage never
+                rushes a spell they haven't mastered.</p>
+
+            <div class="toc">
+                <a href="#sec-1"><span class="toc-num">01</span><span class="fr">L'ndarray & ses Dimensions</span><span class="en">The ndarray & its Dimensions</span></a>
+                <a href="#sec-2"><span class="toc-num">02</span><span class="fr">Dtypes, Arithmétique & Diffusion</span><span class="en">Dtypes, Arithmetic & Broadcasting</span></a>
+                <a href="#sec-3"><span class="toc-num">03</span><span class="fr">Indexation & Slicing Avancés</span><span class="en">Advanced Indexing & Slicing</span></a>
+                <a href="#sec-4"><span class="toc-num">04</span><span class="fr">Naissance de la Table Pandas</span><span class="en">Birth of the Pandas Table</span></a>
+                <a href="#sec-5"><span class="toc-num">05</span><span class="fr">Réindexation & Alignement</span><span class="en">Reindexing & Alignment</span></a>
+                <a href="#sec-6"><span class="toc-num">06</span><span class="fr">Tri, Rang & Statistiques</span><span class="en">Sorting, Ranking & Statistics</span></a>
+                <a href="#sec-7"><span class="toc-num">07</span><span class="fr">Données Manquantes & Découpage</span><span class="en">Missing Data & Splitting</span></a>
+                <a href="#sec-8"><span class="toc-num">08</span><span class="fr">Le Grimoire Portfolio</span><span class="en">The Portfolio Grimoire</span></a>
+            </div>
+
+            <p style="text-align:center; margin-top: 1.75rem;">
+                <button class="next-btn show" style="margin:0;" onclick="showSection(1)">
+                    <span class="fr">Commencer la Quête ✦</span>
+                    <span class="en">Begin the Quest ✦</span>
+                </button>
+            </p>
+        </div>
+
+        <!-- ════════ SECTION 1 — THE NDARRAY ════════ -->
+        <div class="lesson-section" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-purple">🔲</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. L'ndarray : Le Cube de Cristal Multidimensionnel</span>
+                        <span class="en">I. The ndarray: The Multidimensional Crystal Cube</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§4.1 — Création, formes, et types</span>
+                        <span class="en">§4.1 — Creation, shapes, and types</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Tout l'art de NumPy repose sur un seul artefact : le <strong>ndarray</strong> (n-dimensional
+                array). C'est une grille homogène — toutes les cases contiennent le <em>même type</em> de donnée —
+                organisée sur un nombre arbitraire de dimensions. Contrairement à une liste Python classique, un
+                ndarray connaît sa propre <code>shape</code> (forme) et son <code>dtype</code> (type de donnée), et
+                ses opérations sont vectorisées : elles s'appliquent à toute la grille en une seule fois, sans boucle
+                <code>for</code> explicite.</p>
+            <p class="en">All of NumPy's craft rests on one artifact: the <strong>ndarray</strong> (n-dimensional
+                array). It is a homogeneous grid — every cell holds the <em>same type</em> of data — organized
+                across an arbitrary number of dimensions. Unlike a plain Python list, a ndarray knows its own
+                <code>shape</code> and <code>dtype</code>, and its operations are vectorized: they apply to the
+                whole grid at once, with no explicit <code>for</code> loop.</p>
+
+            <div class="diagram">
+                <div class="diagram-title">
+                    <span class="fr">🌾 Rendements (tonnes/ha) — 4 régions × 3 saisons</span>
+                    <span class="en">🌾 Yields (tons/ha) — 4 regions × 3 seasons</span>
+                </div>
+                <div class="axis-label"><span class="fr">axe 1 (colonnes) →</span><span class="en">axis 1 (columns) →</span></div>
+                <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="matrix-cell">2.1</div><div class="matrix-cell">2.4</div><div class="matrix-cell">2.0</div>
+                    <div class="matrix-cell">3.5</div><div class="matrix-cell">3.8</div><div class="matrix-cell">3.6</div>
+                    <div class="matrix-cell">1.8</div><div class="matrix-cell">1.9</div><div class="matrix-cell">2.2</div>
+                    <div class="matrix-cell">4.0</div><div class="matrix-cell">4.3</div><div class="matrix-cell">4.1</div>
+                </div>
+                <p style="font-size:.82rem; color:rgba(247,242,232,.6); margin-top:.75rem;">
+                    <span class="fr">↑ axe 0 (lignes) : Kayes, Sikasso, Mopti, Ségou — un ndarray de <code>shape =
+                        (4, 3)</code></span>
+                    <span class="en">↑ axis 0 (rows): Kayes, Sikasso, Mopti, Ségou — a ndarray of <code>shape =
+                        (4, 3)</code></span>
+                </p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> <span class="cn">import</span> numpy <span class="cn">as</span> np
+<span class="ck">In [2]:</span> yields = np.array([[2.1, 2.4, 2.0],
+   <span class="cm">...:</span>                    [3.5, 3.8, 3.6],
+   <span class="cm">...:</span>                    [1.8, 1.9, 2.2],
+   <span class="cm">...:</span>                    [4.0, 4.3, 4.1]])
+<span class="ck">In [3]:</span> yields.shape
+<span class="cs">Out[3]:</span> (4, 3)
+<span class="ck">In [4]:</span> yields.ndim
+<span class="cs">Out[4]:</span> 2
+<span class="ck">In [5]:</span> yields.dtype
+<span class="cs">Out[5]:</span> dtype('float64')
+<span class="ck">In [6]:</span> yields.size
+<span class="cs">Out[6]:</span> 12</pre>
+            </div>
+
+            <p class="fr">Quatre attributs à mémoriser par cœur — ils sont la base de presque tous les calculs
+                d'Olympiade :</p>
+            <p class="en">Four attributes to know by heart — they underpin nearly every Olympiad calculation:</p>
+
+            <table class="compare-table">
+                <thead><tr><th><span class="fr">Attribut</span><span class="en">Attribute</span></th><th><span class="fr">Signification</span><span class="en">Meaning</span></th><th><span class="fr">Exemple</span><span class="en">Example</span></th></tr></thead>
+                <tbody>
+                    <tr><td><code>.shape</code></td><td><span class="fr">tuple de tailles par axe</span><span class="en">tuple of sizes per axis</span></td><td><code>(4, 3)</code></td></tr>
+                    <tr><td><code>.ndim</code></td><td><span class="fr">nombre de dimensions (axes)</span><span class="en">number of dimensions (axes)</span></td><td><code>2</code></td></tr>
+                    <tr><td><code>.dtype</code></td><td><span class="fr">type homogène des éléments</span><span class="en">homogeneous element type</span></td><td><code>float64</code></td></tr>
+                    <tr><td><code>.size</code></td><td><span class="fr">nombre total d'éléments</span><span class="en">total number of elements</span></td><td><code>12</code></td></tr>
+                </tbody>
+            </table>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Formule clé :</strong> <code>.size</code> est toujours le produit de
+                    tous les nombres dans <code>.shape</code>. Pour notre grille (4, 3) : 4 × 3 = 12. Cette relation
+                    est testée presque à chaque Olympiade sous forme de piège ("si shape = (a,b,c), combien
+                    d'éléments ?").</span>
+                <span class="en"><strong>📜 Key formula:</strong> <code>.size</code> is always the product of every
+                    number in <code>.shape</code>. For our (4, 3) grid: 4 × 3 = 12. This relationship is tested in
+                    nearly every Olympiad as a trap question ("if shape = (a,b,c), how many elements?").</span>
+            </div>
+
+            <p class="fr">Pour créer rapidement des grilles sans tout taper à la main, NumPy offre des fonctions de
+                fabrique. Voici les plus utilisées en compétition :</p>
+            <p class="en">To quickly create grids without typing everything by hand, NumPy offers factory functions.
+                Here are the most used in competition:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [7]:</span> np.zeros((2, 3))        <span class="cm"># grille de zéros</span>
+<span class="cs">Out[7]:</span> array([[0., 0., 0.],
+                [0., 0., 0.]])
+<span class="ck">In [8]:</span> np.ones((4,))           <span class="cm"># vecteur de uns</span>
+<span class="cs">Out[8]:</span> array([1., 1., 1., 1.])
+<span class="ck">In [9]:</span> np.arange(0, 10, 2)     <span class="cm"># comme range(), mais en array</span>
+<span class="cs">Out[9]:</span> array([0, 2, 4, 6, 8])
+<span class="ck">In [10]:</span> np.full((2, 2), 7)     <span class="cm"># grille remplie d'une valeur</span>
+<span class="cs">Out[10]:</span> array([[7, 7],
+                [7, 7]])
+<span class="ck">In [11]:</span> np.eye(3)               <span class="cm"># matrice identité</span>
+<span class="cs">Out[11]:</span> array([[1., 0., 0.],
+                [0., 1., 0.],
+                [0., 0., 1.]])</pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique</span>
+                <span class="wb-label en">⚠️ Classic Trap</span>
+                <span class="fr"><code>np.zeros(3)</code> crée un vecteur 1-D de forme <code>(3,)</code>, alors que
+                    <code>np.zeros((3,))</code> et <code>np.zeros((3,1))</code> sont différents ! Le premier argument
+                    de <code>zeros</code>/<code>ones</code>/<code>full</code> doit être un tuple si tu veux plus
+                    d'une dimension — oublier les parenthèses internes est l'erreur n°1 des débutants.</span>
+                <span class="fr"> Exemple : <code>np.zeros(3, 4)</code> lève une <code>TypeError</code>, alors que
+                    <code>np.zeros((3, 4))</code> fonctionne.</span>
+                <span class="en"><code>np.zeros(3)</code> creates a 1-D vector of shape <code>(3,)</code>, while
+                    <code>np.zeros((3,))</code> and <code>np.zeros((3,1))</code> are different! The first argument
+                    of <code>zeros</code>/<code>ones</code>/<code>full</code> must be a tuple if you want more than
+                    one dimension — forgetting the inner parentheses is beginner mistake #1.</span>
+                <span class="en"> Example: <code>np.zeros(3, 4)</code> raises a <code>TypeError</code>, while
+                    <code>np.zeros((3, 4))</code> works.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Calcul de Forme</span><span class="en">Trial 1 — Shape Calculation</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Un ndarray a pour <code>shape</code> <code>(5, 4, 2)</code>. Que vaut
+                        <code>.size</code> ?</span>
+                    <span class="en">A ndarray has <code>shape</code> <code>(5, 4, 2)</code>. What is
+                        <code>.size</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">A. 11</span><span class="en">A. 11</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',true)"><span class="fr">B. 40</span><span class="en">B. 40</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">C. 3</span><span class="en">C. 3</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">D. 20</span><span class="en">D. 20</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-ok"><span class="fr">🏆 Exact ! 5 × 4 × 2 = 40. Le produit de tous les axes donne le nombre total de scalaires stockés.</span><span class="en">🏆 Correct! 5 × 4 × 2 = 40. The product of all axes gives the total number of stored scalars.</span></div>
+                <div class="feedback" id="fb-quiz-1-1-err"><span class="fr">🌀 Non. Multiplie les trois nombres entre eux : 5 × 4 × 2.</span><span class="en">🌀 No. Multiply the three numbers together: 5 × 4 × 2.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Le Cube 3D</span><span class="en">Trial 2 — The 3D Cube</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pour stocker les rendements de 4 régions, sur 3 saisons, pour 5 années
+                        différentes, quelle <code>shape</code> NumPy est correcte ?</span>
+                    <span class="en">To store yields for 4 regions, across 3 seasons, for 5 different years, which
+                        NumPy <code>shape</code> is correct?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">A. (12,)</span><span class="en">A. (12,)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',true)"><span class="fr">B. (5, 4, 3)</span><span class="en">B. (5, 4, 3)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">C. (4, 3)</span><span class="en">C. (4, 3)</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-2-ok"><span class="fr">🏆 Bien vu ! Chaque axe ajouté est une nouvelle dimension de regroupement : années → régions → saisons. L'ordre des axes est une convention de conception, mais (5,4,3) est cohérent et size=60.</span><span class="en">🏆 Well spotted! Each added axis is a new grouping dimension: years → regions → seasons. Axis order is a design convention, but (5,4,3) is consistent and size=60.</span></div>
+                <div class="feedback" id="fb-quiz-1-2-err"><span class="fr">🌀 Réfléchis : il y a 3 catégories distinctes à empiler (années, régions, saisons) → il faut 3 axes.</span><span class="en">🌀 Think again: there are 3 distinct categories to stack (years, regions, seasons) → you need 3 axes.</span></div>
+                <button class="next-btn" id="next-1-2" onclick="showSection(2)"><span class="fr">Suite : Arithmétique & Diffusion ✦</span><span class="en">Continue: Arithmetic & Broadcasting ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 2 — DTYPES, ARITHMETIC & BROADCASTING ════════ -->
+        <div class="lesson-section" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-teal">⚡</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Sortilèges Vectorisés : Arithmétique & Diffusion</span>
+                        <span class="en">II. Vectorized Spells: Arithmetic & Broadcasting</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§4.1–4.2 — Dtypes, opérations élément-par-élément, broadcasting</span>
+                        <span class="en">§4.1–4.2 — Dtypes, element-wise operations, broadcasting</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Chaque ndarray a un <code>dtype</code> qui décrit la nature de chaque élément :
+                <code>int64</code>, <code>float64</code>, <code>bool</code>, <code>object</code>, etc. Convertir
+                explicitement avec <code>.astype()</code> est une compétence d'Olympiade essentielle, car les
+                opérations entre types incompatibles (ou les arrondis silencieux d'<code>int</code>) sont une source
+                fréquente de bugs.</p>
+            <p class="en">Every ndarray has a <code>dtype</code> describing the nature of each element:
+                <code>int64</code>, <code>float64</code>, <code>bool</code>, <code>object</code>, etc. Explicitly
+                converting with <code>.astype()</code> is an essential Olympiad skill, since operations between
+                incompatible types (or silent <code>int</code> rounding) are a frequent bug source.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> hectares = np.array([120, 340, 95, 410])   <span class="cm"># int64</span>
+<span class="ck">In [2]:</span> hectares.dtype
+<span class="cs">Out[2]:</span> dtype('int64')
+<span class="ck">In [3]:</span> hectares_f = hectares.astype(np.float64)
+<span class="ck">In [4]:</span> hectares_f
+<span class="cs">Out[4]:</span> array([120., 340.,  95., 410.])
+<span class="ck">In [5]:</span> prix_par_kg = np.array(["210.5", "198.0", "225.3", "190.0"])
+<span class="ck">In [6]:</span> prix_par_kg.astype(np.float64)   <span class="cm"># string → float</span>
+<span class="cs">Out[6]:</span> array([210.5, 198. , 225.3, 190. ])</pre>
+            </div>
+
+            <p class="fr">L'<strong>arithmétique</strong> entre ndarrays de même forme se fait élément par élément
+                (element-wise), sans boucle :</p>
+            <p class="en"><strong>Arithmetic</strong> between same-shaped ndarrays happens element-wise, with no
+                loop:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [7]:</span> rendement = np.array([2.1, 3.5, 1.8, 4.0])   <span class="cm"># t/ha, 4 régions</span>
+<span class="ck">In [8]:</span> surface = np.array([120, 340, 95, 410])      <span class="cm"># hectares</span>
+<span class="ck">In [9]:</span> production_totale = rendement * surface      <span class="cm"># tonnes</span>
+<span class="cs">Out[9]:</span> array([ 252., 1190.,  171., 1640.])
+<span class="ck">In [10]:</span> rendement > 3.0
+<span class="cs">Out[10]:</span> array([False,  True, False,  True])</pre>
+            </div>
+
+            <p class="fr">Mais que se passe-t-il quand les formes ne sont <em>pas</em> identiques ? C'est là
+                qu'intervient le <strong>broadcasting</strong> (diffusion) — la règle la plus puissante et la plus
+                testée en Olympiade NumPy.</p>
+            <p class="en">But what happens when shapes are <em>not</em> identical? This is where
+                <strong>broadcasting</strong> comes in — the most powerful and most heavily tested rule in NumPy
+                Olympiads.</p>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 La Règle du Broadcasting :</strong> Deux formes sont compatibles axe par
+                    axe, en partant de la <em>droite</em>, si pour chaque axe : (a) les tailles sont égales, OU (b)
+                    une des deux tailles vaut 1. Le tableau de taille 1 sur cet axe est alors "étiré" virtuellement
+                    pour correspondre — sans copier de mémoire.</span>
+                <span class="en"><strong>📜 The Broadcasting Rule:</strong> Two shapes are compatible axis by axis,
+                    starting from the <em>right</em>, if for every axis: (a) the sizes are equal, OR (b) one of the
+                    two sizes is 1. The size-1 array on that axis is then virtually "stretched" to match — without
+                    copying memory.</span>
+            </div>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">🌾 Diffusion : ajouter une prime par saison à chaque région</span><span class="en">🌾 Broadcasting: adding a per-season bonus to every region</span></div>
+                <div style="display:flex; align-items:center; justify-content:center; gap:1.5rem; flex-wrap:wrap;">
+                    <div>
+                        <div class="axis-label">(4, 3)</div>
+                        <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="matrix-cell">2.1</div><div class="matrix-cell">2.4</div><div class="matrix-cell">2.0</div>
+                            <div class="matrix-cell">3.5</div><div class="matrix-cell">3.8</div><div class="matrix-cell">3.6</div>
+                            <div class="matrix-cell">1.8</div><div class="matrix-cell">1.9</div><div class="matrix-cell">2.2</div>
+                            <div class="matrix-cell">4.0</div><div class="matrix-cell">4.3</div><div class="matrix-cell">4.1</div>
+                        </div>
+                    </div>
+                    <div style="font-size:1.6rem;color:var(--gold);">+</div>
+                    <div>
+                        <div class="axis-label">(3,) → stretched to (4,3)</div>
+                        <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="matrix-cell hl">0.1</div><div class="matrix-cell hl">0.2</div><div class="matrix-cell hl">0.0</div>
+                        </div>
+                    </div>
+                    <div style="font-size:1.6rem;color:var(--gold);">=</div>
+                    <div>
+                        <div class="axis-label">(4, 3)</div>
+                        <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="matrix-cell hl2">2.2</div><div class="matrix-cell hl2">2.6</div><div class="matrix-cell hl2">2.0</div>
+                            <div class="matrix-cell hl2">3.6</div><div class="matrix-cell hl2">4.0</div><div class="matrix-cell hl2">3.6</div>
+                            <div class="matrix-cell hl2">1.9</div><div class="matrix-cell hl2">2.1</div><div class="matrix-cell hl2">2.2</div>
+                            <div class="matrix-cell hl2">4.1</div><div class="matrix-cell hl2">4.5</div><div class="matrix-cell hl2">4.1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [11]:</span> bonus_saison = np.array([0.1, 0.2, 0.0])   <span class="cm"># shape (3,)</span>
+<span class="ck">In [12]:</span> yields.shape, bonus_saison.shape
+<span class="cs">Out[12]:</span> ((4, 3), (3,))
+<span class="ck">In [13]:</span> yields + bonus_saison      <span class="cm"># diffusion sur axe 0</span>
+<span class="cs">Out[13]:</span> array([[2.2, 2.6, 2. ],
+                [3.6, 4. , 3.6],
+                [1.9, 2.1, 2.2],
+                [4.1, 4.5, 4.1]])</pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Broadcasting Échoué</span>
+                <span class="wb-label en">⚠️ Classic Trap — Failed Broadcasting</span>
+                <span class="fr">Si tu essaies d'ajouter un vecteur de shape <code>(4,)</code> (un par région) à
+                    notre grille <code>(4, 3)</code> directement, NumPy compare <code>3</code> et <code>4</code> sur
+                    le dernier axe → incompatibles → <code>ValueError: operands could not be broadcast together</code>.
+                    La solution : remodeler le vecteur en <code>(4, 1)</code> avec <code>.reshape(4, 1)</code> ou
+                    <code>[:, np.newaxis]</code> pour qu'il s'aligne sur l'axe des lignes.</span>
+                <span class="en">If you try to add a <code>(4,)</code> vector (one per region) to our
+                    <code>(4, 3)</code> grid directly, NumPy compares <code>3</code> and <code>4</code> on the last
+                    axis → incompatible → <code>ValueError: operands could not be broadcast together</code>. The
+                    fix: reshape the vector to <code>(4, 1)</code> with <code>.reshape(4, 1)</code> or
+                    <code>[:, np.newaxis]</code> so it aligns on the row axis.</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [14]:</span> prime_region = np.array([5, 10, 3, 12])   <span class="cm"># shape (4,)</span>
+<span class="ck">In [15]:</span> yields + prime_region
+<span class="cm">ValueError: operands could not be broadcast together with shapes (4,3) (4,) </span>
+<span class="ck">In [16]:</span> yields + prime_region.reshape(4, 1)     <span class="cm"># (4,1) diffuse sur l'axe 1</span>
+<span class="cs">Out[16]:</span> array([[ 7.1,  7.4,  7. ],
+                [13.5, 13.8, 13.6],
+                [ 4.8,  4.9,  5.2],
+                [16. , 16.3, 16.1]])</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Compatibilité de Diffusion</span><span class="en">Trial 1 — Broadcast Compatibility</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Lesquelles de ces paires de formes sont compatibles pour le broadcasting ?
+                        (Plusieurs réponses possibles — clique sur chaque paire correcte, puis valide.)</span>
+                    <span class="en">Which of these shape pairs are broadcast-compatible? (Multiple answers possible
+                        — click each correct pair, then validate.)</span>
+                </p>
+                <div class="options" id="multi-2-1">
+                    <button class="opt-btn multi" data-correct="true" onclick="toggleMulti(this)"><span class="fr">A. (4, 3) et (3,)</span><span class="en">A. (4, 3) and (3,)</span></button>
+                    <button class="opt-btn multi" data-correct="false" onclick="toggleMulti(this)"><span class="fr">B. (4, 3) et (4,)</span><span class="en">B. (4, 3) and (4,)</span></button>
+                    <button class="opt-btn multi" data-correct="true" onclick="toggleMulti(this)"><span class="fr">C. (4, 3) et (4, 1)</span><span class="en">C. (4, 3) and (4, 1)</span></button>
+                    <button class="opt-btn multi" data-correct="true" onclick="toggleMulti(this)"><span class="fr">D. (4, 3) et (1, 3)</span><span class="en">D. (4, 3) and (1, 3)</span></button>
+                    <button class="opt-btn multi" data-correct="false" onclick="toggleMulti(this)"><span class="fr">E. (4, 3) et (2, 3)</span><span class="en">E. (4, 3) and (2, 3)</span></button>
+                </div>
+                <p style="text-align:center; margin-top: .75rem;">
+                    <button class="check-btn" onclick="checkMulti('2-1')"><span class="fr">Valider mes choix ✓</span><span class="en">Validate my choices ✓</span></button>
+                </p>
+                <div class="feedback" id="fb-quiz-2-1-ok"><span class="fr">🏆 Parfait ! A, C et D fonctionnent car, en partant de la droite, chaque axe est soit égal, soit vaut 1. B et E échouent car ni l'égalité ni le "1" ne s'appliquent sur l'axe concerné.</span><span class="en">🏆 Perfect! A, C, and D work because, from the right, every axis is either equal or equals 1. B and E fail because neither equality nor "1" applies on the relevant axis.</span></div>
+                <div class="feedback" id="fb-quiz-2-1-err"><span class="fr">🌀 Pas encore. Compare chaque paire axe par axe en partant de la droite : un axe est compatible si les tailles sont égales ou si une des deux vaut 1.</span><span class="en">🌀 Not yet. Compare each pair axis by axis from the right: an axis is compatible if the sizes are equal or one of them is 1.</span></div>
+                <button class="next-btn" id="next-2-1" onclick="showSection(3)"><span class="fr">Suite : Indexation Avancée ✦</span><span class="en">Continue: Advanced Indexing ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 3 — INDEXING, SLICING, BOOLEAN, FANCY, TRANSPOSE ════════ -->
+        <div class="lesson-section" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-pink">🎯</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Indexation & Slicing : Viser avec Précision</span>
+                        <span class="en">III. Indexing & Slicing: Aiming with Precision</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§4.1 — Basique, booléen, fantaisie, transposition</span>
+                        <span class="en">§4.1 — Basic, boolean, fancy indexing, transposing</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Le slicing basique de NumPy ressemble à celui des listes Python — <code>start:stop:step</code>
+                — mais avec une différence cruciale testée à chaque Olympiade :</p>
+            <p class="en">Basic NumPy slicing looks like Python list slicing — <code>start:stop:step</code> — but
+                with one crucial difference tested in every Olympiad:</p>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Différence Fondamentale : Vue vs Copie</span>
+                <span class="wb-label en">⚠️ Fundamental Difference: View vs Copy</span>
+                <span class="fr">Un slice sur une liste Python crée une <strong>copie</strong>. Un slice sur un
+                    ndarray crée une <strong>vue</strong> — modifier le slice modifie le tableau original !
+                    C'est intentionnel (performance), mais c'est l'erreur la plus piégeuse en compétition.</span>
+                <span class="en">A slice on a Python list creates a <strong>copy</strong>. A slice on a ndarray
+                    creates a <strong>view</strong> — modifying the slice modifies the original array! This is
+                    intentional (performance), but it's the trickiest mistake in competition.</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> mopti_data = yields[2].copy()      <span class="cm"># ligne Mopti, COPIE explicite</span>
+<span class="ck">In [2]:</span> slice_view = yields[2]             <span class="cm"># VUE, pas une copie !</span>
+<span class="ck">In [3]:</span> slice_view[0] = 99.0
+<span class="ck">In [4]:</span> yields[2]                          <span class="cm"># le tableau original a changé !</span>
+<span class="cs">Out[4]:</span> array([99. ,  1.9,  2.2])
+<span class="ck">In [5]:</span> mopti_data                        <span class="cm"># la copie reste intacte</span>
+<span class="cs">Out[5]:</span> array([1.8, 1.9, 2.2])</pre>
+            </div>
+
+            <p class="fr">Pour l'indexation 2D, la syntaxe <code>arr[ligne, colonne]</code> est plus claire et plus
+                rapide que l'imbrication <code>arr[ligne][colonne]</code> :</p>
+            <p class="en">For 2D indexing, the <code>arr[row, col]</code> syntax is clearer and faster than the
+                nested <code>arr[row][col]</code>:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [6]:</span> yields[1, 2]              <span class="cm"># Sikasso, saison 3 (scalaire)</span>
+<span class="cs">Out[6]:</span> 3.6
+<span class="ck">In [7]:</span> yields[:2, 1:]           <span class="cm"># 2 premières régions, 2 dernières saisons</span>
+<span class="cs">Out[7]:</span> array([[2.4, 2. ],
+                [3.8, 3.6]])
+<span class="ck">In [8]:</span> yields[:, 0]              <span class="cm"># toute la colonne saison 1</span>
+<span class="cs">Out[8]:</span> array([2.1, 3.5, 1.8, 4. ])</pre>
+            </div>
+
+            <p class="fr"><strong>L'indexation booléenne</strong> est l'outil le plus utilisé en data science : un
+                masque (array de <code>True</code>/<code>False</code>) de même longueur sélectionne les lignes où le
+                masque est vrai.</p>
+            <p class="en"><strong>Boolean indexing</strong> is the most-used tool in data science: a mask (array of
+                <code>True</code>/<code>False</code>) of the same length selects rows where the mask is true.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> regions = np.array(["Kayes", "Sikasso", "Mopti", "Segou"])
+<span class="ck">In [10]:</span> moyenne_par_region = yields.mean(axis=1)
+<span class="cs">Out[10]:</span> array([2.16666667, 3.63333333, 1.96666667, 4.13333333])
+<span class="ck">In [11]:</span> masque = moyenne_par_region > 3.0
+<span class="cs">Out[11]:</span> array([False,  True, False,  True])
+<span class="ck">In [12]:</span> regions[masque]                  <span class="cm"># régions à haut rendement</span>
+<span class="cs">Out[12]:</span> array(['Sikasso', 'Segou'], dtype='&lt;U7')
+<span class="ck">In [13]:</span> yields[moyenne_par_region > 3.0]   <span class="cm"># lignes correspondantes</span>
+<span class="cs">Out[13]:</span> array([[3.5, 3.8, 3.6],
+                [4. , 4.3, 4.1]])
+<span class="ck">In [14]:</span> yields[yields &lt; 2.0] = 0          <span class="cm"># affectation conditionnelle</span></pre>
+            </div>
+
+            <p class="fr"><strong>L'indexation fantaisie (fancy indexing)</strong> utilise des listes/arrays
+                d'entiers pour sélectionner — et réordonner — des lignes ou colonnes précises :</p>
+            <p class="en"><strong>Fancy indexing</strong> uses lists/arrays of integers to select — and
+                reorder — specific rows or columns:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [15]:</span> ordre = [3, 0, 2, 1]                  <span class="cm"># Segou, Kayes, Mopti, Sikasso</span>
+<span class="ck">In [16]:</span> yields[ordre]                       <span class="cm"># réordonne les lignes</span>
+<span class="cs">Out[16]:</span> array([[4. , 4.3, 4.1],
+                [2.1, 2.4, 2. ],
+                [1.8, 1.9, 2.2],
+                [3.5, 3.8, 3.6]])
+<span class="ck">In [17]:</span> yields[[0, 2], [1, 2]]               <span class="cm"># éléments (0,1) et (2,2) — PAS un sous-bloc !</span>
+<span class="cs">Out[17]:</span> array([2.4, 2.2])</pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Fancy Indexing ≠ Sous-Bloc</span>
+                <span class="wb-label en">⚠️ Classic Trap — Fancy Indexing ≠ Sub-block</span>
+                <span class="fr"><code>yields[[0,2],[1,2]]</code> ne renvoie PAS le bloc 2×2 formé des lignes 0,2
+                    et colonnes 1,2. Il renvoie les éléments <strong>appariés</strong> : (0,1) et (2,2). Pour obtenir
+                    le sous-bloc, utilise <code>yields[np.ix_([0,2],[1,2])]</code> ou enchaîne deux indexations.
+                    L'indexation fantaisie retourne toujours une <strong>copie</strong>, jamais une vue.</span>
+                <span class="en"><code>yields[[0,2],[1,2]]</code> does NOT return the 2×2 block formed by rows 0,2
+                    and columns 1,2. It returns the <strong>paired</strong> elements: (0,1) and (2,2). To get the
+                    sub-block, use <code>yields[np.ix_([0,2],[1,2])]</code> or chain two indexing operations. Fancy
+                    indexing always returns a <strong>copy</strong>, never a view.</span>
+            </div>
+
+            <p class="fr">Enfin, <strong>transposer</strong> (<code>.T</code> ou <code>.transpose()</code>) inverse
+                les axes — utile pour passer d'une vue "région-en-ligne" à "saison-en-ligne" :</p>
+            <p class="en">Finally, <strong>transposing</strong> (<code>.T</code> or <code>.transpose()</code>) swaps
+                axes — useful to flip from a "region-as-row" view to "season-as-row":</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [18]:</span> yields.T.shape    <span class="cm"># (4,3) devient (3,4)</span>
+<span class="cs">Out[18]:</span> (3, 4)
+<span class="ck">In [19]:</span> np.dot(yields, yields.T).shape   <span class="cm"># produit matriciel valide grâce à T</span>
+<span class="cs">Out[19]:</span> (4, 4)</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Vue ou Copie ?</span><span class="en">Trial 1 — View or Copy?</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Après <code>v = yields[0:2, :]</code> puis <code>v[0, 0] = -1</code>, que
+                        vaut <code>yields[0, 0]</code> ?</span>
+                    <span class="en">After <code>v = yields[0:2, :]</code> then <code>v[0, 0] = -1</code>, what is
+                        <code>yields[0, 0]</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">A. 2.1 (inchangé, car slicing copie toujours)</span><span class="en">A. 2.1 (unchanged, since slicing always copies)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',true)"><span class="fr">B. -1 (le slice basique est une vue)</span><span class="en">B. -1 (basic slicing is a view)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">C. Erreur : on ne peut pas modifier un slice</span><span class="en">C. Error: you cannot modify a slice</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-1-ok"><span class="fr">🏆 Exact ! Le slicing basique (avec ':') renvoie toujours une vue sur le même bloc mémoire. Pour éviter cela, utilise <code>.copy()</code>.</span><span class="en">🏆 Correct! Basic slicing (with ':') always returns a view onto the same memory block. To avoid this, use <code>.copy()</code>.</span></div>
+                <div class="feedback" id="fb-quiz-3-1-err"><span class="fr">🌀 Souviens-toi : contrairement aux listes Python, le slicing NumPy NE copie PAS — il renvoie une vue.</span><span class="en">🌀 Remember: unlike Python lists, NumPy slicing does NOT copy — it returns a view.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Masque Booléen</span><span class="en">Trial 2 — Boolean Mask</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr"><code>prod = np.array([252, 1190, 171, 1640])</code>. Quelle expression
+                        sélectionne les productions supérieures à 200 ET inférieures à 1500 ?</span>
+                    <span class="en"><code>prod = np.array([252, 1190, 171, 1640])</code>. Which expression selects
+                        productions greater than 200 AND less than 1500?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">A. <code>prod[prod > 200 and prod < 1500]</code></span><span class="en">A. <code>prod[prod > 200 and prod < 1500]</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',true)"><span class="fr">B. <code>prod[(prod > 200) & (prod < 1500)]</code></span><span class="en">B. <code>prod[(prod > 200) & (prod < 1500)]</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">C. <code>prod[prod > 200 & prod < 1500]</code></span><span class="en">C. <code>prod[prod > 200 & prod < 1500]</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-2-ok"><span class="fr">🏆 Exact ! En NumPy on utilise <code>&amp;</code> (et) / <code>|</code> (ou) au lieu de <code>and</code>/<code>or</code> Python, ET il faut des parenthèses car <code>&amp;</code> a une priorité plus haute que <code>&gt;</code>.</span><span class="en">🏆 Correct! In NumPy you use <code>&amp;</code> (and) / <code>|</code> (or) instead of Python's <code>and</code>/<code>or</code>, AND you need parentheses because <code>&amp;</code> binds tighter than <code>&gt;</code>.</span></div>
+                <div class="feedback" id="fb-quiz-3-2-err"><span class="fr">🌀 <code>and</code>/<code>or</code> Python ne fonctionnent pas élément-par-élément sur des arrays — utilise <code>&amp;</code>/<code>|</code> avec des parenthèses autour de chaque condition.</span><span class="en">🌀 Python's <code>and</code>/<code>or</code> don't work element-wise on arrays — use <code>&amp;</code>/<code>|</code> with parentheses around each condition.</span></div>
+                <button class="next-btn" id="next-3-2" onclick="showSection(4)"><span class="fr">Suite : La Table Pandas ✦</span><span class="en">Continue: The Pandas Table ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 4 — SERIES, DATAFRAME, INDEX OBJECTS ════════ -->
+        <div class="lesson-section" id="sec-4">
+            <div class="section-header">
+                <div class="section-icon icon-gold">📊</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">IV. Naissance de la Table Vivante</span>
+                        <span class="en">IV. Birth of the Living Table</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§5.1 — Series, DataFrame, objets Index</span>
+                        <span class="en">§5.1 — Series, DataFrame, Index objects</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">NumPy donne la force brute du calcul ; <strong>Pandas</strong> ajoute la <strong>mémoire des
+                étiquettes</strong>. Une <code>Series</code> est un ndarray 1-D <em>étiqueté</em> : chaque valeur a un
+                index. Un <code>DataFrame</code> est une table 2-D — un dictionnaire ordonné de Series partageant le
+                même index.</p>
+            <p class="en">NumPy gives raw computational power; <strong>Pandas</strong> adds <strong>label
+                memory</strong>. A <code>Series</code> is a <em>labeled</em> 1-D ndarray: every value has an index.
+                A <code>DataFrame</code> is a 2-D table — an ordered dictionary of Series sharing the same index.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> <span class="cn">import</span> pandas <span class="cn">as</span> pd
+<span class="ck">In [2]:</span> rendement_moyen = pd.Series(
+   <span class="cm">...:</span>     [2.17, 3.63, 1.97, 4.13],
+   <span class="cm">...:</span>     index=["Kayes", "Sikasso", "Mopti", "Segou"],
+   <span class="cm">...:</span>     name="rendement_t_ha")
+<span class="ck">In [3]:</span> rendement_moyen
+<span class="cs">Out[3]:</span> Kayes      2.17
+                Sikasso    3.63
+                Mopti      1.97
+                Segou      4.13
+                Name: rendement_t_ha, dtype: float64
+<span class="ck">In [4]:</span> rendement_moyen["Sikasso"]      <span class="cm"># accès par étiquette</span>
+<span class="cs">Out[4]:</span> 3.63
+<span class="ck">In [5]:</span> rendement_moyen.values            <span class="cm"># le ndarray sous-jacent</span>
+<span class="cs">Out[5]:</span> array([2.17, 3.63, 1.97, 4.13])
+<span class="ck">In [6]:</span> rendement_moyen.index
+<span class="cs">Out[6]:</span> Index(['Kayes', 'Sikasso', 'Mopti', 'Segou'], dtype='object')</pre>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Insight clé :</strong> Une <code>Series</code> = ndarray (<code>.values</code>)
+                    + étiquettes (<code>.index</code>). C'est cette association qui permet l'<strong>alignement
+                    automatique</strong> lors des opérations — le sujet de notre prochaine section.</span>
+                <span class="en"><strong>📜 Key insight:</strong> A <code>Series</code> = ndarray (<code>.values</code>)
+                    + labels (<code>.index</code>). This pairing is what enables <strong>automatic alignment</strong>
+                    during operations — the topic of our next section.</span>
+            </div>
+
+            <p class="fr">Construisons maintenant notre jeu de données complet : le <strong>DataFrame des rendements
+                agricoles du Mali</strong>, qui servira de fil rouge pour le reste de la leçon (et des leçons
+                suivantes).</p>
+            <p class="en">Now let's build our full dataset: the <strong>Mali agricultural yield DataFrame</strong>,
+                which will be our running example for the rest of this lesson (and future lessons).</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [7]:</span> data = {
+   <span class="cm">...:</span>     "region": ["Kayes", "Sikasso", "Mopti", "Segou", "Sikasso", "Kayes", "Mopti", "Segou"],
+   <span class="cm">...:</span>     "annee": [2023, 2023, 2023, 2023, 2024, 2024, 2024, 2024],
+   <span class="cm">...:</span>     "culture": ["Mil", "Mais", "Riz", "Sorgho", "Mais", "Mil", "Riz", "Sorgho"],
+   <span class="cm">...:</span>     "surface_ha": [120, 340, 95, 410, 355, 130, np.nan, 425],
+   <span class="cm">...:</span>     "rendement_t_ha": [2.1, 3.8, np.nan, 4.0, 3.9, 2.3, 2.4, 4.2]
+   <span class="cm">...:</span> }
+<span class="ck">In [8]:</span> df = pd.DataFrame(data)
+<span class="ck">In [9]:</span> df.head()</pre>
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead><tr><th class="idx"></th><th>region</th><th>annee</th><th>culture</th><th>surface_ha</th><th>rendement_t_ha</th></tr></thead>
+                    <tbody>
+                        <tr><td class="idx">0</td><td>Kayes</td><td>2023</td><td>Mil</td><td>120.0</td><td>2.1</td></tr>
+                        <tr><td class="idx">1</td><td>Sikasso</td><td>2023</td><td>Mais</td><td>340.0</td><td>3.8</td></tr>
+                        <tr><td class="idx">2</td><td>Mopti</td><td>2023</td><td>Riz</td><td>95.0</td><td class="nan">NaN</td></tr>
+                        <tr><td class="idx">3</td><td>Segou</td><td>2023</td><td>Sorgho</td><td>410.0</td><td>4.0</td></tr>
+                        <tr><td class="idx">4</td><td>Sikasso</td><td>2024</td><td>Mais</td><td>355.0</td><td>3.9</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="fr">Remarque l'<strong>index</strong> par défaut (0,1,2,3,4...) en colonne grisée — il
+                n'appartient à aucune colonne de données, c'est l'axe d'identification des lignes. Trois méthodes
+                d'inspection sont incontournables :</p>
+            <p class="en">Notice the default <strong>index</strong> (0,1,2,3,4...) in the shaded column — it
+                belongs to no data column, it's the row identification axis. Three inspection methods are
+                essential:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [10]:</span> df.shape
+<span class="cs">Out[10]:</span> (8, 5)
+<span class="ck">In [11]:</span> df.dtypes
+<span class="cs">Out[11]:</span> region              object
+                annee                int64
+                culture             object
+                surface_ha         float64
+                rendement_t_ha     float64
+                dtype: object
+<span class="ck">In [12]:</span> df.info()
+<span class="cm">&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 8 entries, 0 to 7
+Data columns (total 5 columns):
+ #   Column          Non-Null Count  Dtype
+---  ------          --------------  -----
+ 0   region          8 non-null      object
+ 1   annee           8 non-null      int64
+ 2   culture         8 non-null      object
+ 3   surface_ha      7 non-null      float64
+ 4   rendement_t_ha  7 non-null      float64</span></pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Colonne vs Index</span>
+                <span class="wb-label en">⚠️ Classic Trap — Column vs Index</span>
+                <span class="fr">Beaucoup de débutants confondent <code>df["region"]</code> (sélectionne une
+                    colonne → renvoie une <code>Series</code>) et <code>df.loc[0]</code> (sélectionne une ligne par
+                    son étiquette d'index → renvoie aussi une <code>Series</code>, mais orientée différemment).
+                    Une Olympiade testera souvent : "Que renvoie <code>type(df["region"])</code> ?" — réponse :
+                    <code>pandas.core.series.Series</code>, jamais un DataFrame pour une seule colonne sélectionnée
+                    par crochet simple.</span>
+                <span class="en">Many beginners confuse <code>df["region"]</code> (selects a column → returns a
+                    <code>Series</code>) and <code>df.loc[0]</code> (selects a row by index label → also returns a
+                    <code>Series</code>, but oriented differently). An Olympiad will often test: "What does
+                    <code>type(df["region"])</code> return?" — answer: <code>pandas.core.series.Series</code>, never
+                    a DataFrame for a single column selected with single brackets.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Anatomie d'une Series</span><span class="en">Trial 1 — Series Anatomy</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Une <code>pd.Series</code> est essentiellement composée de quels deux
+                        éléments ?</span>
+                    <span class="en">A <code>pd.Series</code> is essentially made up of which two components?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">A. Un nom et un type de donnée</span><span class="en">A. A name and a data type</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',true)"><span class="fr">B. Un ndarray de valeurs et un Index d'étiquettes</span><span class="en">B. A ndarray of values and an Index of labels</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">C. Une liste Python et un dictionnaire</span><span class="en">C. A Python list and a dictionary</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-1-ok"><span class="fr">🏆 Exact ! <code>.values</code> donne le ndarray, <code>.index</code> donne les étiquettes — ensemble ils forment la Series.</span><span class="en">🏆 Correct! <code>.values</code> gives the ndarray, <code>.index</code> gives the labels — together they form the Series.</span></div>
+                <div class="feedback" id="fb-quiz-4-1-err"><span class="fr">🌀 Repense à <code>rendement_moyen.values</code> et <code>rendement_moyen.index</code> dans l'exemple ci-dessus.</span><span class="en">🌀 Think back to <code>rendement_moyen.values</code> and <code>rendement_moyen.index</code> in the example above.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Remplis le Code</span><span class="en">Trial 2 — Fill in the Code</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Complète : pour connaître le nombre de lignes et colonnes d'un DataFrame
+                        <code>df</code>, on utilise <code>df.____</code>, et pour voir les 5 premières lignes,
+                        <code>df.____()</code>.</span>
+                    <span class="en">Complete: to know the number of rows and columns of a DataFrame <code>df</code>,
+                        you use <code>df.____</code>, and to view the first 5 rows, <code>df.____()</code>.</span>
+                </p>
+                <p style="margin-bottom: .75rem;">
+                    <span class="fr">1<sup>ère</sup> case (attribut) :</span><span class="en">1st blank (attribute):</span>
+                    <input type="text" class="blank-input" id="blank-4-2-a" placeholder="?">
+                    &nbsp;&nbsp;
+                    <span class="fr">2<sup>ème</sup> case (méthode) :</span><span class="en">2nd blank (method):</span>
+                    <input type="text" class="blank-input" id="blank-4-2-b" placeholder="?">
+                </p>
+                <p style="text-align:center;">
+                    <button class="check-btn" onclick="checkBlanks('4-2', [['shape'],['head']])"><span class="fr">Vérifier ✓</span><span class="en">Check ✓</span></button>
+                </p>
+                <div class="feedback" id="fb-quiz-4-2-ok"><span class="fr">🏆 Parfait ! <code>.shape</code> est un attribut (pas de parenthèses), <code>.head()</code> est une méthode (avec parenthèses).</span><span class="en">🏆 Perfect! <code>.shape</code> is an attribute (no parentheses), <code>.head()</code> is a method (with parentheses).</span></div>
+                <div class="feedback" id="fb-quiz-4-2-err"><span class="fr">🌀 Indice : l'un donne un tuple (lignes, colonnes), l'autre affiche un aperçu du début de la table.</span><span class="en">🌀 Hint: one gives a tuple (rows, columns), the other shows a preview of the table's start.</span></div>
+                <button class="next-btn" id="next-4-2" onclick="showSection(5)"><span class="fr">Suite : Réindexation & Alignement ✦</span><span class="en">Continue: Reindexing & Alignment ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 5 — REINDEXING, LOC/ILOC, ALIGNMENT ════════ -->
+        <div class="lesson-section" id="sec-5">
+            <div class="section-header">
+                <div class="section-icon icon-purple">🔗</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">V. Réindexation, Sélection & Alignement Magique</span>
+                        <span class="en">V. Reindexing, Selection & Magic Alignment</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§5.2 — reindex, drop, loc/iloc, arithmétique alignée</span>
+                        <span class="en">§5.2 — reindex, drop, loc/iloc, aligned arithmetic</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr"><code>.reindex()</code> reconstruit un objet pandas selon un nouvel ensemble d'étiquettes
+                — les valeurs manquantes sont remplies de <code>NaN</code> (sauf si on précise <code>fill_value</code>
+                ou <code>method='ffill'</code>) :</p>
+            <p class="en"><code>.reindex()</code> rebuilds a pandas object according to a new label set — missing
+                values are filled with <code>NaN</code> (unless you specify <code>fill_value</code> or
+                <code>method='ffill'</code>):</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> rm = pd.Series([2.17, 3.63, 1.97], index=["Kayes", "Sikasso", "Mopti"])
+<span class="ck">In [2]:</span> rm.reindex(["Kayes", "Sikasso", "Mopti", "Segou"])
+<span class="cs">Out[2]:</span> Kayes      2.17
+                Sikasso    3.63
+                Mopti      1.97
+                Segou       NaN
+                dtype: float64
+<span class="ck">In [3]:</span> rm.reindex(["Kayes", "Sikasso", "Mopti", "Segou"], fill_value=0.0)
+<span class="cs">Out[3]:</span> Kayes      2.17
+                Sikasso    3.63
+                Mopti      1.97
+                Segou      0.00
+                dtype: float64</pre>
+            </div>
+
+            <p class="fr"><code>.drop()</code> retire des lignes (<code>axis=0</code>, défaut) ou des colonnes
+                (<code>axis=1</code>) en renvoyant un <strong>nouvel objet</strong> — l'original n'est pas modifié,
+                sauf avec <code>inplace=True</code> :</p>
+            <p class="en"><code>.drop()</code> removes rows (<code>axis=0</code>, default) or columns
+                (<code>axis=1</code>), returning a <strong>new object</strong> — the original is untouched unless
+                you pass <code>inplace=True</code>:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [4]:</span> df.drop(0)                          <span class="cm"># enlève la ligne d'index 0</span>
+<span class="ck">In [5]:</span> df.drop("culture", axis=1)          <span class="cm"># enlève la colonne 'culture'</span>
+<span class="ck">In [6]:</span> df.drop(columns=["culture", "annee"])  <span class="cm"># syntaxe moderne, plus claire</span></pre>
+            </div>
+
+            <p class="fr">Pour sélectionner dans un DataFrame, deux indexeurs dominent — et leur confusion est la
+                source d'erreur n°1 en Olympiade pandas :</p>
+            <p class="en">For selecting in a DataFrame, two indexers dominate — and confusing them is mistake #1 in
+                pandas Olympiads:</p>
+
+            <table class="compare-table">
+                <thead><tr><th>Indexeur</th><th><span class="fr">Base la sélection sur...</span><span class="en">Selects based on...</span></th><th><span class="fr">Exemple</span><span class="en">Example</span></th></tr></thead>
+                <tbody>
+                    <tr><td><code>.loc[]</code></td><td><span class="fr">étiquettes (labels)</span><span class="en">labels</span></td><td><code>df.loc[3, "region"]</code></td></tr>
+                    <tr><td><code>.iloc[]</code></td><td><span class="fr">positions entières (0-based)</span><span class="en">integer positions (0-based)</span></td><td><code>df.iloc[3, 0]</code></td></tr>
+                </tbody>
+            </table>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Bornes Incluses avec .loc</span>
+                <span class="wb-label en">⚠️ Classic Trap — Inclusive Bounds with .loc</span>
+                <span class="fr"><code>df.loc[1:3]</code> inclut la ligne d'étiquette <code>3</code> (borne
+                    <strong>incluse</strong> !), alors que <code>df.iloc[1:3]</code> exclut la position 3 (comme le
+                    slicing Python normal). Si l'index n'est pas le RangeIndex par défaut (par exemple après un tri
+                    ou un <code>set_index</code>), <code>.loc</code> avec des entiers peut ne pas du tout correspondre
+                    aux positions !</span>
+                <span class="en"><code>df.loc[1:3]</code> includes the row labeled <code>3</code> (bound is
+                    <strong>inclusive</strong>!), while <code>df.iloc[1:3]</code> excludes position 3 (like normal
+                    Python slicing). If the index isn't the default RangeIndex (e.g. after sorting or
+                    <code>set_index</code>), <code>.loc</code> with integers may not match positions at all!</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [7]:</span> df.loc[1:3, ["region", "rendement_t_ha"]]
+<span class="cs">Out[7]:</span>     region  rendement_t_ha
+                1  Sikasso             3.8
+                2    Mopti             NaN
+                3    Segou             4.0
+<span class="ck">In [8]:</span> df.iloc[1:3, [0, 4]]    <span class="cm"># même colonnes par position, mais 3 EXCLUE</span>
+<span class="cs">Out[8]:</span>     region  rendement_t_ha
+                1  Sikasso             3.8
+                2    Mopti             NaN</pre>
+            </div>
+
+            <p class="fr">Le superpouvoir de Pandas : l'<strong>alignement automatique des données</strong>. Quand on
+                additionne deux Series (ou DataFrames), pandas aligne par étiquette d'abord, puis calcule —
+                introduisant <code>NaN</code> partout où une étiquette manque dans l'un des deux objets.</p>
+            <p class="en">Pandas's superpower: <strong>automatic data alignment</strong>. When you add two Series
+                (or DataFrames), pandas aligns by label first, then computes — introducing <code>NaN</code>
+                wherever a label is missing from either object.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> rdt_2023 = pd.Series([2.1, 3.8, 4.0], index=["Kayes", "Sikasso", "Segou"])
+<span class="ck">In [10]:</span> rdt_2024 = pd.Series([2.3, 3.9, 4.2, 2.4], index=["Kayes", "Sikasso", "Segou", "Mopti"])
+<span class="ck">In [11]:</span> rdt_2023 + rdt_2024
+<span class="cs">Out[11]:</span> Kayes      4.4
+                Mopti      NaN          <span class="cm"># présent dans rdt_2024 mais pas rdt_2023</span>
+                Segou      8.2
+                Sikasso    7.7
+                dtype: float64
+<span class="ck">In [12]:</span> rdt_2023.add(rdt_2024, fill_value=0)   <span class="cm"># évite le NaN</span>
+<span class="cs">Out[12]:</span> Kayes      4.4
+                Mopti      2.4
+                Segou      8.2
+                Sikasso    7.7
+                dtype: float64</pre>
+            </div>
+
+            <p class="fr">Pour appliquer une fonction personnalisée sur chaque élément ou chaque colonne, on utilise
+                <code>.map()</code> (Series), <code>.apply()</code> (lignes/colonnes d'un DataFrame), ou
+                <code>.applymap()</code> / <code>.map()</code> élément-par-élément sur tout le DataFrame :</p>
+            <p class="en">To apply a custom function over each element or column, use <code>.map()</code> (Series),
+                <code>.apply()</code> (rows/columns of a DataFrame), or <code>.applymap()</code> / <code>.map()</code>
+                element-wise across the whole DataFrame:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [13]:</span> df["region"].map(lambda r: r.upper())
+<span class="ck">In [14]:</span> df[["surface_ha", "rendement_t_ha"]].apply(lambda col: col.max() - col.min())
+<span class="cs">Out[14]:</span> surface_ha        330.0
+                rendement_t_ha      2.1
+                dtype: float64</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-5-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — loc ou iloc ?</span><span class="en">Trial 1 — loc or iloc?</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pour sélectionner la 3ᵉ ligne d'un DataFrame par sa <strong>position</strong>
+                        (peu importe son étiquette d'index), tu utilises...</span>
+                    <span class="en">To select the 3rd row of a DataFrame by its <strong>position</strong>
+                        (regardless of its index label), you use...</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">A. <code>df.loc[2]</code></span><span class="en">A. <code>df.loc[2]</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',true)"><span class="fr">B. <code>df.iloc[2]</code></span><span class="en">B. <code>df.iloc[2]</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">C. <code>df[2]</code></span><span class="en">C. <code>df[2]</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-1-ok"><span class="fr">🏆 Exact ! <code>.iloc</code> = position entière, 0-based. <code>df.loc[2]</code> ne marche que si l'index contient l'étiquette littérale 2.</span><span class="en">🏆 Correct! <code>.iloc</code> = integer position, 0-based. <code>df.loc[2]</code> only works if the index contains the literal label 2.</span></div>
+                <div class="feedback" id="fb-quiz-5-1-err"><span class="fr">🌀 Pense à la table : 'i' dans iloc = position entière (integer), peu importe l'étiquette.</span><span class="en">🌀 Think of the table: the 'i' in iloc = integer position, regardless of label.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-5-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Alignement et NaN</span><span class="en">Trial 2 — Alignment and NaN</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Series A a les index [Kayes, Mopti] et Series B a [Kayes, Segou]. Que vaut
+                        <code>len((A + B).dropna())</code> ?</span>
+                    <span class="en">Series A has index [Kayes, Mopti] and Series B has [Kayes, Segou]. What is
+                        <code>len((A + B).dropna())</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">A. 4</span><span class="en">A. 4</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">B. 2</span><span class="en">B. 2</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',true)"><span class="fr">C. 1</span><span class="en">C. 1</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-2-ok"><span class="fr">🏆 Exact ! L'union des index donne {Kayes, Mopti, Segou} = 3 lignes, mais seul "Kayes" existe dans les deux → les deux autres sont NaN et sont retirées par dropna(), laissant 1 ligne.</span><span class="en">🏆 Correct! The union of indices gives {Kayes, Mopti, Segou} = 3 rows, but only "Kayes" exists in both → the other two are NaN and get removed by dropna(), leaving 1 row.</span></div>
+                <div class="feedback" id="fb-quiz-5-2-err"><span class="fr">🌀 L'addition aligne par UNION des étiquettes. Seule l'étiquette présente dans A ET B donne un résultat non-NaN.</span><span class="en">🌀 Addition aligns by the UNION of labels. Only the label present in BOTH A and B gives a non-NaN result.</span></div>
+                <button class="next-btn" id="next-5-2" onclick="showSection(6)"><span class="fr">Suite : Tri & Statistiques ✦</span><span class="en">Continue: Sorting & Statistics ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 6 — SORTING, RANKING, DESCRIPTIVE STATS ════════ -->
+        <div class="lesson-section" id="sec-6">
+            <div class="section-header">
+                <div class="section-icon icon-teal">📈</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VI. Tri, Rang & l'Art des Statistiques Descriptives</span>
+                        <span class="en">VI. Sorting, Ranking & the Art of Descriptive Statistics</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§5.2–5.3 — sort_values, rank, describe, corr, value_counts</span>
+                        <span class="en">§5.2–5.3 — sort_values, rank, describe, corr, value_counts</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr"><code>.sort_index()</code> trie par étiquette ; <code>.sort_values()</code> trie par
+                valeur(s) — l'outil de loin le plus utilisé en compétition pour classer les régions par
+                performance :</p>
+            <p class="en"><code>.sort_index()</code> sorts by label; <code>.sort_values()</code> sorts by
+                value(s) — by far the most-used tool in competition for ranking regions by performance:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> df.sort_values("rendement_t_ha", ascending=False).head(3)
+<span class="cs">Out[1]:</span>     region  annee culture  surface_ha  rendement_t_ha
+                7    Segou   2024  Sorgho       425.0             4.2
+                3    Segou   2023  Sorgho       410.0             4.0
+                4  Sikasso   2024    Mais       355.0             3.9
+<span class="ck">In [2]:</span> df.sort_values(["annee", "rendement_t_ha"], ascending=[True, False])  <span class="cm"># tri multi-clés</span>
+<span class="ck">In [3]:</span> df["rendement_t_ha"].rank(ascending=False)   <span class="cm"># classement (1 = meilleur)</span>
+<span class="cs">Out[3]:</span> 0    6.0
+                1    3.0
+                2    7.0
+                3    2.0
+                4    4.0
+                5    5.0
+                6    NaN
+                7    1.0
+                dtype: float64</pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Tri ne Modifie Pas en Place</span>
+                <span class="wb-label en">⚠️ Classic Trap — Sorting Doesn't Modify in Place</span>
+                <span class="fr">Comme <code>.drop()</code>, <code>.sort_values()</code> renvoie un <strong>nouveau</strong>
+                    DataFrame par défaut. Écrire <code>df.sort_values("annee")</code> seul (sans réassignation ni
+                    <code>inplace=True</code>) ne change pas <code>df</code>. C'est l'erreur n°1 quand le résultat
+                    "ne se met pas à jour".</span>
+                <span class="en">Like <code>.drop()</code>, <code>.sort_values()</code> returns a <strong>new</strong>
+                    DataFrame by default. Writing <code>df.sort_values("annee")</code> alone (without reassignment
+                    or <code>inplace=True</code>) does not change <code>df</code>. This is mistake #1 when the
+                    result "doesn't update".</span>
+            </div>
+
+            <p class="fr"><code>.describe()</code> est le réflexe n°1 de tout data scientist face à un nouveau
+                jeu de données — un résumé statistique instantané de chaque colonne numérique :</p>
+            <p class="en"><code>.describe()</code> is reflex #1 for any data scientist facing a new dataset — an
+                instant statistical summary of every numeric column:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [4]:</span> df[["surface_ha", "rendement_t_ha"]].describe()
+<span class="cs">Out[4]:</span>        surface_ha  rendement_t_ha
+                count    7.000000        7.000000
+                mean   267.857143        3.328571
+                std    132.453421        0.847200
+                min     95.000000        2.100000
+                25%    125.000000        2.350000
+                50%    340.000000        3.800000
+                75%    367.500000        3.950000
+                max    425.000000        4.200000</pre>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th><span class="fr">Méthode</span><span class="en">Method</span></th><th><span class="fr">Calcule</span><span class="en">Computes</span></th></tr></thead>
+                <tbody>
+                    <tr><td><code>.sum() / .mean()</code></td><td><span class="fr">somme / moyenne par colonne (axis=0 défaut)</span><span class="en">sum / mean per column (axis=0 default)</span></td></tr>
+                    <tr><td><code>.std() / .var()</code></td><td><span class="fr">écart-type / variance</span><span class="en">standard deviation / variance</span></td></tr>
+                    <tr><td><code>.corr() / .cov()</code></td><td><span class="fr">corrélation / covariance entre colonnes</span><span class="en">correlation / covariance between columns</span></td></tr>
+                    <tr><td><code>.idxmax() / .idxmin()</code></td><td><span class="fr">étiquette de la valeur max/min</span><span class="en">label of the max/min value</span></td></tr>
+                    <tr><td><code>.value_counts()</code></td><td><span class="fr">fréquence de chaque valeur unique</span><span class="en">frequency of each unique value</span></td></tr>
+                    <tr><td><code>.unique() / .nunique()</code></td><td><span class="fr">valeurs distinctes / leur nombre</span><span class="en">distinct values / their count</span></td></tr>
+                </tbody>
+            </table>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [5]:</span> df["culture"].value_counts()
+<span class="cs">Out[5]:</span> Mais      2
+                Sorgho    2
+                Mil       2
+                Riz       2
+                Name: culture, dtype: int64
+<span class="ck">In [6]:</span> df["surface_ha"].corr(df["rendement_t_ha"])    <span class="cm"># corrélation surface ↔ rendement</span>
+<span class="cs">Out[6]:</span> 0.9147
+<span class="ck">In [7]:</span> df.loc[df["rendement_t_ha"].idxmax(), "region"]   <span class="cm"># région du record</span>
+<span class="cs">Out[7]:</span> 'Segou'</pre>
+            </div>
+
+            <div class="olympiad-box">
+                <span class="ob-label fr">🏅 Défi Olympiade</span>
+                <span class="ob-label en">🏅 Olympiad Challenge</span>
+                <span class="fr">Une corrélation de <strong>0.91</strong> entre surface cultivée et rendement total
+                    ne veut PAS dire que planter plus augmente le rendement <em>par hectare</em> — il faut distinguer
+                    rendement total (tonnes) et rendement par hectare (t/ha), qui sont deux variables différentes
+                    dans notre table ! Vérifie toujours QUELLE colonne tu corrèles.</span>
+                <span class="en">A correlation of <strong>0.91</strong> between cultivated area and total yield
+                    does NOT mean planting more increases yield <em>per hectare</em> — you must distinguish total
+                    yield (tons) from yield per hectare (t/ha), which are two different variables in our table!
+                    Always check WHICH column you're correlating.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-6-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Lire un describe()</span><span class="en">Trial 1 — Reading a describe()</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Dans le tableau <code>describe()</code> ci-dessus, <code>count</code> de
+                        <code>rendement_t_ha</code> vaut 7 alors que le DataFrame a 8 lignes. Pourquoi ?</span>
+                    <span class="en">In the <code>describe()</code> table above, <code>count</code> for
+                        <code>rendement_t_ha</code> is 7 while the DataFrame has 8 rows. Why?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',false)"><span class="fr">A. describe() ignore toujours la dernière ligne</span><span class="en">A. describe() always ignores the last row</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',true)"><span class="fr">B. Une valeur NaN (Mopti, ligne 2) est exclue du comptage</span><span class="en">B. A NaN value (Mopti, row 2) is excluded from the count</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',false)"><span class="fr">C. C'est une erreur d'arrondi</span><span class="en">C. It's a rounding error</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-6-1-ok"><span class="fr">🏆 Exact ! count exclut systématiquement les NaN — c'est pour cela qu'il diffère souvent du nombre total de lignes quand des données manquent.</span><span class="en">🏆 Correct! count systematically excludes NaN — that's why it often differs from the total row count when data is missing.</span></div>
+                <div class="feedback" id="fb-quiz-6-1-err"><span class="fr">🌀 Repense à notre DataFrame : la ligne Mopti 2023 a un rendement manquant (NaN). Toutes les statistiques de describe() l'excluent automatiquement.</span><span class="en">🌀 Recall our DataFrame: the Mopti 2023 row has a missing yield (NaN). All describe() statistics automatically exclude it.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-6-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Multi-clés de Tri</span><span class="en">Trial 2 — Multi-key Sort</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Tu veux trier par <code>annee</code> croissante, puis par
+                        <code>rendement_t_ha</code> décroissante pour les égalités. Quel appel est correct ?</span>
+                    <span class="en">You want to sort by ascending <code>annee</code>, then descending
+                        <code>rendement_t_ha</code> for ties. Which call is correct?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',false)"><span class="fr">A. <code>df.sort_values("annee", "rendement_t_ha", ascending=False)</code></span><span class="en">A. <code>df.sort_values("annee", "rendement_t_ha", ascending=False)</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',true)"><span class="fr">B. <code>df.sort_values(["annee","rendement_t_ha"], ascending=[True, False])</code></span><span class="en">B. <code>df.sort_values(["annee","rendement_t_ha"], ascending=[True, False])</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',false)"><span class="fr">C. <code>df.sort_values(by="annee").sort_values(by="rendement_t_ha")</code></span><span class="en">C. <code>df.sort_values(by="annee").sort_values(by="rendement_t_ha")</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-6-2-ok"><span class="fr">🏆 Exact ! Une liste de colonnes avec une liste parallèle de booléens pour <code>ascending</code> — chaque position correspond.</span><span class="en">🏆 Correct! A list of columns with a parallel list of booleans for <code>ascending</code> — each position corresponds.</span></div>
+                <div class="feedback" id="fb-quiz-6-2-err"><span class="fr">🌀 sort_values prend les colonnes comme UNE liste (premier argument), et ascending comme une liste parallèle de même longueur.</span><span class="en">🌀 sort_values takes the columns as ONE list (first argument), and ascending as a parallel list of the same length.</span></div>
+                <button class="next-btn" id="next-6-2" onclick="showSection(7)"><span class="fr">Suite : Données Manquantes & Découpage ✦</span><span class="en">Continue: Missing Data & Splitting ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 7 — MISSING DATA & TRAIN/VAL/TEST SPLITTING ════════ -->
+        <div class="lesson-section" id="sec-7">
+            <div class="section-header">
+                <div class="section-icon icon-pink">🧩</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VII. Données Manquantes & l'Art du Découpage</span>
+                        <span class="en">VII. Missing Data & the Art of Splitting</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">§7.1 + Pratique — imputation moyenne/médiane, train/val/test</span>
+                        <span class="en">§7.1 + Practice — mean/median imputation, train/val/test</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Pandas représente une valeur manquante par <code>NaN</code> (Not a Number, type
+                <code>float64</code>) ou <code>None</code>/<code>pd.NA</code> pour les types non-numériques. Trois
+                outils dominent la détection et le nettoyage :</p>
+            <p class="en">Pandas represents a missing value as <code>NaN</code> (Not a Number, <code>float64</code>
+                type) or <code>None</code>/<code>pd.NA</code> for non-numeric types. Three tools dominate detection
+                and cleaning:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> df.isna().sum()                  <span class="cm"># nb de NaN par colonne</span>
+<span class="cs">Out[1]:</span> region             0
+                annee              0
+                culture            0
+                surface_ha         1
+                rendement_t_ha     1
+                dtype: int64
+<span class="ck">In [2]:</span> df.dropna()                      <span class="cm"># retire TOUTE ligne avec ≥1 NaN</span>
+<span class="ck">In [3]:</span> df.dropna(subset=["rendement_t_ha"])  <span class="cm"># seulement si CETTE colonne est NaN</span></pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — dropna() Peut Effacer Trop</span>
+                <span class="wb-label en">⚠️ Classic Trap — dropna() Can Erase Too Much</span>
+                <span class="fr">Sur notre table de 8 lignes, <code>df.dropna()</code> (sans <code>subset</code>)
+                    retire la ligne Mopti 2023 (surface ET rendement manquants) ET la ligne Mopti 2024 (surface
+                    manquante) — il ne reste que 6 lignes sur 8, soit 25% de perte de données ! En compétition,
+                    privilégie toujours l'<strong>imputation</strong> plutôt que la suppression, sauf si très peu de
+                    lignes sont concernées.</span>
+                <span class="en">On our 8-row table, <code>df.dropna()</code> (without <code>subset</code>) removes
+                    the Mopti 2023 row (both surface AND yield missing) AND the Mopti 2024 row (surface missing) —
+                    only 6 of 8 rows remain, a 25% data loss! In competition, always prefer
+                    <strong>imputation</strong> over deletion, unless very few rows are affected.</span>
+            </div>
+
+            <p class="fr">L'<strong>imputation</strong> remplace les <code>NaN</code> par une valeur estimée plutôt
+                que de supprimer la ligne. Les deux stratégies les plus courantes — et les plus testées en Olympiade
+                — sont l'imputation par la <strong>moyenne</strong> et par la <strong>médiane</strong> :</p>
+            <p class="en"><strong>Imputation</strong> replaces <code>NaN</code> with an estimated value instead of
+                dropping the row. The two most common strategies — and most tested in Olympiads — are
+                <strong>mean</strong> and <strong>median</strong> imputation:</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [4]:</span> moyenne_surface = df["surface_ha"].mean()
+<span class="cs">Out[4]:</span> 267.857...
+<span class="ck">In [5]:</span> df["surface_ha"] = df["surface_ha"].fillna(moyenne_surface)
+<span class="ck">In [6]:</span> mediane_rdt = df["rendement_t_ha"].median()
+<span class="cs">Out[6]:</span> 3.8
+<span class="ck">In [7]:</span> df["rendement_t_ha"] = df["rendement_t_ha"].fillna(mediane_rdt)
+<span class="ck">In [8]:</span> df.isna().sum().sum()       <span class="cm"># vérification : 0 NaN restant</span>
+<span class="cs">Out[8]:</span> 0</pre>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Moyenne ou Médiane ? Comment Choisir :</strong> La <strong>moyenne</strong>
+                    est sensible aux valeurs extrêmes (outliers) — une seule récolte exceptionnelle peut la fausser.
+                    La <strong>médiane</strong> est robuste aux outliers car elle ne regarde que la valeur centrale.
+                    Règle d'Olympiade : si la distribution est <em>asymétrique</em> ou contient des outliers connus,
+                    impute avec la médiane ; si elle est <em>approximativement symétrique</em> (proche d'une
+                    gaussienne), la moyenne est acceptable.</span>
+                <span class="en"><strong>📜 Mean or Median? How to Choose:</strong> The <strong>mean</strong> is
+                    sensitive to extreme values (outliers) — a single exceptional harvest can skew it. The
+                    <strong>median</strong> is robust to outliers since it only looks at the central value. Olympiad
+                    rule: if the distribution is <em>skewed</em> or has known outliers, impute with the median; if
+                    it's <em>approximately symmetric</em> (close to Gaussian), the mean is acceptable.</span>
+            </div>
+
+            <p class="fr">Une fois les données propres, l'étape suivante — fondamentale pour tout projet de machine
+                learning — est le <strong>découpage train/validation/test</strong>. Ce découpage protège contre le
+                <em>data leakage</em> : la machine ne doit jamais "voir" les données de test avant l'évaluation
+                finale.</p>
+            <p class="en">Once data is clean, the next step — fundamental to any machine learning project — is the
+                <strong>train/validation/test split</strong>. This split protects against <em>data leakage</em>: the
+                machine must never "see" the test data before final evaluation.</p>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">🌾 Découpage typique d'un jeu de données</span><span class="en">🌾 Typical dataset split</span></div>
+                <div class="pipeline">
+                    <div class="pipe-node" style="background: rgba(0,201,177,.3); border: 1px solid var(--teal); flex:0 0 auto;">
+                        <span class="fr">🏋️ Entraînement (70%)</span><span class="en">🏋️ Training (70%)</span>
+                    </div>
+                    <div class="pipe-node" style="background: rgba(249,200,70,.25); border: 1px solid var(--gold); flex:0 0 auto;">
+                        <span class="fr">🔍 Validation (15%)</span><span class="en">🔍 Validation (15%)</span>
+                    </div>
+                    <div class="pipe-node" style="background: rgba(255,107,157,.2); border: 1px solid var(--pink); flex:0 0 auto;">
+                        <span class="fr">🎯 Test (15%)</span><span class="en">🎯 Test (15%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th><span class="fr">Ensemble</span><span class="en">Set</span></th><th><span class="fr">Rôle</span><span class="en">Role</span></th></tr></thead>
+                <tbody>
+                    <tr><td><span class="fr">Entraînement</span><span class="en">Training</span></td><td><span class="fr">la machine ajuste ses poids sur ces exemples</span><span class="en">the machine fits its weights on these examples</span></td></tr>
+                    <tr><td><span class="fr">Validation</span><span class="en">Validation</span></td><td><span class="fr">on compare des modèles / réglages, sans toucher au test</span><span class="en">you compare models / settings, without touching the test set</span></td></tr>
+                    <tr><td><span class="fr">Test</span><span class="en">Test</span></td><td><span class="fr">évaluation finale, une seule fois, jamais revue</span><span class="en">final evaluation, once only, never revisited</span></td></tr>
+                </tbody>
+            </table>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot" style="background:var(--gold)"></span><span class="dot" style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> <span class="cn">import</span> numpy <span class="cn">as</span> np
+<span class="ck">In [10]:</span> np.random.seed(42)                       <span class="cm"># reproductibilité !</span>
+<span class="ck">In [11]:</span> indices_melanges = np.random.permutation(len(df))
+<span class="ck">In [12]:</span> n = len(df)
+<span class="ck">In [13]:</span> n_train = int(0.70 * n)
+<span class="ck">In [14]:</span> n_val = int(0.15 * n)
+<span class="ck">In [15]:</span> idx_train = indices_melanges[:n_train]
+<span class="ck">In [16]:</span> idx_val   = indices_melanges[n_train:n_train + n_val]
+<span class="ck">In [17]:</span> idx_test  = indices_melanges[n_train + n_val:]
+<span class="ck">In [18]:</span> train_df = df.iloc[idx_train]
+<span class="ck">In [19]:</span> val_df   = df.iloc[idx_val]
+<span class="ck">In [20]:</span> test_df  = df.iloc[idx_test]
+<span class="ck">In [21]:</span> len(train_df), len(val_df), len(test_df)
+<span class="cs">Out[21]:</span> (5, 1, 2)</pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Fuite de Données (Data Leakage)</span>
+                <span class="wb-label en">⚠️ Classic Trap — Data Leakage</span>
+                <span class="fr">Si tu calcules la moyenne d'imputation (ou toute autre statistique) sur le
+                    DataFrame <strong>complet</strong> AVANT de le découper, des informations du test "fuient" dans
+                    l'entraînement. Règle d'or : découpe TOUJOURS <em>avant</em> de calculer les statistiques
+                    d'imputation, puis calcule la moyenne/médiane uniquement sur <code>train_df</code>, et applique
+                    cette même valeur à <code>val_df</code> et <code>test_df</code>.</span>
+                <span class="en">If you compute the imputation mean (or any other statistic) on the
+                    <strong>full</strong> DataFrame BEFORE splitting it, information from the test set "leaks" into
+                    training. Golden rule: ALWAYS split <em>before</em> computing imputation statistics, then
+                    compute the mean/median only on <code>train_df</code>, and apply that same value to
+                    <code>val_df</code> and <code>test_df</code>.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-7-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Moyenne vs Médiane</span><span class="en">Trial 1 — Mean vs Median</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Les surfaces cultivées d'une région sont [80, 85, 90, 95, 2000] hectares (la
+                        dernière valeur est une erreur de saisie). Quelle stratégie d'imputation choisir pour une
+                        future valeur manquante dans cette même colonne ?</span>
+                    <span class="en">A region's cultivated areas are [80, 85, 90, 95, 2000] hectares (the last value
+                        is a data-entry error). Which imputation strategy should you choose for a future missing
+                        value in this same column?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',false)"><span class="fr">A. La moyenne, car elle utilise toutes les données</span><span class="en">A. The mean, since it uses all the data</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',true)"><span class="fr">B. La médiane, car elle résiste à l'outlier de 2000</span><span class="en">B. The median, since it resists the 2000 outlier</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',false)"><span class="fr">C. Toujours zéro, c'est plus simple</span><span class="en">C. Always zero, it's simpler</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-7-1-ok"><span class="fr">🏆 Exact ! La moyenne ici serait ≈ 470 (faussée par l'outlier), alors que la médiane = 90, bien plus représentative des valeurs typiques.</span><span class="en">🏆 Correct! The mean here would be ≈ 470 (skewed by the outlier), while the median = 90, far more representative of typical values.</span></div>
+                <div class="feedback" id="fb-quiz-7-1-err"><span class="fr">🌀 Calcule la moyenne de [80,85,90,95,2000] : elle est complètement faussée par le 2000. La médiane (valeur du milieu) ignore cet effet.</span><span class="en">🌀 Compute the mean of [80,85,90,95,2000]: it's completely skewed by the 2000. The median (middle value) ignores this effect.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-7-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Ordre des Opérations</span><span class="en">Trial 2 — Order of Operations</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pour éviter la fuite de données, quel est le bon ordre d'opérations ?</span>
+                    <span class="en">To avoid data leakage, what is the correct order of operations?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',false)"><span class="fr">A. Imputer sur tout le dataset → découper en train/val/test</span><span class="en">A. Impute on the whole dataset → split into train/val/test</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',true)"><span class="fr">B. Découper en train/val/test → calculer moyenne/médiane sur train seul → appliquer à val et test</span><span class="en">B. Split into train/val/test → compute mean/median on train only → apply to val and test</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',false)"><span class="fr">C. L'ordre n'a aucune importance</span><span class="en">C. The order doesn't matter at all</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-7-2-ok"><span class="fr">🏆 Exact ! Le découpage doit toujours précéder le calcul de toute statistique utilisée pour transformer les données — sinon le test "connaît" déjà des informations issues de l'entraînement.</span><span class="en">🏆 Correct! Splitting must always precede computing any statistic used to transform the data — otherwise the test set already "knows" information derived from training.</span></div>
+                <div class="feedback" id="fb-quiz-7-2-err"><span class="fr">🌀 Si tu imputes avant de découper, la moyenne globale contient déjà des informations du futur ensemble de test : c'est la fuite de données.</span><span class="en">🌀 If you impute before splitting, the global mean already contains information from the future test set: that's data leakage.</span></div>
+                <button class="next-btn" id="next-7-2" onclick="showSection(8)"><span class="fr">Débloquer le Grimoire Final ✦</span><span class="en">Unlock the Final Grimoire ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 8 — PORTFOLIO ════════ -->
+        <div class="lesson-section" id="sec-8">
+            <div class="section-header">
+                <div class="section-icon icon-emerald">📁</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VIII. Le Grimoire Portfolio</span>
+                        <span class="en">VIII. The Portfolio Grimoire</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Missions pratiques de niveau Olympiade</span>
+                        <span class="en">Olympiad-level practical missions</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Ouvre ton environnement (Jupyter ou script) et crée un fichier
+                <strong>"Portfolio_Jour2_TonNom.ipynb"</strong>. Complète ces 6 missions en utilisant le DataFrame
+                <code>df</code> construit dans cette leçon (ou un jeu de données agricole de ton choix avec au moins
+                4 régions et 2 années) :</p>
+            <p class="en">Open your environment (Jupyter or script) and create a file
+                <strong>"Portfolio_Day2_YourName.ipynb"</strong>. Complete these 6 missions using the
+                <code>df</code> DataFrame built in this lesson (or an agricultural dataset of your choice with at
+                least 4 regions and 2 years):</p>
+
+            <ul class="task-list">
+                <li>
+                    <div class="task-num">1</div>
+                    <div>
+                        <span class="fr"><strong>Construction & Inspection :</strong> Recrée le DataFrame
+                            <code>df</code>. Affiche <code>.shape</code>, <code>.dtypes</code>, <code>.info()</code>
+                            et <code>.describe()</code>. Écris une phrase expliquant ce que révèle chaque
+                            sortie.</span>
+                        <span class="en"><strong>Build & Inspect:</strong> Recreate the <code>df</code> DataFrame.
+                            Display <code>.shape</code>, <code>.dtypes</code>, <code>.info()</code> and
+                            <code>.describe()</code>. Write one sentence explaining what each output reveals.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">2</div>
+                    <div>
+                        <span class="fr"><strong>Broadcasting Appliqué :</strong> Convertis la colonne
+                            <code>surface_ha</code> en ndarray NumPy. Calcule la production totale (rendement ×
+                            surface) pour chaque ligne en utilisant le broadcasting, sans boucle <code>for</code>.
+                            Ajoute le résultat comme nouvelle colonne <code>production_tonnes</code>.</span>
+                        <span class="en"><strong>Applied Broadcasting:</strong> Convert the <code>surface_ha</code>
+                            column to a NumPy ndarray. Compute total production (yield × area) for each row using
+                            broadcasting, with no <code>for</code> loop. Add the result as a new
+                            <code>production_tonnes</code> column.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">3</div>
+                    <div>
+                        <span class="fr"><strong>Imputation Justifiée :</strong> Identifie les colonnes avec des
+                            valeurs manquantes. Pour chacune, choisis moyenne OU médiane et <strong>justifie ton
+                            choix en 2 phrases</strong> en te basant sur la distribution de la colonne (calcule
+                            <code>.skew()</code> si tu veux aller plus loin). Applique l'imputation avec
+                            <code>.fillna()</code>.</span>
+                        <span class="en"><strong>Justified Imputation:</strong> Identify columns with missing
+                            values. For each, choose mean OR median and <strong>justify your choice in 2
+                            sentences</strong> based on the column's distribution (compute <code>.skew()</code> if
+                            you want to go further). Apply the imputation with <code>.fillna()</code>.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">4</div>
+                    <div>
+                        <span class="fr"><strong>Découpage Sans Fuite :</strong> Découpe ton DataFrame en
+                            70%/15%/15% (train/val/test) AVANT toute imputation, avec une graine aléatoire fixe
+                            (<code>np.random.seed</code>). Vérifie que les tailles correspondent à ce que tu
+                            attends. Calcule la moyenne d'une colonne numérique sur <code>train_df</code> seulement,
+                            et applique-la à <code>val_df</code> et <code>test_df</code>.</span>
+                        <span class="en"><strong>Leak-Free Splitting:</strong> Split your DataFrame into 70/15/15
+                            (train/val/test) BEFORE any imputation, with a fixed random seed
+                            (<code>np.random.seed</code>). Verify the sizes match expectations. Compute the mean of
+                            a numeric column on <code>train_df</code> only, then apply it to <code>val_df</code> and
+                            <code>test_df</code>.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">5</div>
+                    <div>
+                        <span class="fr"><strong>Classement Multi-Critères :</strong> Trie le DataFrame par
+                            <code>annee</code> croissante puis <code>rendement_t_ha</code> décroissante. Affiche le
+                            top-3 des combinaisons région/année par production totale avec
+                            <code>.sort_values()</code> et <code>.head()</code>.</span>
+                        <span class="en"><strong>Multi-criteria Ranking:</strong> Sort the DataFrame by ascending
+                            <code>annee</code> then descending <code>rendement_t_ha</code>. Display the top-3
+                            region/year combinations by total production using <code>.sort_values()</code> and
+                            <code>.head()</code>.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">6</div>
+                    <div>
+                        <span class="fr"><strong>Rapport de Mage :</strong> En 4-5 phrases, résume : (a) une
+                            statistique surprenante trouvée avec <code>.describe()</code> ou <code>.corr()</code>,
+                            (b) un piège (vue/copie, loc/iloc, ou alignement) que tu as rencontré et comment tu l'as
+                            résolu, (c) pourquoi le découpage avant imputation est important.</span>
+                        <span class="en"><strong>Mage's Report:</strong> In 4-5 sentences, summarize: (a) one
+                            surprising statistic found with <code>.describe()</code> or <code>.corr()</code>, (b)
+                            one pitfall (view/copy, loc/iloc, or alignment) you encountered and how you solved it,
+                            (c) why splitting before imputation matters.</span>
+                    </div>
+                </li>
+            </ul>
+
+            <p style="text-align:center; margin-top: 2rem;">
+                <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+                    <span class="fr">Valider mon Jour 2 🎓</span>
+                    <span class="en">Validate my Day 2 🎓</span>
+                </button>
+            </p>
+        </div>
+
+        <div id="completion"
+            style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Bravo, Mage des Données !</span>
+                <span class="en">Bravo, Data Mage!</span>
+            </h2>
+            <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem; max-width:600px; margin-left:auto; margin-right:auto;">
+                <span class="fr">Tu maîtrises maintenant l'ndarray, le broadcasting, l'indexation avancée, la
+                    Series, le DataFrame, l'alignement, le tri, les statistiques descriptives, l'imputation et le
+                    découpage train/val/test. Ces fondations te serviront pour chaque modèle que tu construiras dans
+                    cette aventure.</span>
+                <span class="en">You now master the ndarray, broadcasting, advanced indexing, the Series, the
+                    DataFrame, alignment, sorting, descriptive statistics, imputation, and the train/val/test split.
+                    These foundations will serve you for every model you build in this adventure.</span>
+            </p>
+
+            <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+                <span class="fr">Retourner au Tableau de Bord 🔮</span>
+                <span class="en">Return to Dashboard 🔮</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        /* ── Starfield background effect ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+                }));
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init(); draw();
+        })();
+
+        /* ── Language Switch Logic ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Interactive Quiz & Navigation Mechanics ── */
+        let sectionCount = 8;
+        let sectionsUnlocked = 0;
+        let quizFailCounter = 0;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const lessonMode = urlParams.get('mode');
+
+        function reportActivityState(currentStatus, isFailureEvent) {
+            if (lessonMode === 'review') return;
+
+            const payload = {
+                student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+                track: localStorage.getItem('mage_track') || 'ai',
+                phase: 1,
+                week: 1,
+                day: 2,
+                status: currentStatus,
+                record_fail: isFailureEvent
+            };
+
+            fetch('/api/progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => console.log('⚡ Progress enshrined in backend:', data))
+                .catch(err => console.error('🌀 Failed to report progress:', err));
+        }
+
+        function reportTelemetryToParent(eventType, detailData) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    source: 'olympiad-lesson-frame',
+                    type: eventType,
+                    lessonId: 'p1-w1-d2',
+                    detail: detailData
+                }, '*');
+            }
+        }
+
+        function answer(btn, quizId, correct) {
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+
+            if (correct) {
+                okEl.classList.add('show', 'ok');
+
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+            }
+            else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+
+                setTimeout(() => {
+                    btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+                    errEl.classList.remove('show');
+                }, 1800);
+            }
+        }
+
+        /* ── Multi-select quiz (toggle chips, then validate) ── */
+        function toggleMulti(btn) {
+            btn.classList.toggle('picked');
+        }
+
+        function checkMulti(quizSuffix) {
+            const quizId = 'quiz-' + quizSuffix;
+            const wrap = document.getElementById('multi-' + quizSuffix);
+            const btns = wrap.querySelectorAll('.opt-btn');
+            let allCorrect = true;
+
+            btns.forEach(b => {
+                const shouldBePicked = b.dataset.correct === 'true';
+                const isPicked = b.classList.contains('picked');
+                if (shouldBePicked !== isPicked) allCorrect = false;
+            });
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+            okEl.classList.remove('show'); errEl.classList.remove('show');
+
+            if (allCorrect) {
+                btns.forEach(b => b.disabled = true);
+                okEl.classList.add('show', 'ok');
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('MULTISELECT_SUCCESS', { quizId });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('MULTISELECT_FAIL', { quizId, totalFails: quizFailCounter });
+            }
+        }
+
+        /* ── Fill-in-the-blank checker ── */
+        function normalize(str) {
+            return str.trim().toLowerCase()
+                .replace(/é|è|ê/g, 'e').replace(/à|â/g, 'a').replace(/ô/g, 'o')
+                .replace(/ç/g, 'c')
+                .replace(/[()]/g, '');
+        }
+
+        function checkBlanks(quizId, acceptedAnswersList) {
+            const inputs = [
+                document.getElementById('blank-' + quizId + '-a'),
+                document.getElementById('blank-' + quizId + '-b')
+            ];
+            let allCorrect = true;
+
+            inputs.forEach((input, idx) => {
+                const userVal = normalize(input.value);
+                const accepted = acceptedAnswersList[idx].map(normalize);
+                const isRight = accepted.includes(userVal);
+                input.classList.remove('correct', 'wrong');
+                input.classList.add(isRight ? 'correct' : 'wrong');
+                if (!isRight) allCorrect = false;
+            });
+
+            const okEl = document.getElementById('fb-quiz-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-quiz-' + quizId + '-err');
+            okEl.classList.remove('show'); errEl.classList.remove('show');
+
+            if (allCorrect) {
+                okEl.classList.add('show', 'ok');
+                const nextBtnId = 'next-' + quizId;
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('FILLBLANK_SUCCESS', { quizId });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('FILLBLANK_FAIL', { quizId, totalFails: quizFailCounter });
+            }
+        }
+
+        function showSection(n) {
+            if (n > sectionCount) { completeLesson(); return; }
+            const sec = document.getElementById('sec-' + n);
+            if (sec) {
+                sec.classList.add('visible');
+                sectionsUnlocked = Math.max(sectionsUnlocked, n);
+                updateProgress();
+                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+
+            reportActivityState('completed', false);
+            reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+
+        if (lessonMode !== 'review') {
+            reportActivityState('in_progress', false);
+        }
+        updateProgress();
+    </script>
+</body>
+
+</html>

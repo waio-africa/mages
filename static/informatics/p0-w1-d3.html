@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module — Les Grilles 2D / Module — 2D Grids</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a; --parchment: #f7f2e8; --deep: #1a1040; --purple: #6c3fc5;
+      --violet: #9b5de5; --gold: #f9c846; --teal: #00c9b1; --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35); --card-bg: rgba(26, 16, 64, 0.82); --code-bg: #0d0a1a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Nunito', sans-serif; background: var(--deep); color: var(--parchment); min-height: 100vh; overflow-x: hidden; }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4); padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow); transition: all 0.3s ease; }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+    .dash-toggle { position: fixed; top: 20px; left: 20px; z-index: 1000; background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4); padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; text-decoration: none; backdrop-filter: blur(8px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease; }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .command { color: var(--teal); font-weight: 600; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .setup-steps { counter-reset: step; list-style: none; padding: 0; }
+    .setup-steps li { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 12px; padding: 1rem 1rem 1rem 3.5rem; margin-bottom: 1rem; position: relative; }
+    .setup-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    /* --- Widget spécifique : grille interactive --- */
+    .grid-widget { display: inline-grid; grid-template-columns: repeat(6, 42px); grid-auto-rows: 42px; gap: 4px; margin: 0 auto 1rem; }
+    .grid-cell { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+    .grid-cell:hover { background: rgba(155,93,229,0.3); border-color: var(--violet); transform: scale(1.08); }
+    .grid-cell.border-cell { border-color: rgba(249,200,70,0.5); }
+    .grid-cell.picked { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 14px var(--gold); }
+    #grid-readout { font-family: 'Source Code Pro', monospace; font-size: 1.05rem; color: var(--teal); font-weight: 700; min-height: 1.6rem; }
+    .bounds-test-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+    .bounds-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--parchment); font-family: 'Source Code Pro', monospace; font-size: 0.85rem; padding: 0.5rem 0.8rem; cursor: pointer; }
+    .bounds-btn:hover { border-color: var(--teal); }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .grid-widget { grid-template-columns: repeat(6, 34px); grid-auto-rows: 34px; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge"><span class="fr">🗺️ Module · Structures de Données</span><span class="en">🗺️ Module · Data Structures</span></div>
+    <h1><span class="fr">Les Grilles 2D</span><span class="en">2D Grids</span></h1>
+    <p class="subtitle">
+      <span class="fr">Un tableau, mais à deux dimensions : lignes, colonnes, et les fameuses vérifications de limites qui évitent les crashs.</span>
+      <span class="en">An array, but two-dimensional: rows, columns, and the famous boundary checks that prevent crashes.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Matrix Navigation -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🧭</div>
+        <div>
+          <div class="section-title"><span class="fr">I. Naviguer dans une Grille</span><span class="en">I. Navigating a Grid</span></div>
+          <div class="section-subtitle"><span class="fr">Coordonnées (X, Y) · Lignes et colonnes · Vérification des limites</span><span class="en">Coordinates (X, Y) · Rows and columns · Boundary checks</span></div>
+        </div>
+      </div>
+
+      <p class="fr">Une grille 2D est un tableau de tableaux : <code class="kbd">grille[ligne][colonne]</code>. En C++, on écrit souvent <code class="kbd">grille[y][x]</code> — la ligne d'abord, la colonne ensuite. C'est un piège classique de les inverser !</p>
+      <p class="en">A 2D grid is an array of arrays: <code class="kbd">grid[row][col]</code>. In C++ we often write <code class="kbd">grid[y][x]</code> — row first, then column. Mixing them up is a classic mistake!</p>
+
+      <div class="diagram">
+        <div class="diagram-title"><span class="fr">🖱️ Clique une case pour voir ses coordonnées</span><span class="en">🖱️ Click a cell to see its coordinates</span></div>
+        <div class="grid-widget" id="nav-grid"></div>
+        <div id="grid-readout"><span class="fr">👉 clique une case…</span><span class="en">👉 click a cell…</span></div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>💡 Cases dorées = bordure.</strong> Ce sont elles qui nécessitent une vérification spéciale : si tu essaies de sortir de la grille depuis une case bordure, tu dois le détecter <strong>avant</strong> d'accéder à la mémoire.</span>
+        <span class="en"><strong>💡 Golden cells = border.</strong> These require special checking: if you try to leave the grid from a border cell, you must detect it <strong>before</strong> accessing memory.</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">navigation.cpp</div>
+        <span class="command">int</span> grille[6][6];<br>
+        <span class="command">int</span> dx[] = {-1, 1, 0, 0};  <span class="comment">// haut, bas, gauche, droite</span><br>
+        <span class="command">int</span> dy[] = {0, 0, -1, 1};<br>
+        <br>
+        <span class="command">for</span> (<span class="command">int</span> d = 0; d < 4; d++) {<br>
+        &nbsp;&nbsp;<span class="command">int</span> ny = y + dy[d], nx = x + dx[d];<br>
+        &nbsp;&nbsp;<span class="command">if</span> (nx < 0 || nx >= 6 || ny < 0 || ny >= 6) <span class="command">continue</span>; <span class="comment">// hors limites !</span><br>
+        &nbsp;&nbsp;<span class="comment">// traiter grille[ny][nx]</span><br>
+        }
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Une grille fait 6 lignes sur 6 colonnes. Tu es en (y=0, x=3) et tu veux aller "vers le haut" (y-1). Que se passe-t-il ?</span>
+          <span class="en">A grid is 6 rows by 6 columns. You're at (y=0, x=3) and want to go "up" (y-1). What happens?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)"><span class="fr">A. Rien, C++ revient automatiquement en bas de la grille</span><span class="en">A. Nothing, C++ automatically wraps to the bottom</span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)"><span class="fr">B. y devient -1, un index invalide qu'il faut détecter avant d'y accéder</span><span class="en">B. y becomes -1, an invalid index you must detect before accessing it</span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)"><span class="fr">C. Le programme s'arrête proprement avec un message d'erreur clair</span><span class="en">C. The program stops cleanly with a clear error message</span></button>
+        </div>
+        <div class="feedback ok" id="fb-quiz-1-ok"><span class="fr">🏆 Exact ! C++ ne protège rien : y=-1 est un comportement indéfini si tu y accèdes. Il faut TOUJOURS vérifier <code class="kbd">y >= 0</code> avant.</span><span class="en">🏆 Exactly! C++ protects nothing: y=-1 is undefined behavior if you access it. You must ALWAYS check <code class="kbd">y >= 0</code> first.</span></div>
+        <div class="feedback err" id="fb-quiz-1-err"><span class="fr">🌀 Non ! C++ ne fait aucune magie de "wrap-around" ni d'arrêt propre — c'est à toi de vérifier les limites avant d'accéder à la case.</span><span class="en">🌀 No! C++ does no automatic "wrap-around" or clean stop — it's up to you to check the boundary before accessing the cell.</span></div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)"><span class="fr">Débugger un Programme ✦</span><span class="en">Debug a Program ✦</span></button>
+      </div>
+    </div>
+
+    <!-- Section 2: Debugging Pipelines -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🧪</div>
+        <div>
+          <div class="section-title"><span class="fr">II. Tester sans Retaper</span><span class="en">II. Testing Without Retyping</span></div>
+          <div class="section-subtitle"><span class="fr">Redirection d'entrée &lt; input.txt · Pipelines de débogage locaux</span><span class="en">Input redirection &lt; input.txt · Local debugging pipelines</span></div>
+        </div>
+      </div>
+
+      <p class="fr">Retaper une grille de 6x6 à la main à chaque test, c'est long et source d'erreurs. La solution : mets les données dans un fichier <em>input.txt</em>, et redirige-le vers ton programme.</p>
+      <p class="en">Retyping a 6x6 grid by hand for every test is slow and error-prone. The fix: put the data in a file called <em>input.txt</em>, and redirect it into your program.</p>
+
+      <div class="code-block">
+        <div class="code-title">Terminal — pipeline de test</div>
+        <span class="command">g++ -o sol sol.cpp</span>  <span class="comment"># compiler</span><br>
+        <span class="command">./sol &lt; input.txt</span>       <span class="comment"># le programme LIT input.txt comme s'il tapait au clavier</span><br>
+        <span class="command">./sol &lt; input.txt &gt; out.txt</span>  <span class="comment"># et écrit la sortie dans out.txt</span><br>
+        <span class="command">diff out.txt expected.txt</span> <span class="comment"># compare avec la réponse attendue</span>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title"><span class="fr">🧪 Simulateur de terminal — édite input.txt puis lance</span><span class="en">🧪 Terminal simulator — edit input.txt then run</span></div>
+        <textarea id="fake-input" rows="4" style="width:100%; max-width:420px; background:var(--code-bg); color:var(--parchment); border:1px solid rgba(155,93,229,0.4); border-radius:8px; padding:0.6rem; font-family:'Source Code Pro',monospace; font-size:0.9rem;">3 3
+1 2 3
+4 5 6
+7 8 9</textarea>
+        <div style="margin-top:0.8rem;">
+          <button class="bounds-btn" onclick="runFakePipeline()">▶ <span class="fr">./sol &lt; input.txt</span><span class="en">./sol &lt; input.txt</span></button>
+        </div>
+        <div id="fake-output" style="margin-top:1rem; text-align:left; max-width:420px; margin-left:auto; margin-right:auto; font-family:'Source Code Pro',monospace; font-size:0.88rem; color: var(--teal); white-space:pre-wrap;"></div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>💡</strong> Ce simulateur lit juste ta première ligne "L C" (lignes, colonnes) et affiche la somme de tous les nombres — comme le ferait un vrai petit programme de grille.</span>
+        <span class="en"><strong>💡</strong> This simulator just reads your first "R C" line (rows, cols) and prints the sum of all numbers — like a real small grid program would.</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Quelle commande exécute <code class="kbd">sol</code> en lui donnant <em>input.txt</em> comme entrée, et sauvegarde la sortie dans <em>out.txt</em> ?</span>
+          <span class="en">Which command runs <code class="kbd">sol</code> feeding it <em>input.txt</em> as input, and saves the output to <em>out.txt</em>?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)"><span class="fr">A. <code class="kbd">./sol input.txt out.txt</code></span><span class="en">A. <code class="kbd">./sol input.txt out.txt</code></span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)"><span class="fr">B. <code class="kbd">./sol &lt; input.txt &gt; out.txt</code></span><span class="en">B. <code class="kbd">./sol &lt; input.txt &gt; out.txt</code></span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)"><span class="fr">C. <code class="kbd">./sol -i input.txt -o out.txt</code></span><span class="en">C. <code class="kbd">./sol -i input.txt -o out.txt</code></span></button>
+        </div>
+        <div class="feedback ok" id="fb-quiz-2-ok"><span class="fr">🏆 Bravo ! <code class="kbd">&lt;</code> redirige un fichier vers l'entrée standard, <code class="kbd">&gt;</code> redirige la sortie standard vers un fichier.</span><span class="en">🏆 Bravo! <code class="kbd">&lt;</code> redirects a file into standard input, <code class="kbd">&gt;</code> redirects standard output to a file.</span></div>
+        <div class="feedback err" id="fb-quiz-2-err"><span class="fr">🌀 Pas tout à fait ! Ton programme ne connaît pas d'arguments <code class="kbd">-i</code>/<code class="kbd">-o</code> ; il lit <code class="kbd">cin</code>/écrit <code class="kbd">cout</code>, qu'on redirige avec <code class="kbd">&lt;</code> et <code class="kbd">&gt;</code>.</span><span class="en">🌀 Not quite! Your program doesn't know <code class="kbd">-i</code>/<code class="kbd">-o</code> arguments; it reads <code class="kbd">cin</code>/writes <code class="kbd">cout</code>, redirected with <code class="kbd">&lt;</code> and <code class="kbd">&gt;</code>.</span></div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)"><span class="fr">Débloquer le Grimoire ✦</span><span class="en">Unlock the Grimoire ✦</span></button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title"><span class="fr">III. Le Grimoire Portfolio</span><span class="en">III. The Portfolio Grimoire</span></div>
+          <div class="section-subtitle"><span class="fr">Missions pratiques sur les grilles 2D</span><span class="en">Practical missions on 2D grids</span></div>
+        </div>
+      </div>
+      <p class="fr">Ouvre un document <strong>"Portfolio_Grids2D_TonNom"</strong> et complète ces missions :</p>
+      <p class="en">Open a document <strong>"Portfolio_Grids2D_YourName"</strong> and complete these missions:</p>
+      <ul class="task-list">
+        <li><div class="task-num">1</div><div><span class="fr"><strong>Lecture de grille :</strong> Écris un programme qui lit L, C puis une grille L×C, et affiche l'élément à une position (y,x) donnée par l'utilisateur.</span><span class="en"><strong>Grid reading:</strong> Write a program that reads R, C then an R×C grid, and prints the element at a position (y,x) given by the user.</span></div></li>
+        <li><div class="task-num">2</div><div><span class="fr"><strong>Voisins valides :</strong> Pour une case donnée, affiche la liste de ses voisins (haut/bas/gauche/droite) qui restent DANS la grille.</span><span class="en"><strong>Valid neighbors:</strong> For a given cell, print the list of its neighbors (up/down/left/right) that stay INSIDE the grid.</span></div></li>
+        <li><div class="task-num">3</div><div><span class="fr"><strong>Pipeline de test :</strong> Capture un terminal montrant <code class="kbd">./sol &lt; input.txt &gt; out.txt</code> puis <code class="kbd">diff out.txt expected.txt</code>.</span><span class="en"><strong>Test pipeline:</strong> Screenshot a terminal showing <code class="kbd">./sol &lt; input.txt &gt; out.txt</code> then <code class="kbd">diff out.txt expected.txt</code>.</span></div></li>
+        <li><div class="task-num">4</div><div><span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique une grille 2D comme un plateau de jeu quadrillé, où chaque case a une adresse "rue + numéro".</span><span class="en"><strong>Explain to a 10-year-old:</strong> Explain a 2D grid like a checkered game board, where each square has a "street + number" address.</span></div></li>
+      </ul>
+      <p style="text-align:center; margin-top: 2rem;"><button class="next-btn show" style="margin:0;" onclick="completeLesson()"><span class="fr">Valider ce Module 🎓</span><span class="en">Validate this Module 🎓</span></button></p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;"><span class="fr">Félicitations, Cartographe des Grilles !</span><span class="en">Congratulations, Grid Cartographer!</span></h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;"><span class="fr">Tu sais naviguer et tester des grilles 2D — la base des problèmes de labyrinthes, de flood-fill et de simulation !</span><span class="en">You can navigate and test 2D grids — the base for maze problems, flood-fill, and simulation!</span></p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;"><span class="fr">Retourner au Tableau de Bord 🔮</span><span class="en">Return to Dashboard 🔮</span></a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() { resize(); stars = Array.from({ length: 160 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001 })); }
+      function draw() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => { s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a)); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill(); }); requestAnimationFrame(draw); }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body; const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) { body.classList.remove('lang-fr'); body.classList.add('lang-en'); btn.innerHTML = '🌐 <b>EN</b> / FR'; }
+      else { body.classList.remove('lang-en'); body.classList.add('lang-fr'); btn.innerHTML = '🌐 EN / <b>FR</b>'; }
+    }
+
+    // --- Widget: grille interactive de navigation ---
+    (function buildNavGrid() {
+      const gridEl = document.getElementById('nav-grid');
+      const N = 6;
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const cell = document.createElement('div');
+          cell.className = 'grid-cell';
+          if (y === 0 || y === N - 1 || x === 0 || x === N - 1) cell.classList.add('border-cell');
+          cell.addEventListener('click', () => {
+            document.querySelectorAll('.grid-cell.picked').forEach(c => c.classList.remove('picked'));
+            cell.classList.add('picked');
+            const isBorder = (y === 0 || y === N - 1 || x === 0 || x === N - 1);
+            const readout = document.getElementById('grid-readout');
+            readout.innerHTML =
+              `<span class="fr">grille[${y}][${x}] — ${isBorder ? '⚠️ case de bordure' : '✅ case intérieure'}</span>` +
+              `<span class="en">grid[${y}][${x}] — ${isBorder ? '⚠️ border cell' : '✅ interior cell'}</span>`;
+          });
+          gridEl.appendChild(cell);
+        }
+      }
+    })();
+
+    function runFakePipeline() {
+      const raw = document.getElementById('fake-input').value.trim().split('\n');
+      const out = document.getElementById('fake-output');
+      try {
+        const [rows, cols] = raw[0].trim().split(/\s+/).map(Number);
+        let sum = 0, count = 0;
+        for (let i = 1; i <= rows; i++) {
+          const nums = (raw[i] || '').trim().split(/\s+/).map(Number);
+          nums.forEach(n => { if (!isNaN(n)) { sum += n; count++; } });
+        }
+        out.textContent = `> ./sol < input.txt\nLu : ${rows} lignes x ${cols} colonnes (${count} nombres)\nSomme totale = ${sum}`;
+      } catch (e) {
+        out.textContent = '> ./sol < input.txt\nErreur de parsing — vérifie le format (L C puis les lignes).';
+      }
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = { student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice', track: localStorage.getItem('mage_track') || 'informatics', phase: 0, week: 1, day: 3, status: currentStatus, record_fail: isFailureEvent };
+      fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(res => res.json()).then(data => console.log('⚡ Progress enshrined:', data)).catch(err => console.error('🌀 Failed:', err));
+    }
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'olympiad-lesson-frame', type: eventType, lessonId: 'module-2d-grids', detail: detailData }, '*');
+    }
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextBtn = document.getElementById('next-' + quizId.replace('quiz-', ''));
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => { btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); }); errEl.classList.remove('show'); }, 1800);
+      }
+    }
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) { sec.classList.add('visible'); sectionsUnlocked = Math.max(sectionsUnlocked, n); updateProgress(); setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); }
+    }
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block'; el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+    function updateProgress(done) { const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100); document.getElementById('progress-bar').style.width = pct + '%'; }
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+    if (lessonMode !== 'review') reportActivityState('in_progress', false);
+    updateProgress();
+  </script>
+</body>
+</html>

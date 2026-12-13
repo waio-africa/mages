@@ -1,0 +1,52 @@
+{
+  "year": 2027,
+  "edition": 1,
+  "host": {
+    "country": null,
+    "city": null,
+    "website": null
+  },
+  "dates": {
+    "start": null,
+    "end": null
+  },
+  "format": {
+    "contestDays": 2,
+    "tasksPerDay": 4,
+    "hoursPerDay": 5,
+    "maxContestants": 6,
+    "languages": ["C++", "Python"]
+  },
+  "timeline": [
+    {
+      "id": "call-tasks",
+      "date": null,
+      "label": { "en": "Call for Tasks opens", "fr": "Ouverture de l'appel à tâches", "pt": "Abertura da chamada de tarefas" }
+    },
+    {
+      "id": "call-hosts",
+      "date": null,
+      "label": { "en": "Host country confirmed", "fr": "Confirmation du pays hôte", "pt": "Confirmação do país anfitrião" }
+    },
+    {
+      "id": "registration",
+      "date": null,
+      "label": { "en": "Delegation registration opens", "fr": "Ouverture des inscriptions des délégations", "pt": "Abertura das inscrições das delegações" }
+    },
+    {
+      "id": "selection",
+      "date": null,
+      "label": { "en": "National selections completed", "fr": "Fin des sélections nationales", "pt": "Conclusão das seleções nacionais" }
+    },
+    {
+      "id": "registration-close",
+      "date": null,
+      "label": { "en": "Registration deadline", "fr": "Date limite d'inscription", "pt": "Prazo de inscrição" }
+    },
+    {
+      "id": "contest",
+      "date": null,
+      "label": { "en": "WAIO 2027: arrival, contest days, awards", "fr": "WAIO 2027: arrivée, épreuves, remise des prix", "pt": "WAIO 2027: chegada, provas, cerimónia de prémios" }
+    }
+  ]
+}

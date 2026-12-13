@@ -1,0 +1,172 @@
+/*
+ * WAIO design tokens.
+ * Ink-on-paper, like the WAIO logo (black wordmark, typewriter tagline),
+ * monochrome: black, white and grays only (red is kept for errors).
+ *   --c-green is the "success/completed" role, drawn in gray, never green.
+ * Light is the default; dark applies only with data-theme="dark" (user choice).
+ * Contrast pairs are checked in src/styles/contrast.test.ts.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Colour: light (default) ───────────────────────────── */
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-surface-2: #f5f5f5;
+  --c-border: #dedede;
+  --c-text: #191919;
+  --c-text-muted: #555555;
+
+  --c-primary: #191919;
+  --c-primary-hover: #000000;
+  --c-on-primary: #ffffff;
+  --c-primary-soft: #ebebeb;
+
+  --c-accent: #191919;
+  --c-accent-hover: #444444;
+  --c-on-accent: #ffffff;
+  --c-accent-text: #191919;
+  --c-accent-soft: #f5f5f5;
+
+  --c-green: #191919;
+  --c-green-soft: #ebebeb;
+  --c-danger: #a8322a;
+  --c-danger-soft: #e7e7e7;
+
+  --c-gold: #c9971c;
+  --c-silver: #949494;
+  --c-bronze: #94582f;
+
+  --c-pattern: var(--c-text);
+  --pattern-opacity: 0.06;
+  --c-focus: #191919;
+
+  /* ── Typography ────────────────────────────────────────── */
+  --font-body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-type: 'Montserrat', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --fs-xs: 0.72rem;
+  --fs-sm: 0.83rem;
+  --fs-md: 0.94rem;
+  --fs-lg: 1.04rem;
+  --fs-xl: 1.2rem;
+  --fs-2xl: 1.45rem;
+  --fs-3xl: clamp(1.6rem, 2.4vw + 0.8rem, 2.2rem);
+  --fs-4xl: clamp(1.8rem, 3vw + 0.9rem, 2.6rem);
+  --lh-tight: 1.2;
+  --lh-body: 1.65;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ── Spacing (4px scale) ───────────────────────────────── */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --gutter: 16px;
+  --container: 1160px;
+
+  /* ── Shape & depth ─────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(30 35 48 / 0.06), 0 1px 1px rgb(30 35 48 / 0.04);
+  --shadow-md: 0 4px 14px rgb(30 35 48 / 0.08), 0 2px 4px rgb(30 35 48 / 0.04);
+  --shadow-lg: 0 14px 36px rgb(30 35 48 / 0.12);
+
+  /* ── Motion & layers ───────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --z-header: 50;
+  --z-dialog: 100;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 24px; }
+}
+
+/* ── Colour: dark (only when chosen) ─────────────────────── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #0a0a0a;
+  --c-surface: #121212;
+  --c-surface-2: #1a1a1a;
+  --c-border: #2a2a2a;
+  --c-text: #ededed;
+  --c-text-muted: #a3a3a3;
+  --c-primary: #f5f5f5;
+  --c-primary-hover: #ffffff;
+  --c-on-primary: #0a0a0a;
+  --c-primary-soft: #222222;
+  --c-accent: #f5f5f5;
+  --c-accent-hover: #d4d4d4;
+  --c-on-accent: #0a0a0a;
+  --c-accent-text: #ededed;
+  --c-accent-soft: #1f1f1f;
+  --c-green: #e5e5e5;
+  --c-green-soft: #262626;
+  --c-danger: #f08a80;
+  --c-danger-soft: #232323;
+  --c-pattern: #d4d4d4;
+  --pattern-opacity: 0.05;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+}
+
+/* ── Global document base (light DOM) ─────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: var(--sp-3); top: -100px; z-index: 1000;
+  padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-sm);
+  background: var(--c-accent); color: var(--c-on-accent); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: var(--sp-3); }
+main:focus { outline: none; }
+
+.mages-credit {
+  max-width: var(--container); margin: var(--sp-6) auto 0; padding-inline: var(--gutter);
+  font-size: var(--fs-sm); font-style: italic; color: var(--c-text-muted);
+}
+
+/* Mages: signed-in user in the header (slotted, light DOM) */
+.mages-account { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.mages-user { font-size: var(--fs-sm); font-weight: 500; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mages-signout {
+  min-height: 40px; padding: 0 0.9em; border: 1px solid var(--c-border); border-radius: var(--radius-md);
+  background: var(--c-surface); color: var(--c-text); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+.mages-signout:hover { background: var(--c-surface-2); }
+@media (max-width: 640px) { .mages-user { display: none; } }

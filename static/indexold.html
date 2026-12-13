@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mage Academy — Grand Tableau de Bord</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --emerald: #05da7c;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        main {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cinzel Decorative', cursive;
+            text-align: center;
+            background: linear-gradient(135deg, var(--gold), var(--violet), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            margin-bottom: 2rem;
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: rgba(247, 242, 232, 0.5);
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--gold);
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .form-view {
+            display: none;
+            text-align: center;
+        }
+
+        .form-view.active {
+            display: block;
+        }
+
+        input[type="text"] {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--purple);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            width: 340px;
+            text-align: center;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        #dashboard-screen {
+            display: none;
+        }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            background: var(--purple);
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .quest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .quest-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(155, 93, 229, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .quest-card.completed {
+            border-color: var(--emerald);
+            background: rgba(5, 218, 124, 0.06);
+        }
+
+        .quest-card.locked {
+            opacity: 0.4;
+            pointer-events: none;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .quest-title {
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .quest-desc {
+            font-size: 0.9rem;
+            color: rgba(247, 242, 232, 0.75);
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn.completed-btn {
+            background: linear-gradient(135deg, #049455, var(--emerald));
+        }
+
+        .btn.locked-btn {
+            background: #2a2640;
+            color: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+
+        .btn-alt {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--parchment);
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+        <div class="card" id="gate-screen">
+            <h2>Académie des Mages</h2>
+
+            <div class="tab-container">
+                <button class="tab-btn active" id="tab-reg" onclick="switchTab('reg')">Nouvelle Initiation</button>
+                <button class="tab-btn" id="tab-log" onclick="switchTab('log')">Sceau Existant</button>
+            </div>
+
+            <div class="form-view active" id="view-reg">
+                <p style="color: rgba(247,242,232,0.7); margin-bottom: 1.5rem;">Activez le code d'invitation fourni par
+                    votre instructeur.</p>
+                <input type="text" id="reg-code" placeholder="Code d'inscription Admin" autocomplete="off"><br>
+                <input type="text" id="reg-name" placeholder="Votre Nom Complet (ex: Oumar Diarra)"
+                    autocomplete="off"><br>
+                <button class="btn" style="margin-top: 1rem; width: 340px;" onclick="activateProfile()">Activer mon
+                    Espace ✦</button>
+            </div>
+
+            <div class="form-view" id="view-log">
+                <p style="color: rgba(247,242,232,0.7); margin-bottom: 1.5rem;">Inscrivez votre code activé pour ouvrir
+                    vos grimoires.</p>
+                <input type="text" id="mage-token-input" placeholder="Entrez votre code activé" autocomplete="off"><br>
+                <button class="btn" style="margin-top: 1rem; width: 340px;" onclick="submitToken()">Ouvrir le Tableau de
+                    Bord ✦</button>
+            </div>
+        </div>
+
+        <div id="dashboard-screen">
+            <div class="header-area">
+                <div>
+                    <span class="badge" id="student-track-badge">TRACK</span>
+                    <span style="margin-left: 0.5rem; font-size: 1.1rem;">Mage : <strong id="student-name-display"
+                            style="text-transform: capitalize; color: var(--gold)"></strong></span>
+                </div>
+                <button class="btn btn-alt" onclick="clearSession()">Quitter la Session</button>
+            </div>
+
+            <div class="card">
+                <h3 style="text-align: left; margin-bottom: 1.5rem;">📜 Votre Grimoire de Quêtes</h3>
+                <div class="quest-grid" id="quest-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function cleanToNumber(val) {
+            if (typeof val === 'number') return val;
+            const match = String(val).match(/\d+/); // Extracts the digit from "Phase 0" or "Day 0"
+            return match ? parseInt(match[0], 10) : 0;
+        }
+        // Structured Curriculum Map
+        const syllabi = {
+            informatics: [
+                { id: "p0-w0-d0", phase: 0, week: 0, day: 1, label: "Jour 0", title: "L'Éveil du Mage", desc: "WSL, Ubuntu, et l'architecture des systèmes.", url: "informatics/p0-w0-d1.html" },
+                { id: "p0-w0-d1", phase: 0, week: 0, day: 2, label: "Jour 1", title: "Navigation Terminal", desc: "Commandes fondamentales (ls, cd, mkdir) et machines abstraites.", url: "informatics/p0-w0-d2.html" }
+            ],
+            ai: [
+                { id: "p0-w0-d0", phase: 0, week: 0, day: 1, label: "Jour 0", title: "Introduction aux Modèles", desc: "Comprendre comment les machines apprennent à parler.", url: "ai/intro.html" }
+            ]
+        };
+
+        function switchTab(target) {
+            document.getElementById('tab-reg').classList.toggle('active', target === 'reg');
+            document.getElementById('tab-log').classList.toggle('active', target === 'log');
+            document.getElementById('view-reg').classList.toggle('active', target === 'reg');
+            document.getElementById('view-log').classList.toggle('active', target === 'log');
+        }
+
+        async function activateProfile() {
+            const token = document.getElementById('reg-code').value.trim();
+            const fullName = document.getElementById('reg-name').value.trim();
+
+            if (!token || !fullName) return alert("Veuillez remplir les deux champs d'initiation.");
+
+            try {
+                const res = await fetch('/api/students/activate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, full_name: fullName })
+                });
+
+                const data = await res.json();
+                if (!res.ok) return alert(data.detail || "Erreur lors de l'activation.");
+
+                // Enshrine verified session metadata
+                localStorage.setItem('mage_token', data.token);
+                localStorage.setItem('mage_name', data.student_id);
+                localStorage.setItem('mage_track', data.track);
+
+                renderDashboard();
+            } catch (err) {
+                alert("Impossible d'atteindre le serveur d'authentification.");
+            }
+        }
+
+        async function submitToken() {
+            const token = document.getElementById('mage-token-input').value.trim();
+            if (!token) return alert("Veuillez saisir votre code.");
+
+            try {
+                const res = await fetch(`/api/students/verify/${token}`);
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    return alert(errorData.detail || "Code invalide.");
+                }
+                const student = await res.json();
+
+                localStorage.setItem('mage_token', token);
+                localStorage.setItem('mage_name', student.student_id);
+                localStorage.setItem('mage_track', student.track);
+
+                renderDashboard();
+            } catch (err) {
+                alert("Code d'accès introuvable ou non activé.");
+            }
+        }
+
+        async function renderDashboard() {
+            const token = localStorage.getItem('mage_token');
+            const name = localStorage.getItem('mage_name');
+            const track = localStorage.getItem('mage_track');
+
+            if (!token || !name || !track) {
+                document.getElementById('gate-screen').style.display = 'block';
+                document.getElementById('dashboard-screen').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('gate-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'block';
+            document.getElementById('student-name-display').innerText = name;
+            document.getElementById('student-track-badge').innerText = track === 'ai' ? "🧙‍♂️ Ordre de l'I.A." : "⌨️ Informatique";
+
+            const container = document.getElementById('quest-container');
+            container.innerHTML = "<p>Interrogation des parchemins d'avancement...</p>";
+
+            let completedKeys = new Set();
+            try {
+                const response = await fetch(`/api/progress/${name}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    data.completed_quests.forEach(q => {
+                        completedKeys.add(`${q.track}-${q.phase}-${q.week}-${q.day}`);
+                    });
+                }
+            } catch (err) { console.error("Database tracking offline:", err); }
+
+            container.innerHTML = "";
+            let previousLessonCompleted = true;
+
+            syllabi[track].forEach((quest, index) => {
+                const matchKey = `${track}-${quest.phase}-${quest.week}-${quest.day}`;
+                const isCompleted = completedKeys.has(matchKey);
+                const isUnlocked = index === 0 || previousLessonCompleted;
+
+                const card = document.createElement('div');
+                if (isCompleted) card.className = "quest-card completed";
+                else if (!isUnlocked) card.className = "quest-card locked";
+                else card.className = "quest-card";
+
+                let buttonHTML = isCompleted
+                    ? `<a class="btn completed-btn" href="${quest.url}">Revoir la Quête ✅</a>`
+                    : isUnlocked
+                        ? `<a class="btn" href="${quest.url}">Lancer la Quête ✦</a>`
+                        : `<button class="btn locked-btn" disabled>🔒 Verrouillé</button>`;
+
+                card.innerHTML = `
+        <div>
+          <div style="font-size:0.75rem; text-transform:uppercase; color:${isCompleted ? 'var(--emerald)' : 'var(--teal)'}; font-weight:800">
+            ${quest.label} ${isCompleted ? '• COMPLÉTÉ' : ''}
+          </div>
+          <div class="quest-title">${quest.title}</div>
+          <div class="quest-desc">${quest.desc}</div>
+        </div>
+        ${buttonHTML}
+      `;
+                container.appendChild(card);
+                previousLessonCompleted = isCompleted;
+            });
+        }
+
+        function clearSession() { localStorage.clear(); location.reload(); }
+        renderDashboard();
+    </script>
+</body>
+
+</html>

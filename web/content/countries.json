@@ -1,0 +1,10 @@
+[
+  { "code": "ML", "status": "member", "name": { "en": "Mali", "fr": "Mali", "pt": "Mali" } },
+  { "code": "SN", "status": "member", "name": { "en": "Senegal", "fr": "Sénégal", "pt": "Senegal" } },
+  { "code": "GM", "status": "member", "name": { "en": "Gambia", "fr": "Gambie", "pt": "Gâmbia" } },
+  { "code": "TG", "status": "member", "name": { "en": "Togo", "fr": "Togo", "pt": "Togo" } },
+  { "code": "BF", "status": "member", "name": { "en": "Burkina Faso", "fr": "Burkina Faso", "pt": "Burkina Faso" } },
+  { "code": "NE", "status": "member", "name": { "en": "Niger", "fr": "Niger", "pt": "Níger" } },
+  { "code": "NG", "status": "member", "name": { "en": "Nigeria", "fr": "Nigeria", "pt": "Nigéria" } },
+  { "code": "GH", "status": "member", "name": { "en": "Ghana", "fr": "Ghana", "pt": "Gana" } }
+]

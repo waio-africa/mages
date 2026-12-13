@@ -1,0 +1,24 @@
+/* Mages = terminal. Forces the ink/ochre palette whatever the site theme, and lets the code background show through. */
+:root[data-app='mages'], :root[data-app='mages'][data-theme] {
+  color-scheme: dark;
+  --c-bg: #0b0c0e; --c-surface: rgba(18, 19, 22, .84); --c-surface-2: rgba(28, 29, 34, .86);
+  --c-border: #303030; --c-text: #e3e3e3; --c-text-muted: #a0a0a0;
+  --c-primary: #e5e5e5; --c-primary-hover: #ffffff; --c-on-primary: #0a0a0a; --c-primary-soft: #242424;
+  --c-accent: #e5e5e5; --c-accent-hover: #ffffff; --c-on-accent: #0a0a0a; --c-accent-text: #ededed; --c-accent-soft: #1f1f1f;
+  --c-green: #e5e5e5; --c-green-soft: #262626; --c-danger: #f08a80; --c-danger-soft: #232323;
+  --c-pattern: #e5e5e5; --pattern-opacity: .08; --c-focus: #e5e5e5;
+  --font-display: var(--font-mono);
+  --shadow-sm: none; --shadow-md: 0 0 0 1px #303030; --shadow-lg: 0 0 0 1px #3c3c3c, 0 12px 40px rgb(0 0 0 / .5);
+}
+:root[data-app='mages'] body { background: #0b0c0e; }
+:root[data-app='mages'] main h1::before { content: '> '; color: #e5e5e5; }
+:root[data-app='mages'] main h1::after { content: ''; display: inline-block; width: .5em; height: .09em; margin-left: .12em; background: #e5e5e5; animation: m-caret 1.2s steps(1) infinite; }
+:root[data-app='mages'] .mages-credit { font-family: var(--font-mono); font-style: normal; }
+:root[data-app='mages'] .mages-credit::before { content: '// '; color: #e5e5e5; }
+@keyframes m-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-app='mages'] main h1::after { animation: none; } }
+
+:root[data-app='mages'] waio-theme-toggle { display: none; }
+/* the template's dark rules paint body/main opaque, which would hide the code background */
+:root[data-app='mages'][data-theme] { background: #0b0c0e; }
+:root[data-app='mages'][data-theme] body, :root[data-app='mages'][data-theme] main { background: transparent !important; }

@@ -1,0 +1,16 @@
+name: Sync Content to Mages
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Mages Content Sync
+        run: |
+          curl -fsSL -X POST "${{ secrets.MAGES_URL }}/api/sync/github" \
+            -H "Content-Type: application/json" \
+            -H "X-Sync-Secret: ${{ secrets.MAGES_SYNC_SECRET }}" \
+            -d "{\"repository\":{\"full_name\":\"${{ github.repository }}\"},\"ref\":\"${{ github.ref }}\"}"

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module — L'Évaluation / Module — Evaluation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --code-bg: #0d0a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-pink { background: rgba(255, 107, 157, 0.2); border: 1px solid rgba(255, 107, 157, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .command { color: var(--teal); font-weight: 600; }
+    .code-block .kw { color: var(--pink); font-weight: 600; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .setup-steps { counter-reset: step; list-style: none; padding: 0; }
+    .setup-steps li { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 12px; padding: 1rem 1rem 1rem 3.5rem; margin-bottom: 1rem; position: relative; }
+    .setup-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    /* Widget: local judge simulator */
+    .judge-problem { background: rgba(0,0,0,0.3); border: 1px solid rgba(155,93,229,0.3); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.25rem; font-size: 0.92rem; }
+    .judge-problem .jp-title { color: var(--gold); font-weight: 800; margin-bottom: 0.4rem; }
+    .judge-case { display: flex; align-items: center; gap: 0.9rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.6rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; }
+    .judge-status { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; background: rgba(255,255,255,0.1); }
+    .judge-status.pass { background: var(--teal); color: var(--ink); }
+    .judge-status.fail { background: var(--pink); color: var(--ink); }
+    .judge-status.spin { animation: spin 0.8s linear infinite; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--gold); background: transparent; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .judge-body { flex: 1; }
+    .judge-in { color: rgba(247,242,232,0.6); }
+    .judge-diff { margin-top: 0.3rem; }
+    .judge-diff .exp { color: var(--teal); }
+    .judge-diff .act { color: var(--pink); }
+    .judge-time { color: rgba(247,242,232,0.5); font-size: 0.78rem; white-space: nowrap; }
+    .judge-btn-row { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+    .str-btn { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(155,93,229,0.4); color: var(--parchment); font-family: 'Source Code Pro', monospace; font-size: 0.82rem; border-radius: 8px; padding: 0.5rem 0.8rem; cursor: pointer; transition: all 0.2s; }
+    .str-btn:hover { border-color: var(--gold); background: rgba(249,200,70,0.12); }
+    .str-btn:disabled { opacity: 0.4; cursor: default; }
+    #judge-summary { font-weight: 700; font-size: 0.92rem; }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .judge-case { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">🧪 Phase 0 · Semaine 1 · Jour 5</span>
+      <span class="en">🧪 Phase 0 · Week 1 · Day 5</span>
+    </div>
+    <h1>
+      <span class="fr">L'Art de l'Évaluation</span>
+      <span class="en">The Art of Evaluation</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Attaque tes premiers vrais problèmes de concours, et apprends à tester ton code toi-même avant de l'envoyer.</span>
+      <span class="en">Tackle your first real contest problems, and learn to test your code yourself before submitting it.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Div. 4 Sandbox -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🏖️</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. Le Bac à Sable Div. 4</span>
+            <span class="en">I. The Div. 4 Sandbox</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Problèmes d'introduction des concours ouverts de bas niveau</span>
+            <span class="en">Introductory problems from low-tier open contests</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Sur Codeforces, la <strong>Division 4</strong> est la porte d'entrée officielle des concours :
+        des problèmes courts, sans piège caché, pensés pour de vrais débutants. C'est exactement
+        là que tu dois t'entraîner en premier — pas sur les problèmes "impressionnants" que tu vois
+        sur YouTube.
+      </p>
+      <p class="en">
+        On Codeforces, <strong>Division 4</strong> is the official entry point to contests: short
+        problems, no hidden traps, designed for genuine beginners. That's exactly where you should
+        train first — not on the "impressive" problems you see on YouTube.
+      </p>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🧩 Le squelette universel d'un problème Div. 4 :</strong> presque tous suivent la même forme — lire T (nombre de cas de test), puis boucler T fois pour résoudre et afficher chaque cas.</span>
+        <span class="en"><strong>🧩 The universal Div. 4 problem skeleton:</strong> almost all of them follow the same shape — read T (number of test cases), then loop T times to solve and print each one.</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Structure standard multi-cas</div>
+        <span class="kw">int</span> main() {<br>
+        &nbsp;&nbsp;<span class="kw">int</span> T; <span class="command">cin</span> &gt;&gt; T;<br>
+        &nbsp;&nbsp;<span class="kw">while</span> (T--) {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// lire les données du cas courant</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// résoudre</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// afficher la réponse de CE cas</span><br>
+        &nbsp;&nbsp;}<br>
+        }
+      </div>
+
+      <p class="fr">
+        La difficulté n'est presque jamais l'algorithme — c'est de bien lire l'énoncé, respecter
+        <strong>exactement</strong> le format de sortie demandé, et penser aux <strong>cas limites</strong>
+        (nombres négatifs, zéro, très grandes valeurs).
+      </p>
+      <p class="en">
+        The difficulty is almost never the algorithm — it's reading the statement carefully, matching
+        <strong>exactly</strong> the requested output format, and thinking about <strong>edge cases</strong>
+        (negative numbers, zero, very large values).
+      </p>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🎯 Méthode en 4 étapes pour chaque problème :</strong></span>
+        <span class="en"><strong>🎯 4-step method for every problem:</strong></span>
+        <ul>
+          <li><span class="fr">Lis l'énoncé deux fois avant d'écrire une seule ligne de code</span><span class="en">Read the statement twice before writing a single line of code</span></li>
+          <li><span class="fr">Vérifie les contraintes (jusqu'où peuvent aller les nombres ?)</span><span class="en">Check the constraints (how large can the numbers get?)</span></li>
+          <li><span class="fr">Teste ton idée à la main sur l'exemple donné</span><span class="en">Test your idea by hand on the given example</span></li>
+          <li><span class="fr">Code, puis teste sur les cas limites avant d'envoyer</span><span class="en">Code it, then test edge cases before submitting</span></li>
+        </ul>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Un problème Div. 4 annonce : "La première ligne contient T, le nombre de cas de test." Quelle structure dois-tu utiliser ?</span>
+          <span class="en">A Div. 4 problem states: "The first line contains T, the number of test cases." Which structure should you use?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. Lire une seule fois, puis résoudre directement</span>
+            <span class="en">A. Read once, then solve directly</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. Une boucle qui s'exécute T fois, lisant et résolvant un cas à chaque tour</span>
+            <span class="en">B. A loop running T times, reading and solving one case each iteration</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. Ignorer T et lire jusqu'à la fin du fichier</span>
+            <span class="en">C. Ignore T and read until end of file</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">🏆 Exactement ! <code class="kbd">while (T--)</code> ou <code class="kbd">for (int i = 0; i &lt; T; i++)</code> — c'est le squelette universel des problèmes multi-cas.</span>
+          <span class="en">🏆 Exactly! <code class="kbd">while (T--)</code> or <code class="kbd">for (int i = 0; i &lt; T; i++)</code> — that's the universal skeleton for multi-case problems.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Pas tout à fait ! T te dit précisément combien de cas suivent — il faut boucler dessus. La bonne réponse est (B).</span>
+          <span class="en">🌀 Not quite! T tells you exactly how many cases follow — you must loop over it. The correct answer is (B).</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer la Section II ✦</span>
+          <span class="en">Unlock Section II ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Local Testing Suite -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">⏱️</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. La Suite de Tests Locale</span>
+            <span class="en">II. The Local Testing Suite</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Simuler un environnement de concours chronométré, directement dans le terminal</span>
+            <span class="en">Simulating a timed contest environment, directly in the terminal</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Envoyer ton code au juge en ligne et attendre le verdict, c'est lent. Un compétiteur sérieux
+        <strong>teste localement d'abord</strong> : il compare sa sortie à la sortie attendue, et
+        mesure son temps d'exécution — tout ça sans quitter le terminal.
+      </p>
+      <p class="en">
+        Submitting your code to the online judge and waiting for the verdict is slow. A serious
+        competitor <strong>tests locally first</strong>: comparing their output to the expected
+        output, and measuring execution time — all without leaving the terminal.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Comparer la sortie avec diff</div>
+        <span class="command">g++</span> -O2 -o sol sol.cpp<br>
+        <span class="command">./sol</span> &lt; test1.txt &gt; monResultat.txt<br>
+        <span class="command">diff</span> monResultat.txt attendu1.txt<br>
+        <span class="comment">// aucune sortie de diff = sortie identique = ✅</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>⏱️ Chronométrer avec <code class="kbd">time</code> :</strong> ajoute simplement <code class="kbd">time</code> avant ta commande pour voir combien de temps ton programme a réellement pris — essentiel pour repérer une solution trop lente avant l'envoi.</span>
+        <span class="en"><strong>⏱️ Timing with <code class="kbd">time</code>:</strong> just add <code class="kbd">time</code> before your command to see exactly how long your program took — essential for catching a too-slow solution before submitting.</span>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Mesurer le temps d'exécution</div>
+        <span class="command">time</span> ./sol &lt; test1.txt &gt; /dev/null<br>
+        <span class="comment">// real  0m0.087s   ← ce chiffre doit rester sous la limite du concours</span>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🧪 Simulateur de Juge Local — teste en direct</span>
+          <span class="en">🧪 Local Judge Simulator — test it live</span>
+        </div>
+        <div class="judge-problem">
+          <div class="jp-title">
+            <span class="fr">Problème : Somme de Deux Entiers</span>
+            <span class="en">Problem: Sum of Two Integers</span>
+          </div>
+          <span class="fr">Étant donné a et b, afficher a + b. Limite de temps : 1 seconde.</span>
+          <span class="en">Given a and b, print a + b. Time limit: 1 second.</span>
+        </div>
+        <div id="judge-cases">
+          <div class="judge-case" id="judge-case-0">
+            <div class="judge-status" id="judge-status-0">1</div>
+            <div class="judge-body">
+              <div class="judge-in">in: a=2, b=3</div>
+              <div class="judge-diff" id="judge-diff-0"></div>
+            </div>
+            <div class="judge-time" id="judge-time-0"></div>
+          </div>
+          <div class="judge-case" id="judge-case-1">
+            <div class="judge-status" id="judge-status-1">2</div>
+            <div class="judge-body">
+              <div class="judge-in">in: a=10, b=-4</div>
+              <div class="judge-diff" id="judge-diff-1"></div>
+            </div>
+            <div class="judge-time" id="judge-time-1"></div>
+          </div>
+          <div class="judge-case" id="judge-case-2">
+            <div class="judge-status" id="judge-status-2">3</div>
+            <div class="judge-body">
+              <div class="judge-in">in: a=999999, b=1 <span style="color:rgba(247,242,232,.45)">(cas limite)</span></div>
+              <div class="judge-diff" id="judge-diff-2"></div>
+            </div>
+            <div class="judge-time" id="judge-time-2"></div>
+          </div>
+        </div>
+        <div class="judge-btn-row">
+          <button class="str-btn" id="judge-run-btn" onclick="runJudge()">
+            <span class="fr">▶ Lancer la suite de tests</span><span class="en">▶ Run the test suite</span>
+          </button>
+          <button class="str-btn" onclick="resetJudge()">
+            <span class="fr">↺ Réinitialiser</span><span class="en">↺ Reset</span>
+          </button>
+          <span id="judge-summary"></span>
+        </div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>💡 </strong>Le test 3 a un bug volontaire dans cette démo — c'est exactement le genre de cas limite (débordement, valeur extrême) qui passe inaperçu si tu ne testes que l'exemple fourni !</span>
+        <span class="en"><strong>💡 </strong>Test 3 has an intentional bug in this demo — that's exactly the kind of edge case (overflow, extreme value) that slips through if you only test the provided example!</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu veux vérifier, en local, que ton programme respecte une limite de temps de 2 secondes ET produit la bonne sortie. Quelle est la meilleure méthode ?</span>
+          <span class="en">You want to verify, locally, that your program respects a 2-second time limit AND produces the correct output. What's the best method?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. Relire le code des yeux, sans l'exécuter</span>
+            <span class="en">A. Re-read the code by eye, without running it</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. Exécuter avec <code class="kbd">time ./prog &lt; test.txt</code> et comparer la sortie avec <code class="kbd">diff</code></span>
+            <span class="en">B. Run with <code class="kbd">time ./prog &lt; test.txt</code> and compare the output with <code class="kbd">diff</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. Envoyer directement sur le juge en ligne et espérer que ça passe</span>
+            <span class="en">C. Submit straight to the online judge and hope it passes</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Bravo ! <code class="kbd">time</code> + <code class="kbd">diff</code> te donnent en quelques secondes ce qu'un envoi en ligne mettrait des minutes à confirmer.</span>
+          <span class="en">🏆 Well done! <code class="kbd">time</code> + <code class="kbd">diff</code> give you in seconds what an online submission would take minutes to confirm.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait ! (A) ne détecte ni les bugs d'exécution ni la lenteur, et (C) gaspille des tentatives précieuses. La bonne réponse est (B).</span>
+          <span class="en">🌀 Not quite! (A) catches neither runtime bugs nor slowness, and (C) wastes precious submission attempts. The correct answer is (B).</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour5_TonNom"</strong>) et complète ces missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day5_YourName"</strong>) and complete these missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Premier problème Div. 4 :</strong> résous un problème A d'une Div. 4 récente sur Codeforces. Capture ton code et le verdict "Accepted".</span>
+            <span class="en"><strong>First Div. 4 problem:</strong> solve an A-level problem from a recent Div. 4 on Codeforces. Screenshot your code and the "Accepted" verdict.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Squelette multi-cas :</strong> écris un template réutilisable avec la structure <code class="kbd">while(T--)</code>, prêt à copier pour n'importe quel problème.</span>
+            <span class="en"><strong>Multi-case skeleton:</strong> write a reusable template with the <code class="kbd">while(T--)</code> structure, ready to copy for any problem.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Fichiers de test locaux :</strong> crée <em>test1.txt</em> et <em>attendu1.txt</em> pour un de tes problèmes, puis capture le résultat de <code class="kbd">diff</code> montrant une sortie identique.</span>
+            <span class="en"><strong>Local test files:</strong> create <em>test1.txt</em> and <em>expected1.txt</em> for one of your problems, then screenshot the <code class="kbd">diff</code> result showing identical output.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Chasse au cas limite :</strong> invente un cas limite (valeur négative, zéro, très grand nombre) pour un de tes problèmes résolus, et vérifie que ton programme le gère bien. Capture le test.</span>
+            <span class="en"><strong>Edge-case hunt:</strong> invent an edge case (negative value, zero, very large number) for one of your solved problems, and verify your program handles it. Screenshot the test.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> explique pourquoi tester son code soi-même avant de l'envoyer est plus rapide que d'attendre le verdict du site, comme si tu comparais "goûter la soupe avant de la servir" à "servir sans goûter".</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> explain why testing your own code before submitting is faster than waiting for the site's verdict, as if comparing "tasting the soup before serving it" to "serving without tasting".</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 5 🎓</span>
+          <span class="en">Validate my Day 5 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Juge de Toi-Même !</span>
+        <span class="en">Congratulations, Judge of Your Own Work!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu sais maintenant aborder un problème Div. 4 avec méthode, et tester ton code toi-même — chronométrage et comparaison de sortie compris — avant même de l'envoyer !</span>
+        <span class="en">You now know how to approach a Div. 4 problem methodically, and how to test your own code — timing and output comparison included — before even submitting it!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    // --- Widget: local judge simulator ---
+    const judgeTests = [
+      { expected: '5', actual: '5', ms: 8 },
+      { expected: '6', actual: '6', ms: 7 },
+      { expected: '1000000', actual: '999999', ms: 9 } // bug volontaire : overflow / off-by-one pédagogique
+    ];
+    function runJudge() {
+      resetJudge();
+      const btn = document.getElementById('judge-run-btn');
+      btn.disabled = true;
+      let i = 0;
+      function step() {
+        if (i > 0) finalizeCase(i - 1);
+        if (i >= judgeTests.length) {
+          btn.disabled = false;
+          const passed = judgeTests.filter(t => t.expected === t.actual).length;
+          const summary = document.getElementById('judge-summary');
+          const color = passed === judgeTests.length ? 'var(--teal)' : 'var(--pink)';
+          summary.style.color = color;
+          summary.innerHTML = `<span class="fr">${passed}/${judgeTests.length} tests réussis</span><span class="en">${passed}/${judgeTests.length} tests passed</span>`;
+          return;
+        }
+        const statusEl = document.getElementById('judge-status-' + i);
+        statusEl.className = 'judge-status spin';
+        statusEl.textContent = '';
+        i++;
+        setTimeout(step, 550);
+      }
+      step();
+    }
+    function finalizeCase(idx) {
+      const t = judgeTests[idx];
+      const statusEl = document.getElementById('judge-status-' + idx);
+      const diffEl = document.getElementById('judge-diff-' + idx);
+      const timeEl = document.getElementById('judge-time-' + idx);
+      const ok = t.expected === t.actual;
+      statusEl.className = 'judge-status ' + (ok ? 'pass' : 'fail');
+      statusEl.textContent = ok ? '✓' : '✕';
+      timeEl.textContent = t.ms + ' ms';
+      if (ok) {
+        diffEl.innerHTML = `<span class="fr">sortie = "${t.actual}" ✅</span><span class="en">output = "${t.actual}" ✅</span>`;
+      } else {
+        diffEl.innerHTML = `<span class="judge-diff"><span class="exp">attendu: "${t.expected}"</span> vs <span class="act">obtenu: "${t.actual}"</span></span>`;
+      }
+    }
+    function resetJudge() {
+      judgeTests.forEach((t, i) => {
+        const statusEl = document.getElementById('judge-status-' + i);
+        statusEl.className = 'judge-status';
+        statusEl.textContent = (i + 1);
+        document.getElementById('judge-diff-' + i).textContent = '';
+        document.getElementById('judge-time-' + i).textContent = '';
+      });
+      document.getElementById('judge-summary').textContent = '';
+      document.getElementById('judge-run-btn').disabled = false;
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 1, day: 5,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'module-evaluation',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    resetJudge();
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

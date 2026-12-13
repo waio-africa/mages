@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jour 4 — Le Grimoire des Tenseurs & Le Graphe de Calcul / Day 4 — The Tensor Grimoire & The Computational
+        Graph</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --emerald: #2ecc71;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+        }
+
+        .dash-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(0, 201, 177, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--teal);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dash-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+            color: var(--gold);
+        }
+
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.7rem, 4.6vw, 3rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.25rem 5rem;
+        }
+
+        .lesson-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .lesson-section.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-purple {
+            background: rgba(108, 63, 197, .35);
+            border: 1px solid rgba(108, 63, 197, .5);
+        }
+
+        .icon-teal {
+            background: rgba(0, 201, 177, .2);
+            border: 1px solid rgba(0, 201, 177, .4);
+        }
+
+        .icon-pink {
+            background: rgba(255, 107, 157, .2);
+            border: 1px solid rgba(255, 107, 157, .4);
+        }
+
+        .icon-gold {
+            background: rgba(249, 200, 70, .18);
+            border: 1px solid rgba(249, 200, 70, .4);
+        }
+
+        .icon-emerald {
+            background: rgba(46, 204, 113, .18);
+            border: 1px solid rgba(46, 204, 113, .45);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .lesson-section p,
+        .lesson-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .lesson-section ul,
+        .lesson-section ol {
+            padding-left: 1.5rem;
+            margin-top: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lesson-section li {
+            margin-bottom: .4rem;
+        }
+
+        .spell-box {
+            background: rgba(155, 93, 229, .15);
+            border-left: 4px solid var(--violet);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .spell-box strong {
+            color: var(--gold);
+        }
+
+        .olympiad-box {
+            background: rgba(255, 107, 157, .08);
+            border: 1.5px solid rgba(255, 107, 157, .4);
+            border-radius: 12px;
+            padding: 1.1rem 1.3rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .olympiad-box .ob-label {
+            font-weight: 800;
+            color: var(--pink);
+            text-transform: uppercase;
+            font-size: .78rem;
+            letter-spacing: .08em;
+            display: block;
+            margin-bottom: .5rem;
+        }
+
+        .warn-box {
+            background: rgba(249, 200, 70, .08);
+            border: 1.5px dashed rgba(249, 200, 70, .5);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .93rem;
+        }
+
+        .warn-box .wb-label {
+            font-weight: 800;
+            color: var(--gold);
+            display: block;
+            margin-bottom: .4rem;
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        .code-block {
+            background: #0a0716;
+            border: 1px solid rgba(155, 93, 229, .35);
+            border-radius: 12px;
+            margin: 1.25rem 0;
+            overflow-x: auto;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, .4);
+        }
+
+        .code-block .code-header {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .55rem 1rem;
+            border-bottom: 1px solid rgba(155, 93, 229, .25);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: rgba(247, 242, 232, .45);
+            font-weight: 700;
+        }
+
+        .code-block .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            font-family: 'Source Code Pro', monospace;
+            font-size: .85rem;
+            line-height: 1.65;
+            color: #d9d3ff;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-block .c-out {
+            border-top: 1px dashed rgba(0, 201, 177, .3);
+            background: rgba(0, 201, 177, .04);
+        }
+
+        .code-block .c-out pre {
+            color: var(--teal);
+        }
+
+        .code-block .cm {
+            color: rgba(247, 242, 232, .4);
+        }
+
+        .code-block .ck {
+            color: var(--pink);
+        }
+
+        .code-block .cs {
+            color: var(--gold);
+        }
+
+        .code-block .cn {
+            color: #87b2ff;
+        }
+
+        .diagram {
+            background: rgba(0, 0, 0, .35);
+            border: 1px dashed rgba(155, 93, 229, .4);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin: 1.25rem 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--teal);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .pipe-node {
+            border-radius: 12px;
+            padding: .6rem 1.1rem;
+            font-weight: 700;
+            font-size: .9rem;
+            box-shadow: 0 0 18px var(--glow);
+        }
+
+        .pipeline .pipe-arrow {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            margin-top: .75rem;
+        }
+
+        .compare-table th {
+            background: rgba(155, 93, 229, .3);
+            padding: .6rem 1rem;
+            text-align: left;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--teal);
+        }
+
+        .compare-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table td {
+            background: rgba(255, 255, 255, .04);
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .compare-table td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table tr:hover td {
+            background: rgba(155, 93, 229, .12);
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(0, 201, 177, .3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .task-num {
+            background: var(--teal);
+            color: var(--ink);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .quiz-block {
+            background: rgba(249, 200, 70, .06);
+            border: 1px solid rgba(249, 200, 70, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(155, 93, 229, .25);
+            border-color: var(--violet);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+        }
+
+        .opt-btn.wrong {
+            background: rgba(255, 107, 157, .18);
+            border-color: var(--pink);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-btn.multi.picked {
+            background: rgba(155, 93, 229, .3);
+            border-color: var(--violet);
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .feedback.err {
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        .next-btn {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: .85rem 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 22px var(--glow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .next-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            animation: fadeSlide .4s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--glow);
+        }
+
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        .blank-input {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, .45);
+            border: 1.5px solid var(--violet);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: .95rem;
+            font-weight: 700;
+            padding: .35rem .6rem;
+            width: 140px;
+            text-align: center;
+            outline: none;
+        }
+
+        .blank-input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .blank-input.correct {
+            border-color: var(--teal);
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .blank-input.wrong {
+            border-color: var(--pink);
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        .check-btn {
+            background: rgba(0, 201, 177, .25);
+            border: 1.5px solid var(--teal);
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: .85rem;
+            padding: .45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: .5rem;
+            transition: transform .15s, box-shadow .2s;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 14px var(--glow);
+        }
+
+        .toc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: .75rem;
+            margin-top: 1.25rem;
+        }
+
+        .toc a {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(155, 93, 229, .3);
+            border-radius: 10px;
+            padding: .75rem .9rem;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--parchment);
+            text-decoration: none;
+            display: block;
+            transition: all .2s;
+        }
+
+        .toc a:hover {
+            border-color: var(--gold);
+            background: rgba(249, 200, 70, .12);
+            transform: translateY(-2px);
+        }
+
+        .toc a .toc-num {
+            color: var(--teal);
+            margin-right: .4rem;
+        }
+
+        @media (max-width: 580px) {
+            .lesson-section {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .dash-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            header {
+                padding: 5.5rem 1rem 1.5rem;
+            }
+
+            .compare-table,
+            .compare-table thead,
+            .compare-table tbody,
+            .compare-table th,
+            .compare-table td,
+            .compare-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .compare-table thead {
+                display: none;
+            }
+
+            .compare-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid rgba(155, 93, 229, 0.2);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .compare-table td {
+                text-align: left;
+                padding: 0.5rem 0.75rem;
+                border: none !important;
+            }
+
+            .task-list li {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">🌾 Phase 1 · Semaine 1 · Jour 4</span>
+            <span class="en">🌾 Phase 1 · Week 1 · Day 4</span>
+        </div>
+        <h1>
+            <span class="fr">Le Grimoire des Tenseurs & Le Graphe de Calcul</span>
+            <span class="en">The Tensor Grimoire & The Computational Graph</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Apprenti mage, aujourd'hui tu entres dans l'atelier secret de <strong>PyTorch</strong> :
+                tu apprends à façonner et déplacer des <strong>tenseurs</strong> entre CPU et GPU, à
+                forger des <strong>Datasets</strong> et <strong>DataLoaders</strong> sur mesure, et à percer le
+                mystère du <strong>graphe de calcul</strong> — comment Autograd se souvient de chaque sortilège
+                lancé en avant pour ensuite faire ruisseler les gradients en arrière. C'est la fondation de tout
+                entraînement de réseau de neurones à venir.</span>
+            <span class="en">Apprentice mage, today you enter PyTorch's secret workshop:
+                you learn to shape and move <strong>tensors</strong> between CPU and GPU, to
+                forge custom <strong>Datasets</strong> and <strong>DataLoaders</strong>, and to unravel the
+                mystery of the <strong>computational graph</strong> — how Autograd remembers every spell
+                cast forward so it can later stream gradients backward. This is the foundation of every
+                neural network training to come.</span>
+        </p>
+    </header>
+
+    <main>
+        <!-- ════════ SECTION 0 — ROADMAP ════════ -->
+        <div class="lesson-section visible" id="sec-0">
+            <div class="section-header">
+                <div class="section-icon icon-gold">🗺️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">Carte de la Quête du Jour</span>
+                        <span class="en">Today's Quest Map</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">8 chapitres du grimoire à débloquer</span>
+                        <span class="en">8 grimoire chapters to unlock</span>
+                    </div>
+                </div>
+            </div>
+            <p class="fr">Cette leçon couvre les fondations pratiques de <strong>PyTorch</strong> — création et
+                manipulation de tenseurs, gestion CPU/GPU, <code>Dataset</code> et <code>DataLoader</code> sur mesure
+                — ainsi que les mathématiques du <strong>graphe de calcul</strong> (Chapitre 7 de <em>Mathematics for
+                    Machine Learning</em> sur l'optimisation par descente de gradient, et les mécaniques internes
+                d'Autograd). Niveau Olympiade : chaque section combine théorie rigoureuse, exemples de code
+                exécutables, pièges classiques de mémoire et de gradients, et exercices chronométrés. Un mage qui
+                maîtrise le tenseur et le graphe de calcul peut entraîner n'importe quel réseau.</p>
+            <p class="en">This lesson covers the practical foundations of <strong>PyTorch</strong> — tensor creation
+                and manipulation, CPU/GPU management, custom <code>Dataset</code> and <code>DataLoader</code> — as
+                well as the mathematics of the <strong>computational graph</strong> (Chapter 7 of <em>Mathematics for
+                    Machine Learning</em> on gradient-descent optimization, and the internal mechanics of Autograd).
+                Olympiad level: every section combines rigorous theory, runnable code examples, classic memory and
+                gradient pitfalls, and timed exercises. A mage who masters the tensor and the computational graph can
+                train any network.</p>
+
+            <div class="toc">
+                <a href="#sec-1"><span class="toc-num">01</span><span class="fr">Naissance d'un Tenseur</span><span
+                        class="en">Birth of a Tensor</span></a>
+                <a href="#sec-2"><span class="toc-num">02</span><span class="fr">Manipuler la Matière des
+                        Tenseurs</span><span class="en">Manipulating Tensor Matter</span></a>
+                <a href="#sec-3"><span class="toc-num">03</span><span class="fr">Le Pont CPU ↔ GPU</span><span
+                        class="en">The CPU ↔ GPU Bridge</span></a>
+                <a href="#sec-4"><span class="toc-num">04</span><span class="fr">Le Graphe de Calcul &
+                        Autograd</span><span class="en">The Computational Graph & Autograd</span></a>
+                <a href="#sec-5"><span class="toc-num">05</span><span class="fr">La Passe Arrière & la Descente de
+                        Gradient</span><span class="en">The Backward Pass & Gradient Descent</span></a>
+                <a href="#sec-6"><span class="toc-num">06</span><span class="fr">Gérer la Mémoire d'un
+                        Mage</span><span class="en">Managing a Mage's Memory</span></a>
+                <a href="#sec-7"><span class="toc-num">07</span><span class="fr">Forger Dataset &
+                        DataLoader</span><span class="en">Forging Dataset & DataLoader</span></a>
+                <a href="#sec-8"><span class="toc-num">08</span><span class="fr">Le Grimoire Portfolio</span><span
+                        class="en">The Portfolio Grimoire</span></a>
+            </div>
+
+            <p style="text-align:center; margin-top: 1.75rem;">
+                <button class="next-btn show" style="margin:0;" onclick="showSection(1)">
+                    <span class="fr">Commencer la Quête ✦</span>
+                    <span class="en">Begin the Quest ✦</span>
+                </button>
+            </p>
+        </div>
+
+        <!-- ════════ SECTION 1 — TENSOR CREATION ════════ -->
+        <div class="lesson-section" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-purple">🔷</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. Naissance d'un Tenseur</span>
+                        <span class="en">I. Birth of a Tensor</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">torch.Tensor : le matériau premier de tout sortilège</span>
+                        <span class="en">torch.Tensor: the raw material of every spell</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Un <strong>tenseur</strong> est un tableau multidimensionnel de nombres à virgule
+                flottante (ou d'entiers) — le scalaire est un tenseur d'ordre 0, le vecteur d'ordre 1, la matrice
+                d'ordre 2, et au-delà ce sont des tenseurs d'ordre N. PyTorch construit son univers entier autour de
+                la classe <code>torch.Tensor</code> : c'est elle qui porte les données, mais aussi — et c'est là sa
+                vraie magie — l'<em>historique des opérations</em> qui l'ont produite, ce qui permettra plus tard de
+                calculer des gradients automatiquement.</p>
+            <p class="en">A <strong>tensor</strong> is a multidimensional array of floating-point (or integer)
+                numbers — a scalar is a rank-0 tensor, a vector rank-1, a matrix rank-2, and beyond that we have
+                rank-N tensors. PyTorch builds its entire universe around the <code>torch.Tensor</code> class: it
+                carries the data, but also — and this is its true magic — the <em>history of operations</em> that
+                produced it, which will later allow gradients to be computed automatically.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> <span class="cn">import</span> torch
+<span class="ck">In [2]:</span> a = torch.tensor([1.0, 2.0, 3.0])
+<span class="ck">In [3]:</span> a
+<span class="ck">Out[3]:</span> tensor([1., 2., 3.])
+
+<span class="ck">In [4]:</span> b = torch.zeros(2, 3)
+<span class="ck">In [5]:</span> c = torch.ones(2, 3)
+<span class="ck">In [6]:</span> d = torch.rand(2, 3)        <span class="cm"># uniforme [0,1)</span>
+<span class="ck">In [7]:</span> e = torch.randn(2, 3)       <span class="cm"># normale (0,1)</span>
+<span class="ck">In [8]:</span> a.shape, a.dtype, a.device
+<span class="ck">Out[8]:</span> (torch.Size([3]), torch.float32, device(type='cpu'))</pre>
+            </div>
+
+            <p class="fr">Chaque tenseur possède trois propriétés fondamentales que tu dois toujours connaître par
+                cœur : <code>.shape</code> (les dimensions), <code>.dtype</code> (le type des éléments — souvent
+                <code>torch.float32</code> par défaut), et <code>.device</code> (où vivent les données — CPU ou
+                GPU, voir Section III). Une erreur de dtype ou de device est la cause numéro un des bugs en
+                deep learning.</p>
+            <p class="en">Every tensor has three fundamental properties you must know by heart: <code>.shape</code>
+                (the dimensions), <code>.dtype</code> (the element type — often <code>torch.float32</code> by
+                default), and <code>.device</code> (where the data lives — CPU or GPU, see Section III). A dtype or
+                device mismatch is the number-one cause of deep learning bugs.</p>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Les Trois Loyautés d'un Tenseur :</strong> <code>shape</code> répond
+                    "quelle forme ?", <code>dtype</code> répond "quel type de nombre ?" (<code>float32</code>,
+                    <code>float64</code>, <code>int64</code>, <code>bool</code>...), <code>device</code> répond "où
+                    physiquement ?" (<code>cpu</code> ou <code>cuda:0</code>). Deux tenseurs ne peuvent interagir
+                    dans une opération que s'ils sont compatibles sur ces trois axes (ou diffusables — voir Section
+                    II).</span>
+                <span class="en"><strong>📜 A Tensor's Three Loyalties:</strong> <code>shape</code> answers "what
+                    form?", <code>dtype</code> answers "what kind of number?" (<code>float32</code>,
+                    <code>float64</code>, <code>int64</code>, <code>bool</code>...), <code>device</code> answers
+                    "where physically?" (<code>cpu</code> or <code>cuda:0</code>). Two tensors can only interact in
+                    an operation if they're compatible on these three axes (or broadcastable — see Section II).</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> f = torch.tensor([1, 2, 3], dtype=torch.float64)
+<span class="ck">In [10]:</span> g = f.to(torch.int32)        <span class="cm"># conversion de type</span>
+<span class="ck">In [11]:</span> h = torch.arange(0, 10, 2)   <span class="cm"># tensor([0,2,4,6,8])</span>
+<span class="ck">In [12]:</span> i = torch.linspace(0, 1, 5)  <span class="cm"># 5 points entre 0 et 1</span>
+<span class="ck">In [13]:</span> j = torch.eye(3)             <span class="cm"># matrice identité 3x3</span></pre>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — float64 par habitude NumPy</span>
+                <span class="wb-label en">⚠️ Classic Trap — float64 out of NumPy habit</span>
+                <span class="fr">Les développeurs habitués à NumPy créent souvent des tenseurs en <code>float64</code>
+                    sans s'en rendre compte (NumPy utilise <code>float64</code> par défaut). PyTorch et les GPU sont
+                    optimisés pour <code>float32</code> : entraîner un réseau en <code>float64</code> double la
+                    mémoire utilisée et peut ralentir l'entraînement de 2× sans aucun gain de précision utile pour le
+                    deep learning.</span>
+                <span class="en">Developers coming from NumPy habits often create tensors in <code>float64</code>
+                    without realizing it (NumPy defaults to <code>float64</code>). PyTorch and GPUs are optimized for
+                    <code>float32</code>: training a network in <code>float64</code> doubles memory usage and can
+                    slow training by 2× with no useful precision gain for deep learning.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Propriétés du Tenseur</span><span class="en">Trial 1
+                        — Tensor Properties</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Quel attribut d'un tenseur PyTorch indique s'il vit sur le CPU ou le
+                        GPU ?</span>
+                    <span class="en">Which attribute of a PyTorch tensor indicates whether it lives on the CPU or
+                        GPU?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">A.
+                            <code>.dtype</code></span><span class="en">A. <code>.dtype</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">B.
+                            <code>.shape</code></span><span class="en">B. <code>.shape</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',true)"><span class="fr">C.
+                            <code>.device</code></span><span class="en">C. <code>.device</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">D.
+                            <code>.requires_grad</code></span><span class="en">D.
+                            <code>.requires_grad</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-ok"><span class="fr">🏆 Exact ! <code>.device</code> indique
+                        l'emplacement physique des données : <code>cpu</code> ou <code>cuda:0</code>, <code>cuda:1</code>,
+                        etc.</span><span class="en">🏆 Correct! <code>.device</code> indicates the physical location
+                        of the data: <code>cpu</code> or <code>cuda:0</code>, <code>cuda:1</code>, etc.</span></div>
+                <div class="feedback" id="fb-quiz-1-1-err"><span class="fr">🌀 <code>.dtype</code> est le type des
+                        éléments, <code>.shape</code> est la forme — aucun des deux ne parle de localisation
+                        physique.</span><span class="en">🌀 <code>.dtype</code> is the element type, <code>.shape</code>
+                        is the form — neither speaks to physical location.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Dtype par Défaut</span><span class="en">Trial 2 —
+                        Default Dtype</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr"><code>torch.tensor([1.0, 2.0])</code> aura par défaut quel dtype ?</span>
+                    <span class="en">What dtype will <code>torch.tensor([1.0, 2.0])</code> have by default?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">A.
+                            <code>torch.float64</code></span><span class="en">A.
+                            <code>torch.float64</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',true)"><span class="fr">B.
+                            <code>torch.float32</code></span><span class="en">B.
+                            <code>torch.float32</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">C.
+                            <code>torch.int64</code></span><span class="en">C.
+                            <code>torch.int64</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-2-ok"><span class="fr">🏆 Exact ! PyTorch utilise
+                        <code>float32</code> par défaut pour les flottants — c'est le standard du deep learning, par
+                        opposition au <code>float64</code> par défaut de NumPy.</span><span class="en">🏆 Correct!
+                        PyTorch defaults to <code>float32</code> for floats — this is the deep learning standard, in
+                        contrast to NumPy's <code>float64</code> default.</span></div>
+                <div class="feedback" id="fb-quiz-1-2-err"><span class="fr">🌀 Contrairement à NumPy, PyTorch
+                        privilégie la précision simple (32 bits) car elle suffit largement pour l'entraînement de
+                        réseaux et économise mémoire et calcul.</span><span class="en">🌀 Unlike NumPy, PyTorch favors
+                        single precision (32-bit) since it's more than enough for network training and saves both
+                        memory and compute.</span></div>
+                <button class="next-btn" id="next-1-2" onclick="showSection(2)"><span class="fr">Suite : Manipuler la
+                        Matière des Tenseurs ✦</span><span class="en">Continue: Manipulating Tensor Matter
+                        ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 2 — TENSOR MANIPULATION ════════ -->
+        <div class="lesson-section" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-teal">🧩</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Manipuler la Matière des Tenseurs</span>
+                        <span class="en">II. Manipulating Tensor Matter</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">view, reshape, indexation, broadcasting, opérations in-place</span>
+                        <span class="en">view, reshape, indexing, broadcasting, in-place ops</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Façonner un tenseur, c'est changer sa <em>forme</em> sans toucher à ses
+                <em>données</em>. <code>.view()</code> et <code>.reshape()</code> font cela en O(1) quand c'est
+                possible, car ils ne font que réinterpréter le même bloc de mémoire contiguë avec un nouveau
+                <em>stride</em>. <code>.view()</code> exige que le tenseur soit contigu en mémoire ; <code>.reshape()</code>
+                copie silencieusement les données si nécessaire — c'est plus sûr mais peut masquer une copie
+                coûteuse.</p>
+            <p class="en">Shaping a tensor means changing its <em>form</em> without touching its <em>data</em>.
+                <code>.view()</code> and <code>.reshape()</code> do this in O(1) when possible, because they merely
+                reinterpret the same contiguous block of memory with a new <em>stride</em>. <code>.view()</code>
+                requires the tensor to be memory-contiguous; <code>.reshape()</code> silently copies data if needed —
+                safer, but can hide an expensive copy.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> x = torch.arange(12)
+<span class="ck">In [2]:</span> x.shape
+<span class="ck">Out[2]:</span> torch.Size([12])
+
+<span class="ck">In [3]:</span> y = x.view(3, 4)        <span class="cm"># réinterprétation, 0 copie</span>
+<span class="ck">In [4]:</span> z = x.reshape(2, 6)     <span class="cm"># idem si possible</span>
+<span class="ck">In [5]:</span> w = x.view(3, -1)       <span class="cm"># -1 = "devine cette dimension"</span>
+<span class="ck">In [6]:</span> y.t()                    <span class="cm"># transposée — NON contiguë !</span>
+<span class="ck">In [7]:</span> y.t().is_contiguous()
+<span class="ck">Out[7]:</span> False
+<span class="ck">In [8]:</span> y.t().contiguous().view(-1)  <span class="cm"># forcer la copie d'abord</span></pre>
+            </div>
+
+            <p class="fr">L'<strong>indexation</strong> de tenseurs ressemble à NumPy, avec en plus le
+                <strong>découpage avancé</strong> (advanced indexing) par masque booléen ou liste d'indices, et
+                <code>.unsqueeze()</code> / <code>.squeeze()</code> pour ajouter ou retirer une dimension de taille
+                1 — essentiel pour aligner les formes avant une opération.</p>
+            <p class="en"><strong>Tensor indexing</strong> resembles NumPy, plus <strong>advanced indexing</strong>
+                via boolean mask or index list, and <code>.unsqueeze()</code> / <code>.squeeze()</code> to add or
+                remove a size-1 dimension — essential for aligning shapes before an operation.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> m = torch.tensor([[1,2,3],[4,5,6],[7,8,9]])
+<span class="ck">In [10]:</span> m[0, :]                 <span class="cm"># tensor([1,2,3])</span>
+<span class="ck">In [11]:</span> m[:, 1]                 <span class="cm"># tensor([2,5,8])</span>
+<span class="ck">In [12]:</span> m[m > 5]                <span class="cm"># masque booléen -> tensor([6,7,8,9])</span>
+<span class="ck">In [13]:</span> m[[0, 2]]               <span class="cm"># lignes 0 et 2</span>
+<span class="ck">In [14]:</span> v = torch.tensor([1,2,3])
+<span class="ck">In [15]:</span> v.unsqueeze(0).shape
+<span class="ck">Out[15]:</span> torch.Size([1, 3])
+<span class="ck">In [16]:</span> v.unsqueeze(0).squeeze(0).shape
+<span class="ck">Out[16]:</span> torch.Size([3])</pre>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Le Broadcasting :</strong> Deux tenseurs de formes différentes peuvent
+                    interagir si, en comparant leurs dimensions de droite à gauche, chaque paire est soit égale,
+                    soit l'une des deux vaut 1. PyTorch "étire" alors virtuellement la dimension de taille 1 sans
+                    copie réelle. Ex : un tenseur (3,1) et un (1,4) se combinent en (3,4).</span>
+                <span class="en"><strong>📜 Broadcasting:</strong> Two tensors of different shapes can interact if,
+                    comparing dimensions right-to-left, every pair is either equal or one of them is 1. PyTorch then
+                    virtually "stretches" the size-1 dimension without an actual copy. E.g., a (3,1) tensor and a
+                    (1,4) tensor combine into a (3,4).</span>
+            </div>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">🔗 Broadcasting d'un (3,1) et d'un (1,4)</span><span
+                        class="en">🔗 Broadcasting a (3,1) and a (1,4)</span></div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:1.25rem; flex-wrap:wrap;">
+                    <div
+                        style="border:2px solid var(--teal); border-radius:10px; padding:.6rem 1rem; background:rgba(0,201,177,.08);">
+                        <span style="font-weight:700;color:var(--teal);">A</span>
+                        <span style="font-size:.8rem;display:block;color:rgba(247,242,232,.7);">shape (3, 1)</span>
+                    </div>
+                    <span style="color:var(--gold);font-size:1.4rem;">+</span>
+                    <div
+                        style="border:2px solid var(--pink); border-radius:10px; padding:.6rem 1rem; background:rgba(255,107,157,.08);">
+                        <span style="font-weight:700;color:var(--pink);">B</span>
+                        <span style="font-size:.8rem;display:block;color:rgba(247,242,232,.7);">shape (1, 4)</span>
+                    </div>
+                    <span style="color:var(--gold);font-size:1.4rem;">→</span>
+                    <div
+                        style="border:2px solid var(--violet); border-radius:10px; padding:.6rem 1rem; background:rgba(155,93,229,.08);">
+                        <span style="font-weight:700;color:var(--violet);">Résultat</span>
+                        <span style="font-size:.8rem;display:block;color:rgba(247,242,232,.7);">shape (3, 4)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Opérations In-Place et Autograd</span>
+                <span class="wb-label en">⚠️ Classic Trap — In-Place Ops and Autograd</span>
+                <span class="fr">Les opérations suffixées par <code>_</code> (ex: <code>.add_()</code>,
+                    <code>.mul_()</code>, <code>.zero_()</code>) modifient le tenseur <em>sur place</em>, économisant
+                    de la mémoire. Mais sur un tenseur qui participe au graphe de calcul (<code>requires_grad=True</code>),
+                    cela peut <strong>détruire l'historique nécessaire au calcul du gradient</strong> et déclencher
+                    une erreur "a leaf Variable that requires grad is being used in an in-place operation" lors du
+                    <code>.backward()</code>. Utilise les versions non in-place (<code>x = x + 1</code>) pendant
+                    l'entraînement, sauf si tu sais exactement ce que tu fais.</span>
+                <span class="en">Operations suffixed with <code>_</code> (e.g. <code>.add_()</code>,
+                    <code>.mul_()</code>, <code>.zero_()</code>) modify the tensor <em>in place</em>, saving memory.
+                    But on a tensor that participates in the computational graph
+                    (<code>requires_grad=True</code>), this can <strong>destroy the history needed for gradient
+                        computation</strong> and trigger an "a leaf Variable that requires grad is being used in an
+                    in-place operation" error during <code>.backward()</code>. Use non-in-place versions
+                    (<code>x = x + 1</code>) during training unless you know exactly what you're doing.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — view vs reshape</span><span class="en">Trial 1 —
+                        view vs reshape</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi <code>.reshape()</code> est-il considéré plus "sûr" que
+                        <code>.view()</code> mais potentiellement plus coûteux ?</span>
+                    <span class="en">Why is <code>.reshape()</code> considered "safer" than <code>.view()</code> but
+                        potentially more costly?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)"><span class="fr">A. Il fonctionne
+                            uniquement sur le GPU</span><span class="en">A. It only works on GPU</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',true)"><span class="fr">B. Il copie
+                            silencieusement les données si le tenseur n'est pas contigu</span><span class="en">B. It
+                            silently copies data if the tensor isn't contiguous</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)"><span class="fr">C. Il ne marche
+                            que sur les tenseurs 1D</span><span class="en">C. It only works on 1D tensors</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-ok"><span class="fr">🏆 Exact ! <code>.view()</code> échoue
+                        avec une erreur si le tenseur n'est pas contigu, alors que <code>.reshape()</code> effectue
+                        silencieusement une copie — pratique, mais cela peut coûter mémoire et temps sans que tu t'en
+                        rendes compte.</span><span class="en">🏆 Correct! <code>.view()</code> fails with an error if
+                        the tensor isn't contiguous, while <code>.reshape()</code> silently performs a copy —
+                        convenient, but it can cost memory and time without your noticing.</span></div>
+                <div class="feedback" id="fb-quiz-2-1-err"><span class="fr">🌀 Les deux fonctionnent sur CPU et GPU et
+                        sur tout nombre de dimensions. La différence est dans leur gestion de la contiguïté
+                        mémoire.</span><span class="en">🌀 Both work on CPU and GPU and on any number of dimensions.
+                        The difference lies in how they handle memory contiguity.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Broadcasting</span><span class="en">Trial 2 —
+                        Broadcasting</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Un tenseur de shape (5, 1) et un de shape (1, 3) sont additionnés. Quelle est la
+                        shape du résultat ?</span>
+                    <span class="en">A tensor of shape (5, 1) and one of shape (1, 3) are added. What's the result's
+                        shape?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)"><span class="fr">A. Erreur —
+                            shapes incompatibles</span><span class="en">A. Error — incompatible shapes</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',true)"><span class="fr">B. (5,
+                            3)</span><span class="en">B. (5, 3)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)"><span class="fr">C. (1,
+                            1)</span><span class="en">C. (1, 1)</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-ok"><span class="fr">🏆 Exact ! Chaque dimension de taille 1 est
+                        étirée pour correspondre à l'autre : (5,1) et (1,3) deviennent (5,3) — c'est exactement le
+                        produit extérieur si l'opération est une addition.</span><span class="en">🏆 Correct! Each
+                        size-1 dimension is stretched to match the other: (5,1) and (1,3) become (5,3) — this is
+                        exactly an outer-sum pattern.</span></div>
+                <div class="feedback" id="fb-quiz-2-2-err"><span class="fr">🌀 Compare les dimensions de droite à
+                        gauche : 1 vs 3 → 3 (l'un des deux est 1) ; 5 vs 1 → 5. Le résultat combine les deux
+                        maxima.</span><span class="en">🌀 Compare dimensions right to left: 1 vs 3 → 3 (one of them is
+                        1); 5 vs 1 → 5. The result combines both maxima.</span></div>
+                <button class="next-btn" id="next-2-2" onclick="showSection(3)"><span class="fr">Suite : Le Pont CPU
+                        ↔ GPU ✦</span><span class="en">Continue: The CPU ↔ GPU Bridge ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 3 — CPU ↔ GPU ════════ -->
+        <div class="lesson-section" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-pink">⚡</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Le Pont CPU ↔ GPU</span>
+                        <span class="en">III. The CPU ↔ GPU Bridge</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">.to(device), .cuda(), .cpu() et le coût caché du transfert</span>
+                        <span class="en">.to(device), .cuda(), .cpu() and the hidden cost of transfer</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Un GPU exécute des milliers d'opérations matricielles en parallèle, ce qui le rend
+                idéal pour le deep learning. Mais un tenseur sur CPU et un tenseur sur GPU ne peuvent <strong>jamais
+                </strong> interagir directement dans une opération — PyTorch lèvera une <code>RuntimeError</code>.
+                Il faut explicitement déplacer les données avec <code>.to(device)</code>, qui retourne une
+                <em>nouvelle</em> référence (le tenseur d'origine n'est pas modifié si le device change).</p>
+            <p class="en">A GPU executes thousands of matrix operations in parallel, making it ideal for deep
+                learning. But a CPU tensor and a GPU tensor can <strong>never</strong> interact directly in an
+                operation — PyTorch will raise a <code>RuntimeError</code>. Data must be explicitly moved with
+                <code>.to(device)</code>, which returns a <em>new</em> reference (the original tensor is unchanged if
+                the device differs).</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> device = torch.device("cuda" <span class="cn">if</span> torch.cuda.is_available() <span class="cn">else</span> "cpu")
+<span class="ck">In [2]:</span> device
+<span class="ck">Out[2]:</span> device(type='cuda')
+
+<span class="ck">In [3]:</span> x = torch.randn(1000, 1000)
+<span class="ck">In [4]:</span> x_gpu = x.to(device)        <span class="cm"># copie vers le GPU</span>
+<span class="ck">In [5]:</span> x.device, x_gpu.device
+<span class="ck">Out[5]:</span> (device(type='cpu'), device(type='cuda', index=0))
+
+<span class="ck">In [6]:</span> y = x + x_gpu               <span class="cm"># ❌ RuntimeError !</span>
+<span class="ck">In [7]:</span> y = x.to(device) + x_gpu     <span class="cm"># ✅ les deux sur GPU</span>
+<span class="ck">In [8]:</span> z = x_gpu.cpu()              <span class="cm"># retour explicite au CPU</span></pre>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Le Patron Universel :</strong> Tout script PyTorch professionnel
+                    commence par <code>device = torch.device("cuda" if torch.cuda.is_available() else "cpu")</code>,
+                    puis déplace le <strong>modèle</strong> ET les <strong>données</strong> vers ce device avec
+                    <code>.to(device)</code>. Ce patron rend ton code portable : il tourne sur GPU s'il y en a un, et
+                    sur CPU sinon, sans aucune modification.</span>
+                <span class="en"><strong>📜 The Universal Pattern:</strong> Every professional PyTorch script begins
+                    with <code>device = torch.device("cuda" if torch.cuda.is_available() else "cpu")</code>, then
+                    moves both the <strong>model</strong> AND the <strong>data</strong> to that device with
+                    <code>.to(device)</code>. This pattern makes your code portable: it runs on GPU if one exists,
+                    and on CPU otherwise, with no modification.</span>
+            </div>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">🌉 Le Voyage d'un Tenseur</span><span class="en">🌉 A
+                        Tensor's Journey</span></div>
+                <div class="pipeline">
+                    <div class="pipe-node" style="background:rgba(108,63,197,.35);border:1px solid var(--purple);">
+                        <span class="fr">RAM système (CPU)</span><span class="en">System RAM (CPU)</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(249,200,70,.2);border:1px solid var(--gold);">
+                        <span class="fr">.to('cuda') — bus PCIe</span><span class="en">.to('cuda') — PCIe bus</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(0,201,177,.2);border:1px solid var(--teal);">
+                        <span class="fr">VRAM (GPU) — calcul parallèle</span><span class="en">VRAM (GPU) — parallel
+                            compute</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Transferts Excessifs CPU↔GPU</span>
+                <span class="wb-label en">⚠️ Classic Trap — Excessive CPU↔GPU Transfers</span>
+                <span class="fr">Le transfert PCIe entre CPU et GPU est <strong>lent</strong> comparé au calcul sur
+                    GPU lui-même. Appeler <code>.cpu()</code> ou <code>.item()</code> à l'intérieur d'une boucle
+                    d'entraînement (par exemple pour logger une perte à chaque batch) force une synchronisation et
+                    peut ralentir l'entraînement de manière spectaculaire. Accumule les métriques sur GPU et ne
+                    transfère qu'à la fin de l'epoch.</span>
+                <span class="en">PCIe transfer between CPU and GPU is <strong>slow</strong> compared to computation on
+                    the GPU itself. Calling <code>.cpu()</code> or <code>.item()</code> inside a training loop (e.g.
+                    to log a loss every batch) forces a synchronization and can dramatically slow training.
+                    Accumulate metrics on the GPU and only transfer at the end of the epoch.</span>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [9]:</span> torch.cuda.is_available()
+<span class="ck">Out[9]:</span> True
+<span class="ck">In [10]:</span> torch.cuda.device_count()
+<span class="ck">Out[10]:</span> 1
+<span class="ck">In [11]:</span> torch.cuda.get_device_name(0)
+<span class="ck">Out[11]:</span> 'NVIDIA A100-SXM4-40GB'
+<span class="ck">In [12]:</span> torch.cuda.memory_allocated() / 1e6   <span class="cm"># Mo utilisés</span></pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Interaction Inter-Device</span><span class="en">Trial
+                        1 — Cross-Device Interaction</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Que se passe-t-il si on additionne un tenseur CPU et un tenseur GPU
+                        directement ?</span>
+                    <span class="en">What happens if you add a CPU tensor and a GPU tensor directly?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">A. PyTorch
+                            déplace automatiquement vers le GPU</span><span class="en">A. PyTorch automatically moves
+                            to GPU</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',true)"><span class="fr">B. Une
+                            RuntimeError est levée</span><span class="en">B. A RuntimeError is raised</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">C. Le résultat
+                            est silencieusement faux</span><span class="en">C. The result is silently
+                            wrong</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-1-ok"><span class="fr">🏆 Exact ! PyTorch refuse explicitement
+                        toute opération entre tenseurs de devices différents — c'est volontaire, pour éviter les
+                        transferts cachés et coûteux.</span><span class="en">🏆 Correct! PyTorch explicitly refuses
+                        any operation between tensors on different devices — this is intentional, to avoid hidden,
+                        costly transfers.</span></div>
+                <div class="feedback" id="fb-quiz-3-1-err"><span class="fr">🌀 PyTorch ne devine jamais ton intention
+                        — il préfère lever une erreur claire plutôt que de faire un transfert silencieux qui
+                        ralentirait ton code sans que tu le saches.</span><span class="en">🌀 PyTorch never guesses
+                        your intention — it prefers raising a clear error over a silent transfer that would slow your
+                        code without your knowing.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Le Patron de Portabilité</span><span class="en">Trial
+                        2 — The Portability Pattern</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Dans le patron universel <code>device = torch.device(...)</code>, que doit-on
+                        déplacer vers <code>device</code> ?</span>
+                    <span class="en">In the universal <code>device = torch.device(...)</code> pattern, what must be
+                        moved to <code>device</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">A. Seulement le
+                            modèle</span><span class="en">A. Only the model</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">B. Seulement les
+                            données</span><span class="en">B. Only the data</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',true)"><span class="fr">C. Le modèle ET
+                            les données</span><span class="en">C. The model AND the data</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-2-ok"><span class="fr">🏆 Exact ! Si le modèle est sur GPU mais
+                        les données restent sur CPU (ou vice-versa), la passe avant échouera avec une erreur de
+                        device mismatch.</span><span class="en">🏆 Correct! If the model is on GPU but the data stays
+                        on CPU (or vice versa), the forward pass will fail with a device mismatch error.</span></div>
+                <div class="feedback" id="fb-quiz-3-2-err"><span class="fr">🌀 Modèle et données doivent toujours
+                        résider sur le même device pour que les opérations matricielles fonctionnent.</span><span
+                        class="en">🌀 The model and the data must always reside on the same device for matrix
+                        operations to work.</span></div>
+                <button class="next-btn" id="next-3-2" onclick="showSection(4)"><span class="fr">Suite : Le Graphe de
+                        Calcul & Autograd ✦</span><span class="en">Continue: The Computational Graph & Autograd
+                        ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 4 — COMPUTATIONAL GRAPH & AUTOGRAD ════════ -->
+        <div class="lesson-section" id="sec-4">
+            <div class="section-header">
+                <div class="section-icon icon-gold">🕸️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">IV. Le Graphe de Calcul & Autograd</span>
+                        <span class="en">IV. The Computational Graph & Autograd</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">requires_grad, grad_fn, et la passe avant qui se souvient</span>
+                        <span class="en">requires_grad, grad_fn, and the forward pass that remembers</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Chaque fois que tu effectues une opération entre tenseurs dont au moins un a
+                <code>requires_grad=True</code>, PyTorch construit silencieusement un <strong>graphe de calcul
+                    dynamique</strong> (un graphe orienté acyclique, ou DAG) : chaque nœud est une opération, chaque
+                arête porte les tenseurs intermédiaires. Ce graphe est construit <em>pendant</em> la passe avant
+                (forward), opération par opération — c'est pourquoi on parle de "define-by-run" : le graphe n'existe
+                pas avant l'exécution, il <em>est</em> l'exécution.</p>
+            <p class="en">Every time you perform an operation between tensors where at least one has
+                <code>requires_grad=True</code>, PyTorch silently builds a <strong>dynamic computational graph</strong>
+                (a directed acyclic graph, or DAG): each node is an operation, each edge carries the intermediate
+                tensors. This graph is built <em>during</em> the forward pass, operation by operation — which is why
+                we call it "define-by-run": the graph doesn't exist before execution, it <em>is</em> the execution.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> x = torch.tensor(2.0, requires_grad=True)
+<span class="ck">In [2]:</span> w = torch.tensor(3.0, requires_grad=True)
+<span class="ck">In [3]:</span> b = torch.tensor(1.0, requires_grad=True)
+
+<span class="ck">In [4]:</span> y = w * x + b           <span class="cm"># passe avant : forge le graphe</span>
+<span class="ck">In [5]:</span> z = y ** 2
+
+<span class="ck">In [6]:</span> y.grad_fn
+<span class="ck">Out[6]:</span> &lt;AddBackward0 object at 0x7f...&gt;
+<span class="ck">In [7]:</span> z.grad_fn
+<span class="ck">Out[7]:</span> &lt;PowBackward0 object at 0x7f...&gt;
+<span class="ck">In [8]:</span> x.grad_fn  <span class="cm"># None — x est une "feuille" (leaf)</span></pre>
+            </div>
+
+            <p class="fr">Chaque tenseur intermédiaire (non-feuille) porte un attribut <code>.grad_fn</code> qui
+                pointe vers la fonction qui l'a créé — c'est le fil d'Ariane du graphe. Les tenseurs
+                <strong>feuilles</strong> (créés directement par l'utilisateur avec <code>requires_grad=True</code>,
+                comme <code>x</code>, <code>w</code>, <code>b</code>) ont <code>grad_fn = None</code> car ils ne
+                sont le résultat d'aucune opération — c'est en eux que les gradients finiront par s'accumuler.</p>
+            <p class="en">Every intermediate (non-leaf) tensor carries a <code>.grad_fn</code> attribute pointing to
+                the function that created it — this is the graph's thread of Ariadne. <strong>Leaf</strong> tensors
+                (created directly by the user with <code>requires_grad=True</code>, like <code>x</code>,
+                <code>w</code>, <code>b</code>) have <code>grad_fn = None</code> since they aren't the result of any
+                operation — it's in them that gradients will ultimately accumulate.</p>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">🕸️ Le Graphe de y = w·x + b, z = y²</span><span
+                        class="en">🕸️ The Graph of y = w·x + b, z = y²</span></div>
+                <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; align-items:center;">
+                    <div style="display:flex; flex-direction:column; gap:.5rem;">
+                        <div
+                            style="border:2px solid var(--teal); border-radius:10px; padding:.5rem 1rem; background:rgba(0,201,177,.1); text-align:center;">
+                            <strong style="color:var(--teal);">x</strong>
+                            <div style="font-size:.7rem;color:rgba(247,242,232,.6);">leaf, requires_grad</div>
+                        </div>
+                        <div
+                            style="border:2px solid var(--teal); border-radius:10px; padding:.5rem 1rem; background:rgba(0,201,177,.1); text-align:center;">
+                            <strong style="color:var(--teal);">w</strong>
+                            <div style="font-size:.7rem;color:rgba(247,242,232,.6);">leaf, requires_grad</div>
+                        </div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--gold); border-radius:10px; padding:.5rem 1rem; background:rgba(249,200,70,.1); text-align:center;">
+                        <strong style="color:var(--gold);">MulBackward0</strong>
+                        <div style="font-size:.7rem;color:rgba(247,242,232,.6);">w·x</div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--violet); border-radius:10px; padding:.5rem 1rem; background:rgba(155,93,229,.1); text-align:center;">
+                        <strong style="color:var(--violet);">AddBackward0</strong>
+                        <div style="font-size:.7rem;color:rgba(247,242,232,.6);">y = w·x + b</div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--pink); border-radius:10px; padding:.5rem 1rem; background:rgba(255,107,157,.1); text-align:center;">
+                        <strong style="color:var(--pink);">PowBackward0</strong>
+                        <div style="font-size:.7rem;color:rgba(247,242,232,.6);">z = y²</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Pourquoi "Dynamique" Compte :</strong> Contrairement aux anciens
+                    frameworks "define-and-run" (comme TensorFlow 1.x) où le graphe est figé avant l'exécution,
+                    PyTorch reconstruit le graphe à <em>chaque</em> passe avant. Cela autorise des boucles, des
+                    conditions, et une structure de réseau qui change selon les données d'entrée — un luxe inestimable
+                    en recherche, payé par une reconstruction du graphe à chaque itération.</span>
+                <span class="en"><strong>📜 Why "Dynamic" Matters:</strong> Unlike older "define-and-run" frameworks
+                    (like TensorFlow 1.x) where the graph is frozen before execution, PyTorch rebuilds the graph at
+                    <em>every</em> forward pass. This allows loops, conditionals, and network structure that changes
+                    based on input data — an invaluable luxury for research, paid for by rebuilding the graph every
+                    iteration.</span>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — requires_grad se Propage</span>
+                <span class="wb-label en">⚠️ Classic Trap — requires_grad Propagates</span>
+                <span class="fr">Si <strong>n'importe quel</strong> opérande d'une opération a
+                    <code>requires_grad=True</code>, le résultat l'aura aussi automatiquement, même si tu ne l'as
+                    pas demandé explicitement. Oublier qu'un tenseur "contaminé" traîne dans ton pipeline peut faire
+                    exploser silencieusement la mémoire du graphe pendant l'inférence — d'où l'importance du
+                    <code>torch.no_grad()</code> que nous verrons en Section VI.</span>
+                <span class="en">If <strong>any</strong> operand of an operation has <code>requires_grad=True</code>,
+                    the result will automatically have it too, even if you didn't explicitly ask for it. Forgetting
+                    that a "contaminated" tensor is lingering in your pipeline can silently blow up graph memory
+                    during inference — hence the importance of <code>torch.no_grad()</code>, covered in Section VI.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Tenseurs Feuilles</span><span class="en">Trial 1 —
+                        Leaf Tensors</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi <code>x.grad_fn</code> vaut <code>None</code> pour un tenseur feuille
+                        créé par l'utilisateur ?</span>
+                    <span class="en">Why does <code>x.grad_fn</code> equal <code>None</code> for a user-created leaf
+                        tensor?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">A. C'est un
+                            bug connu de PyTorch</span><span class="en">A. It's a known PyTorch bug</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',true)"><span class="fr">B. Il n'a été
+                            produit par aucune opération du graphe</span><span class="en">B. It wasn't produced by any
+                            graph operation</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">C.
+                            <code>requires_grad</code> doit être False</span><span class="en">C.
+                            <code>requires_grad</code> must be False</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-1-ok"><span class="fr">🏆 Exact ! <code>grad_fn</code> pointe
+                        vers la fonction "créatrice" d'un tenseur. Un tenseur feuille est créé directement par toi,
+                        pas par une opération — il n'y a donc rien vers quoi pointer.</span><span class="en">🏆
+                        Correct! <code>grad_fn</code> points to the "creating" function of a tensor. A leaf tensor is
+                        created directly by you, not by an operation — so there's nothing to point to.</span></div>
+                <div class="feedback" id="fb-quiz-4-1-err"><span class="fr">🌀 Une feuille peut très bien avoir
+                        <code>requires_grad=True</code> — c'est même le cas typique pour les paramètres d'un
+                        modèle.</span><span class="en">🌀 A leaf can absolutely have
+                        <code>requires_grad=True</code> — this is in fact the typical case for model
+                        parameters.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Propagation</span><span class="en">Trial 2 —
+                        Propagation</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr"><code>a</code> a <code>requires_grad=False</code>, <code>b</code> a
+                        <code>requires_grad=True</code>. Que vaut <code>(a + b).requires_grad</code> ?</span>
+                    <span class="en"><code>a</code> has <code>requires_grad=False</code>, <code>b</code> has
+                        <code>requires_grad=True</code>. What is <code>(a + b).requires_grad</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',false)"><span class="fr">A.
+                            False</span><span class="en">A. False</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',true)"><span class="fr">B.
+                            True</span><span class="en">B. True</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',false)"><span class="fr">C. Erreur,
+                            mélange interdit</span><span class="en">C. Error, mixing forbidden</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-2-ok"><span class="fr">🏆 Exact ! Dès qu'un seul opérande exige le
+                        gradient, le résultat l'exige aussi — la "contamination" se propage le long de tout le
+                        graphe en aval.</span><span class="en">🏆 Correct! As soon as a single operand requires
+                        gradient, the result requires it too — the "contamination" propagates along the entire
+                        downstream graph.</span></div>
+                <div class="feedback" id="fb-quiz-4-2-err"><span class="fr">🌀 PyTorch ne lève pas d'erreur ici : il
+                        combine simplement les deux tenseurs et propage <code>requires_grad=True</code> dès que l'un
+                        des deux opérandes le porte.</span><span class="en">🌀 PyTorch doesn't error here: it simply
+                        combines the two tensors and propagates <code>requires_grad=True</code> as soon as one of the
+                        two operands carries it.</span></div>
+                <button class="next-btn" id="next-4-2" onclick="showSection(5)"><span class="fr">Suite : La Passe
+                        Arrière & la Descente de Gradient ✦</span><span class="en">Continue: The Backward Pass &
+                        Gradient Descent ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 5 — BACKWARD PASS & GRADIENT DESCENT ════════ -->
+        <div class="lesson-section" id="sec-5">
+            <div class="section-header">
+                <div class="section-icon icon-purple">⬅️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">V. La Passe Arrière & la Descente de Gradient</span>
+                        <span class="en">V. The Backward Pass & Gradient Descent</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">.backward(), la règle de la chaîne, et pourquoi le gradient pointe en
+                            montée</span>
+                        <span class="en">.backward(), the chain rule, and why the gradient points uphill</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Une fois la passe avant terminée et un scalaire final <code>z</code> calculé (typiquement
+                une <em>perte</em>), appeler <code>z.backward()</code> déclenche la <strong>passe arrière</strong> :
+                PyTorch traverse le graphe de calcul en sens inverse, nœud par nœud, en appliquant la
+                <strong>règle de la chaîne</strong> à chaque étape pour accumuler ∂z/∂(chaque feuille) dans
+                l'attribut <code>.grad</code> de chaque tenseur feuille concerné.</p>
+            <p class="en">Once the forward pass is complete and a final scalar <code>z</code> is computed (typically
+                a <em>loss</em>), calling <code>z.backward()</code> triggers the <strong>backward pass</strong>:
+                PyTorch traverses the computational graph in reverse, node by node, applying the <strong>chain
+                    rule</strong> at each step to accumulate ∂z/∂(each leaf) into the <code>.grad</code> attribute of
+                every relevant leaf tensor.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> x = torch.tensor(2.0, requires_grad=True)
+<span class="ck">In [2]:</span> w = torch.tensor(3.0, requires_grad=True)
+<span class="ck">In [3]:</span> b = torch.tensor(1.0, requires_grad=True)
+<span class="ck">In [4]:</span> y = w * x + b
+<span class="ck">In [5]:</span> z = y ** 2
+<span class="ck">In [6]:</span> z.backward()           <span class="cm"># déclenche la passe arrière</span>
+
+<span class="ck">In [7]:</span> x.grad   <span class="cm"># dz/dx = 2y·w = 2(7)(3) = 42</span>
+<span class="ck">Out[7]:</span> tensor(42.)
+<span class="ck">In [8]:</span> w.grad   <span class="cm"># dz/dw = 2y·x = 2(7)(2) = 28</span>
+<span class="ck">Out[8]:</span> tensor(28.)
+<span class="ck">In [9]:</span> b.grad   <span class="cm"># dz/db = 2y = 14</span>
+<span class="ck">Out[9]:</span> tensor(14.)</pre>
+            </div>
+
+            <p class="fr">Mathématiquement, pour minimiser une fonction f : ℝᵏ → ℝ différentiable, la
+                <strong>descente de gradient</strong> part d'un point initial x₀ et itère : <strong>x<sub>i+1</sub> =
+                    x<sub>i</sub> − γᵢ (∇f(x<sub>i</sub>))ᵀ</strong>, où γᵢ est le <em>pas</em> (ou <em>learning
+                    rate</em>). L'intuition de la balle qui roule : le gradient négatif pointe dans la direction de
+                la <em>plus forte descente locale</em> — c'est exactement ce que <code>.backward()</code> calcule
+                pour toi, automatiquement, peu importe la complexité du réseau.</p>
+            <p class="en">Mathematically, to minimize a differentiable function f : ℝᵏ → ℝ, <strong>gradient
+                    descent</strong> starts from an initial point x₀ and iterates: <strong>x<sub>i+1</sub> =
+                    x<sub>i</sub> − γᵢ (∇f(x<sub>i</sub>))ᵀ</strong>, where γᵢ is the <em>step size</em> (or
+                <em>learning rate</em>). The rolling-ball intuition: the negative gradient points in the direction of
+                <em>steepest local descent</em> — this is exactly what <code>.backward()</code> computes for you,
+                automatically, no matter how complex the network.</p>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">⚙️ Le Cycle d'Entraînement Complet</span><span
+                        class="en">⚙️ The Full Training Cycle</span></div>
+                <div class="pipeline">
+                    <div class="pipe-node" style="background:rgba(108,63,197,.35);border:1px solid var(--purple);">
+                        <span class="fr">1. forward()</span><span class="en">1. forward()</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(249,200,70,.2);border:1px solid var(--gold);">
+                        <span class="fr">2. loss = critère(ŷ, y)</span><span class="en">2. loss =
+                            criterion(ŷ, y)</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(255,107,157,.2);border:1px solid var(--pink);">
+                        <span class="fr">3. loss.backward()</span><span class="en">3. loss.backward()</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(0,201,177,.2);border:1px solid var(--teal);">
+                        <span class="fr">4. optimizer.step()</span><span class="en">4. optimizer.step()</span>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div class="pipe-node" style="background:rgba(155,93,229,.2);border:1px solid var(--violet);">
+                        <span class="fr">5. optimizer.zero_grad()</span><span class="en">5.
+                            optimizer.zero_grad()</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Oublier zero_grad()</span>
+                <span class="wb-label en">⚠️ Classic Trap — Forgetting zero_grad()</span>
+                <span class="fr">PyTorch <strong>accumule</strong> les gradients dans <code>.grad</code> à chaque
+                    appel de <code>.backward()</code> — il ne les remplace pas. Si tu oublies
+                    <code>optimizer.zero_grad()</code> (ou <code>tensor.grad.zero_()</code>) avant chaque nouvelle
+                    passe arrière, les gradients des batches précédents s'additionnent silencieusement aux nouveaux,
+                    corrompant tout l'entraînement sans aucune erreur visible — c'est un des bugs les plus difficiles
+                    à détecter en deep learning.</span>
+                <span class="en">PyTorch <strong>accumulates</strong> gradients in <code>.grad</code> on every call to
+                    <code>.backward()</code> — it doesn't replace them. If you forget
+                    <code>optimizer.zero_grad()</code> (or <code>tensor.grad.zero_()</code>) before each new backward
+                    pass, gradients from previous batches silently add onto the new ones, corrupting the entire
+                    training run with no visible error — one of the hardest bugs to catch in deep learning.</span>
+            </div>
+
+            <p class="fr">Le choix du pas γ est crucial : trop petit et l'entraînement est lent ; trop grand et il
+                <em>diverge</em> ou oscille en zigzag dans les vallées étroites (cas des problèmes mal conditionnés —
+                voir Mathematics for Machine Learning, §7.1). C'est précisément pour cela que des optimiseurs comme
+                <code>SGD avec momentum</code> ou <code>Adam</code> existent : ils adaptent intelligemment le pas
+                pour amortir ces oscillations.</p>
+            <p class="en">The choice of step size γ is crucial: too small and training is slow; too large and it
+                <em>diverges</em> or zigzags through narrow valleys (the case of poorly conditioned problems — see
+                Mathematics for Machine Learning, §7.1). This is precisely why optimizers like
+                <code>SGD with momentum</code> or <code>Adam</code> exist: they intelligently adapt the step to
+                dampen these oscillations.</p>
+
+            <div class="quiz-block" id="quiz-5-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Calcul de Gradient à la Main</span><span
+                        class="en">Trial 1 — Hand-Computing a Gradient</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pour <code>y = 3*x</code> et <code>z = y**2</code> avec x = 2, que vaut
+                        <code>x.grad</code> après <code>z.backward()</code> ? (Indice : règle de la chaîne, dz/dx =
+                        dz/dy · dy/dx)</span>
+                    <span class="en">For <code>y = 3*x</code> and <code>z = y**2</code> with x = 2, what is
+                        <code>x.grad</code> after <code>z.backward()</code>? (Hint: chain rule, dz/dx = dz/dy ·
+                        dy/dx)</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">A.
+                            6</span><span class="en">A. 6</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',true)"><span class="fr">B.
+                            36</span><span class="en">B. 36</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">C.
+                            12</span><span class="en">C. 12</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-1-ok"><span class="fr">🏆 Exact ! dy/dx = 3, dz/dy = 2y = 6, donc
+                        dz/dx = 6 × 3 = 18... vérifions : y = 3(2) = 6, dz/dy = 2(6) = 12, dz/dx = 12 × 3 =
+                        36.</span><span class="en">🏆 Correct! dy/dx = 3, y = 3(2) = 6, dz/dy = 2y = 12, so dz/dx =
+                        12 × 3 = 36.</span></div>
+                <div class="feedback" id="fb-quiz-5-1-err"><span class="fr">🌀 Calcule d'abord y = 3×2 = 6. Puis dz/dy
+                        = 2y = 12. Puis applique la chaîne : dz/dx = dz/dy × dy/dx = 12 × 3.</span><span
+                        class="en">🌀 First compute y = 3×2 = 6. Then dz/dy = 2y = 12. Then apply the chain rule:
+                        dz/dx = dz/dy × dy/dx = 12 × 3.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-5-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Accumulation des Gradients</span><span
+                        class="en">Trial 2 — Gradient Accumulation</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Si tu appelles <code>loss.backward()</code> deux fois sans appeler
+                        <code>zero_grad()</code> entre les deux, que se passe-t-il dans <code>.grad</code> ?</span>
+                    <span class="en">If you call <code>loss.backward()</code> twice without calling
+                        <code>zero_grad()</code> in between, what happens in <code>.grad</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">A. PyTorch lève
+                            une erreur</span><span class="en">A. PyTorch raises an error</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">B. Le second
+                            gradient remplace le premier</span><span class="en">B. The second gradient replaces the
+                            first</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',true)"><span class="fr">C. Les gradients
+                            s'additionnent</span><span class="en">C. The gradients add together</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-2-ok"><span class="fr">🏆 Exact ! L'accumulation est le
+                        comportement par défaut — c'est même utile pour simuler de gros batches sur peu de mémoire
+                        (gradient accumulation), mais dangereux si non intentionnel.</span><span class="en">🏆
+                        Correct! Accumulation is the default behavior — it's even useful to simulate large batches on
+                        limited memory (gradient accumulation), but dangerous if unintentional.</span></div>
+                <div class="feedback" id="fb-quiz-5-2-err"><span class="fr">🌀 PyTorch additionne toujours les
+                        nouveaux gradients aux anciens dans <code>.grad</code>, sauf si tu les remets explicitement à
+                        zéro.</span><span class="en">🌀 PyTorch always adds new gradients onto the old ones in
+                        <code>.grad</code>, unless you explicitly zero them out.</span></div>
+                <button class="next-btn" id="next-5-2" onclick="showSection(6)"><span class="fr">Suite : Gérer la
+                        Mémoire d'un Mage ✦</span><span class="en">Continue: Managing a Mage's Memory
+                        ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 6 — MEMORY MANAGEMENT ════════ -->
+        <div class="lesson-section" id="sec-6">
+            <div class="section-header">
+                <div class="section-icon icon-teal">🧠</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VI. Gérer la Mémoire d'un Mage</span>
+                        <span class="en">VI. Managing a Mage's Memory</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">no_grad, detach, retain_graph, et fuites d'historique</span>
+                        <span class="en">no_grad, detach, retain_graph, and history leaks</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Le graphe de calcul a un coût mémoire réel : chaque opération intermédiaire conserve les
+                tenseurs nécessaires au calcul futur des gradients. Plus le réseau est profond, plus ce coût grandit.
+                Heureusement, PyTorch offre plusieurs outils pour <strong>désactiver explicitement</strong> ce suivi
+                quand on n'en a pas besoin — typiquement à l'inférence (validation, test, déploiement) où aucun
+                <code>.backward()</code> ne sera jamais appelé.</p>
+            <p class="en">The computational graph has a real memory cost: every intermediate operation retains the
+                tensors needed for future gradient computation. The deeper the network, the larger this cost grows.
+                Fortunately, PyTorch offers several tools to <strong>explicitly disable</strong> this tracking when
+                it isn't needed — typically at inference time (validation, test, deployment) where no
+                <code>.backward()</code> will ever be called.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;ipython</div>
+                <pre><span class="ck">In [1]:</span> <span class="cn">with</span> torch.no_grad():
+   <span class="cm">...:</span>     predictions = model(x_val)    <span class="cm"># aucun graphe construit</span>
+   <span class="cm">...:</span>
+
+<span class="ck">In [2]:</span> y_detached = y.detach()         <span class="cm"># même données, hors graphe</span>
+<span class="ck">In [3]:</span> y_detached.requires_grad
+<span class="ck">Out[3]:</span> False
+
+<span class="ck">In [4]:</span> <span class="cn">@torch.no_grad()</span>
+<span class="ck">In [5]:</span> <span class="cn">def</span> evaluate(model, x):
+   <span class="cm">...:</span>     <span class="cn">return</span> model(x)         <span class="cm"># décorateur, même effet</span></pre>
+            </div>
+
+            <div class="compare-table-wrap" style="overflow-x:auto;">
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th><span class="fr">Outil</span><span class="en">Tool</span></th>
+                            <th><span class="fr">Effet</span><span class="en">Effect</span></th>
+                            <th><span class="fr">Cas d'usage typique</span><span class="en">Typical use case</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>torch.no_grad()</code></td>
+                            <td><span class="fr">Désactive le suivi pour tout le bloc</span><span class="en">Disables
+                                    tracking for the whole block</span></td>
+                            <td><span class="fr">Validation, test, inférence en production</span><span
+                                    class="en">Validation, test, production inference</span></td>
+                        </tr>
+                        <tr>
+                            <td><code>.detach()</code></td>
+                            <td><span class="fr">Détache un tenseur précis du graphe (nouvelle vue, même mémoire de
+                                    données)</span><span class="en">Detaches one specific tensor from the graph (new
+                                    view, same data memory)</span></td>
+                            <td><span class="fr">Extraire une valeur pour logging sans couper le graphe
+                                    global</span><span class="en">Extracting a value for logging without cutting the
+                                    global graph</span></td>
+                        </tr>
+                        <tr>
+                            <td><code>retain_graph=True</code></td>
+                            <td><span class="fr">Empêche la libération du graphe après <code>.backward()</code></span><span
+                                    class="en">Prevents the graph from being freed after
+                                    <code>.backward()</code></span></td>
+                            <td><span class="fr">Appeler <code>.backward()</code> plusieurs fois sur le même graphe
+                                    (rare, coûteux en mémoire)</span><span class="en">Calling
+                                    <code>.backward()</code> multiple times on the same graph (rare, memory-costly)</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>model.eval()</code></td>
+                            <td><span class="fr">Change le comportement de Dropout/BatchNorm (PAS l'autograd)</span><span
+                                    class="en">Changes Dropout/BatchNorm behavior (NOT autograd)</span></td>
+                            <td><span class="fr">Toujours combiné avec <code>no_grad()</code> à l'inférence</span><span
+                                    class="en">Always combined with <code>no_grad()</code> at inference</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Par Défaut, le Graphe S'Auto-détruit :</strong> Après un appel à
+                    <code>.backward()</code>, PyTorch libère automatiquement les buffers intermédiaires du graphe
+                    (comportement par défaut, <code>retain_graph=False</code>) — c'est une optimisation mémoire
+                    cruciale, car la plupart des entraînements n'ont besoin de parcourir le graphe qu'une seule fois
+                    par batch.</span>
+                <span class="en"><strong>📜 By Default, the Graph Self-Destructs:</strong> After a call to
+                    <code>.backward()</code>, PyTorch automatically frees the graph's intermediate buffers (default
+                    behavior, <code>retain_graph=False</code>) — a crucial memory optimization, since most training
+                    only needs to traverse the graph once per batch.</span>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — Accumuler la Perte Sans Detach</span>
+                <span class="wb-label en">⚠️ Classic Trap — Accumulating Loss Without Detach</span>
+                <span class="fr">Faire <code>total_loss += loss</code> à chaque batch dans une boucle d'entraînement
+                    (au lieu de <code>total_loss += loss.item()</code>) conserve une référence vers <strong>tout le
+                        graphe de calcul</strong> de chaque batch, car <code>loss</code> n'est pas une feuille — elle
+                    traîne son <code>grad_fn</code> avec elle. Après quelques centaines de batches, la mémoire GPU
+                    explose ("CUDA out of memory") même si chaque batch individuel est petit.</span>
+                <span class="en">Doing <code>total_loss += loss</code> on every batch in a training loop (instead of
+                    <code>total_loss += loss.item()</code>) keeps a reference to the <strong>entire computational
+                        graph</strong> of every batch, because <code>loss</code> isn't a leaf — it drags its
+                    <code>grad_fn</code> along with it. After a few hundred batches, GPU memory explodes ("CUDA out
+                    of memory") even if each individual batch is small.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-6-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — no_grad vs detach</span><span class="en">Trial 1 —
+                        no_grad vs detach</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Quelle est la différence principale entre <code>torch.no_grad()</code> et
+                        <code>.detach()</code> ?</span>
+                    <span class="en">What's the main difference between <code>torch.no_grad()</code> and
+                        <code>.detach()</code>?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',true)"><span class="fr">A. no_grad agit
+                            sur tout un bloc de code, detach agit sur un tenseur précis</span><span class="en">A.
+                            no_grad acts on a whole code block, detach acts on a specific tensor</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',false)"><span class="fr">B. Ils sont
+                            strictement identiques</span><span class="en">B. They are strictly identical</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-1',false)"><span class="fr">C. detach ne
+                            fonctionne que sur GPU</span><span class="en">C. detach only works on GPU</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-6-1-ok"><span class="fr">🏆 Exact ! <code>no_grad()</code> est un
+                        gestionnaire de contexte qui désactive le suivi pour toute opération à l'intérieur du bloc ;
+                        <code>.detach()</code> cible un seul tenseur et le sort chirurgicalement du graphe sans
+                        affecter les autres.</span><span class="en">🏆 Correct! <code>no_grad()</code> is a context
+                        manager disabling tracking for every operation inside the block; <code>.detach()</code>
+                        targets a single tensor and surgically removes it from the graph without affecting
+                        others.</span></div>
+                <div class="feedback" id="fb-quiz-6-1-err"><span class="fr">🌀 Pense à la portée : l'un est un
+                        contexte global temporaire, l'autre est une opération ciblée sur un tenseur unique.</span><span
+                        class="en">🌀 Think about scope: one is a temporary global context, the other is a targeted
+                        operation on a single tensor.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-6-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Fuite Mémoire Classique</span><span class="en">Trial
+                        2 — Classic Memory Leak</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi <code>total_loss += loss.item()</code> est-il préférable à
+                        <code>total_loss += loss</code> pour logger l'entraînement ?</span>
+                    <span class="en">Why is <code>total_loss += loss.item()</code> preferable to
+                        <code>total_loss += loss</code> for logging training?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',false)"><span class="fr">A.
+                            <code>.item()</code> est plus rapide à écrire</span><span class="en">A.
+                            <code>.item()</code> is faster to type</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',true)"><span class="fr">B.
+                            <code>.item()</code> extrait un nombre Python pur, sans traîner le graphe de
+                            calcul</span><span class="en">B. <code>.item()</code> extracts a plain Python number,
+                            without dragging along the computational graph</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-6-2',false)"><span class="fr">C. Les deux
+                            sont strictement équivalents</span><span class="en">C. Both are strictly
+                            equivalent</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-6-2-ok"><span class="fr">🏆 Exact ! <code>.item()</code> convertit
+                        un tenseur scalaire en simple flottant Python, coupant toute référence au graphe — c'est la
+                        manière sûre d'accumuler des métriques sans accumuler la mémoire.</span><span class="en">🏆
+                        Correct! <code>.item()</code> converts a scalar tensor to a plain Python float, cutting any
+                        reference to the graph — the safe way to accumulate metrics without accumulating
+                        memory.</span></div>
+                <div class="feedback" id="fb-quiz-6-2-err"><span class="fr">🌀 La différence n'est pas de vitesse de
+                        frappe : <code>loss</code> garde son <code>grad_fn</code> et tout l'historique du batch,
+                        tandis que <code>.item()</code> ne garde que la valeur numérique.</span><span class="en">🌀
+                        The difference isn't typing speed: <code>loss</code> keeps its <code>grad_fn</code> and the
+                        entire batch history, while <code>.item()</code> keeps only the numeric value.</span></div>
+                <button class="next-btn" id="next-6-2" onclick="showSection(7)"><span class="fr">Suite : Forger
+                        Dataset & DataLoader ✦</span><span class="en">Continue: Forging Dataset & DataLoader
+                        ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 7 — DATASET & DATALOADER ════════ -->
+        <div class="lesson-section" id="sec-7">
+            <div class="section-header">
+                <div class="section-icon icon-pink">📦</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VII. Forger Dataset & DataLoader</span>
+                        <span class="en">VII. Forging Dataset & DataLoader</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">__len__, __getitem__, batching, et le parallélisme des workers</span>
+                        <span class="en">__len__, __getitem__, batching, and worker parallelism</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">PyTorch sépare proprement <strong>quoi</strong> charger (la classe <code>Dataset</code>)
+                de <strong>comment</strong> le servir par lots (la classe <code>DataLoader</code>). Un
+                <code>Dataset</code> personnalisé n'a besoin que de deux méthodes : <code>__len__</code> (le nombre
+                total d'exemples) et <code>__getitem__(idx)</code> (retourne l'exemple numéro <code>idx</code>, sous
+                forme de tuple <code>(données, étiquette)</code> en général).</p>
+            <p class="en">PyTorch cleanly separates <strong>what</strong> to load (the <code>Dataset</code> class)
+                from <strong>how</strong> to serve it in batches (the <code>DataLoader</code> class). A custom
+                <code>Dataset</code> needs only two methods: <code>__len__</code> (the total number of examples) and
+                <code>__getitem__(idx)</code> (returns example number <code>idx</code>, usually as a
+                <code>(data, label)</code> tuple).</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;custom_dataset.py</div>
+                <pre><span class="cn">from</span> torch.utils.data <span class="cn">import</span> Dataset, DataLoader
+<span class="cn">import</span> torch
+
+<span class="cn">class</span> PatientDataset(Dataset):
+    <span class="cn">def</span> __init__(<span class="ck">self</span>, features, labels):
+        <span class="ck">self</span>.features = torch.tensor(features, dtype=torch.float32)
+        <span class="ck">self</span>.labels = torch.tensor(labels, dtype=torch.long)
+
+    <span class="cn">def</span> __len__(<span class="ck">self</span>):
+        <span class="cn">return</span> <span class="cn">len</span>(<span class="ck">self</span>.labels)
+
+    <span class="cn">def</span> __getitem__(<span class="ck">self</span>, idx):
+        <span class="cn">return</span> <span class="ck">self</span>.features[idx], <span class="ck">self</span>.labels[idx]
+
+dataset = PatientDataset(X_train, y_train)
+loader = DataLoader(dataset, batch_size=32, shuffle=<span class="cn">True</span>, num_workers=4)
+
+<span class="cn">for</span> batch_x, batch_y <span class="cn">in</span> loader:
+    <span class="cm"># batch_x.shape == (32, n_features)</span>
+    <span class="cn">pass</span></pre>
+            </div>
+
+            <p class="fr">Le <code>DataLoader</code> est le véritable moteur logistique : il
+                <strong>mélange</strong> les indices (<code>shuffle=True</code>, crucial à chaque epoch pour éviter
+                que le modèle apprenne l'ordre des données), les regroupe en <strong>batches</strong> (par défaut
+                via <code>torch.stack</code>), et peut paralléliser le chargement avec
+                <code>num_workers</code> processus séparés qui préparent le batch suivant <em>pendant</em> que le GPU
+                calcule sur le batch actuel — c'est ce qui évite que le GPU n'attende les données, le goulot
+                d'étranglement le plus courant en entraînement.</p>
+            <p class="en">The <code>DataLoader</code> is the true logistics engine: it <strong>shuffles</strong>
+                indices (<code>shuffle=True</code>, crucial every epoch to prevent the model from learning data
+                order), groups them into <strong>batches</strong> (by default via <code>torch.stack</code>), and can
+                parallelize loading with <code>num_workers</code> separate processes that prepare the next batch
+                <em>while</em> the GPU computes on the current one — this is what prevents the GPU from waiting on
+                data, the most common bottleneck in training.</p>
+
+            <div class="diagram">
+                <div class="diagram-title"><span class="fr">📦 Anatomie d'un DataLoader</span><span class="en">📦
+                        Anatomy of a DataLoader</span></div>
+                <div style="display:flex; justify-content:center; gap:1.25rem; flex-wrap:wrap; align-items:center;">
+                    <div
+                        style="border:2px solid var(--teal); border-radius:12px; padding:.7rem 1.1rem; background:rgba(0,201,177,.08); text-align:center;">
+                        <strong style="color:var(--teal);">Dataset</strong>
+                        <div style="font-size:.75rem;color:rgba(247,242,232,.65);">__len__, __getitem__</div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--gold); border-radius:12px; padding:.7rem 1.1rem; background:rgba(249,200,70,.08); text-align:center;">
+                        <strong style="color:var(--gold);">Sampler</strong>
+                        <div style="font-size:.75rem;color:rgba(247,242,232,.65);">shuffle, ordre des indices</div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--pink); border-radius:12px; padding:.7rem 1.1rem; background:rgba(255,107,157,.08); text-align:center;">
+                        <strong style="color:var(--pink);">Workers</strong>
+                        <div style="font-size:.75rem;color:rgba(247,242,232,.65);">num_workers en parallèle</div>
+                    </div>
+                    <span class="pipe-arrow">→</span>
+                    <div
+                        style="border:2px solid var(--violet); border-radius:12px; padding:.7rem 1.1rem; background:rgba(155,93,229,.08); text-align:center;">
+                        <strong style="color:var(--violet);">collate_fn</strong>
+                        <div style="font-size:.75rem;color:rgba(247,242,232,.65);">empile en un batch</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spell-box">
+                <span class="fr"><strong>📜 Datasets Map-Style vs Iterable-Style :</strong> Le style le plus commun
+                    (ci-dessus) est <em>map-style</em> : on accède à n'importe quel exemple par son index, donc on
+                    connaît la longueur totale. Pour des flux de données trop gros pour la mémoire (streaming),
+                    PyTorch propose aussi <code>IterableDataset</code>, qui n'implémente que <code>__iter__</code> —
+                    utile pour les très grands corpus de texte ou les flux en temps réel.</span>
+                <span class="en"><strong>📜 Map-Style vs Iterable-Style Datasets:</strong> The most common style
+                    (above) is <em>map-style</em>: any example can be accessed by its index, so the total length is
+                    known. For data streams too large for memory (streaming), PyTorch also offers
+                    <code>IterableDataset</code>, which only implements <code>__iter__</code> — useful for very large
+                    text corpora or real-time streams.</span>
+            </div>
+
+            <div class="warn-box">
+                <span class="wb-label fr">⚠️ Piège Classique — num_workers Trop Élevé ou Mal Configuré</span>
+                <span class="wb-label en">⚠️ Classic Trap — num_workers Too High or Misconfigured</span>
+                <span class="fr">Augmenter <code>num_workers</code> aveuglément ne garantit pas un chargement plus
+                    rapide : chaque worker est un <strong>processus séparé</strong> avec son propre overhead de
+                    démarrage et de communication inter-processus. Un nombre trop élevé peut saturer les cœurs CPU
+                    disponibles et ralentir le système. De plus, sous Windows ou dans certains notebooks Jupyter,
+                    <code>num_workers > 0</code> peut nécessiter que le code du <code>Dataset</code> soit protégé par
+                    <code>if __name__ == "__main__":</code>.</span>
+                <span class="en">Blindly increasing <code>num_workers</code> doesn't guarantee faster loading: each
+                    worker is a <strong>separate process</strong> with its own startup and inter-process
+                    communication overhead. Too high a number can saturate available CPU cores and slow the system
+                    down. Additionally, on Windows or in some Jupyter notebooks,
+                    <code>num_workers > 0</code> may require the <code>Dataset</code> code to be guarded by
+                    <code>if __name__ == "__main__":</code>.</span>
+            </div>
+
+            <div class="quiz-block" id="quiz-7-1">
+                <h3><span>🛡️</span><span class="fr">Épreuve 1 — Méthodes Requises</span><span class="en">Trial 1 —
+                        Required Methods</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Quelles deux méthodes doit implémenter une classe <code>Dataset</code>
+                        map-style personnalisée ?</span>
+                    <span class="en">Which two methods must a custom map-style <code>Dataset</code> class
+                        implement?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',false)"><span class="fr">A.
+                            <code>__init__</code> et <code>__call__</code></span><span class="en">A.
+                            <code>__init__</code> and <code>__call__</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',true)"><span class="fr">B.
+                            <code>__len__</code> et <code>__getitem__</code></span><span class="en">B.
+                            <code>__len__</code> and <code>__getitem__</code></span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-1',false)"><span class="fr">C.
+                            <code>forward</code> et <code>backward</code></span><span class="en">C.
+                            <code>forward</code> and <code>backward</code></span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-7-1-ok"><span class="fr">🏆 Exact ! <code>__len__</code> dit au
+                        DataLoader combien d'exemples existent ; <code>__getitem__</code> dit comment récupérer
+                        l'exemple n°idx.</span><span class="en">🏆 Correct! <code>__len__</code> tells the DataLoader
+                        how many examples exist; <code>__getitem__</code> tells it how to retrieve example
+                        #idx.</span></div>
+                <div class="feedback" id="fb-quiz-7-1-err"><span class="fr">🌀 <code>forward</code>/<code>backward</code>
+                        appartiennent aux modules de réseaux de neurones (nn.Module), pas aux Datasets.</span><span
+                        class="en">🌀 <code>forward</code>/<code>backward</code> belong to neural network modules
+                        (nn.Module), not to Datasets.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-7-2">
+                <h3><span>🛡️</span><span class="fr">Épreuve 2 — Rôle du DataLoader</span><span class="en">Trial 2 —
+                        Role of the DataLoader</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi <code>num_workers > 0</code> accélère-t-il souvent
+                        l'entraînement ?</span>
+                    <span class="en">Why does <code>num_workers > 0</code> often speed up training?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',false)"><span class="fr">A. Il accélère
+                            les calculs du GPU directement</span><span class="en">A. It directly speeds up GPU
+                            computation</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',true)"><span class="fr">B. Il prépare le
+                            batch suivant en parallèle pendant que le GPU calcule</span><span class="en">B. It
+                            prepares the next batch in parallel while the GPU computes</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-7-2',false)"><span class="fr">C. Il réduit le
+                            nombre d'epochs nécessaires</span><span class="en">C. It reduces the number of epochs
+                            needed</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-7-2-ok"><span class="fr">🏆 Exact ! Le chargement et le
+                        prétraitement des données (souvent sur CPU, parfois lents — lecture disque, augmentation
+                        d'images) se font en arrière-plan, évitant que le GPU reste inactif en attendant les
+                        données.</span><span class="en">🏆 Correct! Data loading and preprocessing (often on CPU,
+                        sometimes slow — disk reads, image augmentation) happens in the background, preventing the
+                        GPU from sitting idle waiting for data.</span></div>
+                <div class="feedback" id="fb-quiz-7-2-err"><span class="fr">🌀 Les workers ne touchent pas au calcul
+                        GPU ni au nombre d'epochs — ils s'occupent uniquement du chargement et de la préparation des
+                        données en parallèle.</span><span class="en">🌀 Workers don't touch GPU computation or the
+                        number of epochs — they're solely responsible for parallel data loading and
+                        preparation.</span></div>
+                <button class="next-btn" id="next-7-2" onclick="showSection(8)"><span class="fr">Suite : Le Grimoire
+                        Portfolio ✦</span><span class="en">Continue: The Portfolio Grimoire ✦</span></button>
+            </div>
+        </div>
+
+        <!-- ════════ SECTION 8 — PORTFOLIO ════════ -->
+        <div class="lesson-section" id="sec-8">
+            <div class="section-header">
+                <div class="section-icon icon-emerald">📁</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VIII. Le Grimoire Portfolio</span>
+                        <span class="en">VIII. The Portfolio Grimoire</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Missions pratiques de niveau Olympiade</span>
+                        <span class="en">Olympiad-level practical missions</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Ouvre ton environnement (Jupyter ou script) et crée un fichier
+                <strong>"Portfolio_Jour4_TonNom.ipynb"</strong>. Complète ces 6 missions :
+            </p>
+            <p class="en">Open your environment (Jupyter or script) and create a file
+                <strong>"Portfolio_Day4_YourName.ipynb"</strong>. Complete these 6 missions:
+            </p>
+
+            <ul class="task-list">
+                <li>
+                    <div class="task-num">1</div>
+                    <div>
+                        <span class="fr"><strong>Atelier des Tenseurs :</strong> Crée un tenseur 4×4 avec
+                            <code>torch.arange</code>, puis pratique <code>.view()</code>, <code>.reshape()</code>,
+                            <code>.unsqueeze()</code>, <code>.squeeze()</code>, et l'indexation par masque booléen
+                            (sélectionne tous les éléments pairs). Vérifie <code>.is_contiguous()</code> avant et
+                            après une transposition.</span>
+                        <span class="en"><strong>Tensor Workshop:</strong> Create a 4×4 tensor with
+                            <code>torch.arange</code>, then practice <code>.view()</code>, <code>.reshape()</code>,
+                            <code>.unsqueeze()</code>, <code>.squeeze()</code>, and boolean-mask indexing (select all
+                            even elements). Check <code>.is_contiguous()</code> before and after a transpose.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">2</div>
+                    <div>
+                        <span class="fr"><strong>Pont CPU/GPU :</strong> Écris une fonction qui détecte
+                            automatiquement le device disponible et déplace un tenseur aléatoire de taille (5000,
+                            5000) vers ce device. Mesure (avec <code>time.time()</code>) la différence de temps entre
+                            une multiplication matricielle sur CPU et sur GPU (si disponible).</span>
+                        <span class="en"><strong>CPU/GPU Bridge:</strong> Write a function that automatically detects
+                            the available device and moves a random (5000, 5000) tensor to it. Measure (with
+                            <code>time.time()</code>) the timing difference between a matrix multiplication on CPU
+                            and on GPU (if available).</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">3</div>
+                    <div>
+                        <span class="fr"><strong>Graphe de Calcul Manuel :</strong> Construis une expression
+                            scalaire avec au moins 4 opérations enchaînées sur des tenseurs <code>requires_grad=True</code>.
+                            Affiche <code>.grad_fn</code> de chaque tenseur intermédiaire, appelle
+                            <code>.backward()</code>, puis vérifie chaque gradient en le recalculant à la main avec
+                            la règle de la chaîne.</span>
+                        <span class="en"><strong>Manual Computational Graph:</strong> Build a scalar expression with
+                            at least 4 chained operations on <code>requires_grad=True</code> tensors. Print the
+                            <code>.grad_fn</code> of each intermediate tensor, call <code>.backward()</code>, then
+                            verify each gradient by hand-recomputing it with the chain rule.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">4</div>
+                    <div>
+                        <span class="fr"><strong>Le Piège de l'Accumulation :</strong> Écris une boucle
+                            d'entraînement factice (5 itérations) sur une régression linéaire simple (un seul poids
+                            w, un seul biais b) SANS <code>zero_grad()</code>, puis observe et explique pourquoi les
+                            gradients grandissent à chaque itération. Corrige le bug.</span>
+                        <span class="en"><strong>The Accumulation Trap:</strong> Write a fake training loop (5
+                            iterations) on a simple linear regression (one weight w, one bias b) WITHOUT
+                            <code>zero_grad()</code>, then observe and explain why the gradients grow at every
+                            iteration. Fix the bug.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">5</div>
+                    <div>
+                        <span class="fr"><strong>Dataset Personnalisé :</strong> Construis une classe
+                            <code>Dataset</code> pour un jeu de données synthétique de 200 "patients" (âge, pression,
+                            cholestérol → étiquette binaire diabétique). Crée un <code>DataLoader</code> avec
+                            <code>batch_size=16</code>, <code>shuffle=True</code>. Itère sur une epoch complète et
+                            affiche la shape de chaque batch.</span>
+                        <span class="en"><strong>Custom Dataset:</strong> Build a <code>Dataset</code> class for a
+                            synthetic dataset of 200 "patients" (age, pressure, cholesterol → binary diabetic label).
+                            Create a <code>DataLoader</code> with <code>batch_size=16</code>,
+                            <code>shuffle=True</code>. Iterate over a full epoch and print each batch's shape.</span>
+                    </div>
+                </li>
+                <li>
+                    <div class="task-num">6</div>
+                    <div>
+                        <span class="fr"><strong>Rapport de Mage :</strong> En 4-5 phrases, résume : (a) la
+                            différence entre <code>.view()</code> et <code>.reshape()</code> que tu as observée, (b)
+                            comment le graphe de calcul se construit pendant la passe avant et se consomme pendant la
+                            passe arrière, (c) pourquoi <code>num_workers</code> et <code>shuffle=True</code> sont
+                            importants en pratique.</span>
+                        <span class="en"><strong>Mage's Report:</strong> In 4-5 sentences, summarize: (a) the
+                            difference between <code>.view()</code> and <code>.reshape()</code> you observed, (b) how
+                            the computational graph is built during the forward pass and consumed during the
+                            backward pass, (c) why <code>num_workers</code> and <code>shuffle=True</code> matter in
+                            practice.</span>
+                    </div>
+                </li>
+            </ul>
+
+            <p style="text-align:center; margin-top: 2rem;">
+                <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+                    <span class="fr">Valider mon Jour 4 🎓</span>
+                    <span class="en">Validate my Day 4 🎓</span>
+                </button>
+            </p>
+        </div>
+
+        <div id="completion"
+            style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Bravo, Mage des Tenseurs !</span>
+                <span class="en">Bravo, Mage of Tensors!</span>
+            </h2>
+            <p
+                style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem; max-width:600px; margin-left:auto; margin-right:auto;">
+                <span class="fr">Tu maîtrises maintenant la création et la manipulation de tenseurs, le pont CPU/GPU,
+                    les mécaniques internes du graphe de calcul et d'Autograd, la gestion de la mémoire en deep
+                    learning, et la construction de Datasets et DataLoaders personnalisés. Ces fondations te
+                    permettront d'entraîner n'importe quel réseau de neurones avec rigueur et efficacité.</span>
+                <span class="en">You now master tensor creation and manipulation, the CPU/GPU bridge, the internal
+                    mechanics of the computational graph and Autograd, memory management in deep learning, and
+                    building custom Datasets and DataLoaders. These foundations will let you train any neural
+                    network with rigor and efficiency.</span>
+            </p>
+
+            <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+                <span class="fr">Retourner au Tableau de Bord 🔮</span>
+                <span class="en">Return to Dashboard 🔮</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        /* ── Starfield background effect ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3,
+                    a: Math.random(),
+                    speed: Math.random() * .003 + .001
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed;
+                    const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init();
+            draw();
+        })();
+
+        /* ── Language Switch Logic ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Interactive Quiz & Navigation Mechanics ── */
+        let sectionCount = 8;
+        let sectionsUnlocked = 0;
+        let quizFailCounter = 0;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const lessonMode = urlParams.get('mode');
+
+        function reportActivityState(currentStatus, isFailureEvent) {
+            if (lessonMode === 'review') return;
+            const payload = {
+                student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+                track: localStorage.getItem('mage_track') || 'ai',
+                phase: 1,
+                week: 1,
+                day: 4,
+                status: currentStatus,
+                record_fail: isFailureEvent
+            };
+            fetch('/api/progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => console.log('⚡ Progress enshrined in backend:', data))
+                .catch(err => console.error('🌀 Failed to report progress:', err));
+        }
+
+        function reportTelemetryToParent(eventType, detailData) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    source: 'olympiad-lesson-frame',
+                    type: eventType,
+                    lessonId: 'p1-w1-d4',
+                    detail: detailData
+                }, '*');
+            }
+        }
+
+        function answer(btn, quizId, correct) {
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+
+            if (correct) {
+                okEl.classList.add('show', 'ok');
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+                setTimeout(() => {
+                    btns.forEach(b => {
+                        b.disabled = false;
+                        b.classList.remove('wrong', 'correct');
+                    });
+                    errEl.classList.remove('show');
+                }, 1800);
+            }
+        }
+
+        function showSection(n) {
+            if (n > sectionCount) { completeLesson(); return; }
+            const sec = document.getElementById('sec-' + n);
+            if (sec) {
+                sec.classList.add('visible');
+                sectionsUnlocked = Math.max(sectionsUnlocked, n);
+                updateProgress();
+                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+            reportActivityState('completed', false);
+            reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText =
+                'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+
+        if (lessonMode !== 'review') {
+            reportActivityState('in_progress', false);
+        }
+        updateProgress();
+    </script>
+</body>
+
+</html>

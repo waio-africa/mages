@@ -1,0 +1,24 @@
+name: Grade Mages Submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_id:
+        description: Submission ID to grade
+        required: true
+        type: string
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout grader script
+        uses: actions/checkout@v4
+
+      - name: Run isolated Docker grader
+        env:
+          MAGES_URL: ${{ secrets.MAGES_URL }}
+          WAIO_BRIDGE_SECRET: ${{ secrets.WAIO_BRIDGE_SECRET }}
+        run: |
+          python3 runner_grade.py "${{ inputs.submission_id }}"

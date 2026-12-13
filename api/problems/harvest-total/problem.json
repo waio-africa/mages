@@ -1,0 +1,14 @@
+{
+  "id": "harvest-total",
+  "title": { "en": "Harvest Total", "fr": "Récolte Totale", "pt": "Colheita Total" },
+  "difficulty": 1,
+  "tags": ["data types", "overflow"],
+  "lesson": "p0-w0-d3-1",
+  "time_limit_ms": 1000,
+  "memory_mb": 256,
+  "subtasks": [
+    { "points": 0, "tests": "sample", "samples": true, "description": { "en": "Examples", "fr": "Exemples" } },
+    { "points": 30, "tests": "small", "description": { "en": "|a|, |b| ≤ 1 000", "fr": "|a|, |b| ≤ 1 000" } },
+    { "points": 70, "tests": "large", "description": { "en": "|a|, |b| ≤ 10¹⁸", "fr": "|a|, |b| ≤ 10¹⁸" } }
+  ]
+}

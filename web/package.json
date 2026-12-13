@@ -1,0 +1,46 @@
+{
+  "name": "waio-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:site": "vite --config vite.site.config.ts",
+    "dev:mages": "vite --config vite.mages.config.ts",
+    "build": "tsc && vite build --config vite.mages.config.ts",
+    "build:site": "tsc && vite build --config vite.site.config.ts",
+    "build:mages": "tsc && vite build --config vite.mages.config.ts",
+    "preview": "vite preview",
+    "preview:site": "vite preview --config vite.site.config.ts",
+    "preview:mages": "vite preview --config vite.mages.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-cpp": "^6.0.2",
+    "@codemirror/lang-python": "^6.1.7",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@fontsource/courier-prime": "^5.3.0",
+    "@fontsource/grenze": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/lexend": "^5.3.0",
+    "@fontsource/montserrat": "^5.0.0",
+    "@lezer/highlight": "^1.2.5",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.19.1",
+    "lit": "^3.3.3",
+    "marked": "^15.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

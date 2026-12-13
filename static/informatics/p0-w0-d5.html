@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jour 4 — L'Alliance des Ateliers / Day 4 — The Workshop Alliance</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --code-bg: #0d0a1a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.lang-en .fr {
+      display: none !important;
+    }
+
+    body.lang-fr .en {
+      display: none !important;
+    }
+
+    .lang-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+    }
+
+    .dash-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--teal);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .dash-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+      color: var(--gold);
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--teal));
+      width: 0%;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 10px var(--teal);
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    header p.subtitle {
+      font-size: 1.1rem;
+      color: rgba(247, 242, 232, 0.7);
+      max-width: 560px;
+      margin: 0 auto 1.5rem;
+    }
+
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+    }
+
+    .lesson-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(155, 93, 229, 0.25);
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .lesson-section.visible {
+      display: block;
+      animation: fadeSlide 0.5s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .icon-purple {
+      background: rgba(108, 63, 197, 0.35);
+      border: 1px solid rgba(108, 63, 197, 0.5);
+    }
+
+    .icon-teal {
+      background: rgba(0, 201, 177, 0.2);
+      border: 1px solid rgba(0, 201, 177, 0.4);
+    }
+
+    .icon-pink {
+      background: rgba(255, 107, 157, 0.2);
+      border: 1px solid rgba(255, 107, 157, 0.4);
+    }
+
+    .icon-gold {
+      background: rgba(249, 200, 70, 0.18);
+      border: 1px solid rgba(249, 200, 70, 0.4);
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: rgba(247, 242, 232, 0.55);
+      margin-top: 0.2rem;
+    }
+
+    .lesson-section p,
+    .lesson-section li {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba(247, 242, 232, 0.88);
+    }
+
+    .lesson-section ul,
+    .lesson-section ol {
+      padding-left: 1.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .lesson-section li {
+      margin-bottom: 0.4rem;
+    }
+
+    .spell-box {
+      background: rgba(155, 93, 229, 0.15);
+      border-left: 4px solid var(--violet);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+    }
+
+    .spell-box strong {
+      color: var(--gold);
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid rgba(155, 93, 229, 0.3);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.92rem;
+      overflow-x: auto;
+    }
+
+    .code-block .comment {
+      color: #6a9955;
+    }
+
+    .code-block .command {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .code-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .diagram {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(155, 93, 229, 0.4);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+      text-align: center;
+    }
+
+    .diagram-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pipe-node {
+      border-radius: 12px;
+      padding: 0.6rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .pipeline .pipe-arrow {
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+
+    .setup-steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+    }
+
+    .setup-steps li {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 201, 177, 0.3);
+      border-radius: 12px;
+      padding: 1rem 1rem 1rem 3.5rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .setup-steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--teal);
+      color: var(--ink);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .extension-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(249, 200, 70, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 0.5rem 0;
+    }
+
+    .extension-card .ext-name {
+      font-family: 'Source Code Pro', monospace;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .extension-card .ext-desc {
+      font-size: 0.9rem;
+      color: rgba(247, 242, 232, 0.7);
+      margin-top: 0.3rem;
+    }
+
+    .quiz-block {
+      background: rgba(249, 200, 70, 0.06);
+      border: 1px solid rgba(249, 200, 70, 0.3);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.75rem;
+    }
+
+    .quiz-block h3 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1.1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(155, 93, 229, 0.25);
+      border-color: var(--violet);
+      transform: translateX(4px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(0, 201, 177, 0.25);
+      border-color: var(--teal);
+    }
+
+    .opt-btn.wrong {
+      background: rgba(255, 107, 157, 0.18);
+      border-color: var(--pink);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 0.9rem;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .feedback.ok {
+      background: rgba(0, 201, 177, 0.18);
+      color: var(--teal);
+    }
+
+    .feedback.err {
+      background: rgba(255, 107, 157, 0.15);
+      color: var(--pink);
+    }
+
+    .next-btn {
+      display: none;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.85rem 2rem;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px var(--glow);
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .task-list li {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 201, 177, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .task-num {
+      background: var(--teal);
+      color: var(--ink);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.15rem 0.5rem;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.85rem;
+      color: var(--teal);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    @media (max-width: 580px) {
+      .lesson-section {
+        padding: 1.4rem 1.1rem;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .lang-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .dash-toggle {
+        top: 10px;
+        left: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      header {
+        padding: 5.5rem 1rem 1.5rem;
+      }
+
+      .pipeline {
+        flex-direction: column;
+      }
+
+      .pipeline .pipe-arrow {
+        transform: rotate(90deg);
+      }
+
+      .task-list li {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap">
+    <div id="progress-bar"></div>
+  </div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 4</span>
+      <span class="en">⚗️ Phase 0 · Week 0 · Day 4</span>
+    </div>
+    <h1>
+      <span class="fr">L'Alliance des Ateliers</span>
+      <span class="en">The Workshop Alliance</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Relie VS Code (ton éditeur visuel) à WSL (ton atelier Linux) pour un environnement de
+        développement de compétition ultime.</span>
+      <span class="en">Connect VS Code (your visual editor) to WSL (your Linux workshop) for the ultimate competition
+        development environment.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: VS Code + WSL Setup -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🖥️</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. La Connexion des Mondes</span>
+            <span class="en">I. The Connection of Worlds</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">VS Code · Extension WSL Remote · Navigation</span>
+            <span class="en">VS Code · WSL Remote Extension · Navigation</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Jusqu'ici, tu as utilisé <strong>nano</strong> dans le terminal. C'est un bon outil pour débuter,
+        mais pour les concours, tu as besoin d'un <strong>éditeur de code professionnel</strong>.
+        C'est là qu'intervient <strong>VS Code</strong> — l'éditeur préféré des champions de programmation !
+      </p>
+      <p class="en">
+        Until now, you've used <strong>nano</strong> in the terminal. It's a good tool for beginners,
+        but for competitions, you need a <strong>professional code editor</strong>.
+        That's where <strong>VS Code</strong> comes in — the preferred editor of programming champions!
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🔗 L'Alliance : Windows ↔ WSL ↔ VS Code</span>
+          <span class="en">🔗 The Alliance: Windows ↔ WSL ↔ VS Code</span>
+        </div>
+        <div class="pipeline" style="margin:1.5rem 0;">
+          <div class="pipe-node" style="background: linear-gradient(135deg,#00c9b1,#0077b6)">
+            <span class="fr">🪟 Windows</span>
+            <span class="en">🪟 Windows</span>
+          </div>
+          <div class="pipe-arrow">↔</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#6c3fc5,#9b5de5)">
+            <span class="fr">🐧 WSL (Ubuntu)</span>
+            <span class="en">🐧 WSL (Ubuntu)</span>
+          </div>
+          <div class="pipe-arrow">↔</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#f9c846,#ff6b9d)">
+            <span class="fr">📝 VS Code</span>
+            <span class="en">📝 VS Code</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🧙‍♂️ Pourquoi cette alliance est magique :</strong></span>
+        <span class="en"><strong>🧙‍♂️ Why this alliance is magical:</strong></span>
+        <ul>
+          <li>
+            <span class="fr"><strong>Coloration syntaxique</strong> : ton code devient multicolore (variables,
+              fonctions, commentaires)</span>
+            <span class="en"><strong>Syntax highlighting</strong>: your code becomes colorful (variables, functions,
+              comments)</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Autocomplétion</strong> : VS Code devine ce que tu veux écrire</span>
+            <span class="en"><strong>Autocompletion</strong>: VS Code guesses what you want to write</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Terminal intégré</strong> : compile et exécute sans quitter l'éditeur</span>
+            <span class="en"><strong>Integrated terminal</strong>: compile and run without leaving the editor</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Gestion de fichiers</strong> : explore tes dossiers comme dans l'Explorateur
+              Windows</span>
+            <span class="en"><strong>File management</strong>: explore your folders like in Windows Explorer</span>
+          </li>
+        </ul>
+      </div>
+
+      <ol class="setup-steps">
+        <li>
+          <strong>
+            <span class="fr">Installe VS Code</span>
+            <span class="en">Install VS Code</span>
+          </strong><br>
+          <span class="fr">Télécharge depuis <em>code.visualstudio.com</em> et installe-le sur Windows.</span>
+          <span class="en">Download from <em>code.visualstudio.com</em> and install it on Windows.</span>
+        </li>
+        <li>
+          <strong>
+            <span class="fr">Installe l'extension WSL</span>
+            <span class="en">Install the WSL extension</span>
+          </strong><br>
+          <span class="fr">Ouvre VS Code → clique sur l'icône des extensions (carrés) → recherche "WSL" → installe
+            "Remote - WSL" de Microsoft.</span>
+          <span class="en">Open VS Code → click the extensions icon (squares) → search "WSL" → install "Remote - WSL" by
+            Microsoft.</span>
+        </li>
+        <li>
+          <strong>
+            <span class="fr">Ouvre WSL dans VS Code</span>
+            <span class="en">Open WSL in VS Code</span>
+          </strong><br>
+          <span class="fr">Dans ton terminal WSL, tape : <code class="kbd">code .</code> (le point est important
+            !)</span>
+          <span class="en">In your WSL terminal, type: <code class="kbd">code .</code> (the dot is important!)</span>
+        </li>
+        <li>
+          <strong>
+            <span class="fr">C'est magique !</span>
+            <span class="en">It's magic!</span>
+          </strong><br>
+          <span class="fr">VS Code s'ouvre, connecté directement à ton dossier Linux. Tu vois tes fichiers à gauche
+            !</span>
+          <span class="en">VS Code opens, directly connected to your Linux folder. You see your files on the
+            left!</span>
+        </li>
+      </ol>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu es dans ton terminal WSL, dans le dossier <em>/home/mage/projets</em>.
+            Quelle commande ouvrira ce dossier dans VS Code ?</span>
+          <span class="en">You are in your WSL terminal, in the <em>/home/mage/projects</em> folder.
+            Which command opens this folder in VS Code?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. <code class="kbd">vscode open</code></span>
+            <span class="en">A. <code class="kbd">vscode open</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. <code class="kbd">code .</code></span>
+            <span class="en">B. <code class="kbd">code .</code></span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. <code class="kbd">wsl --vs-code</code></span>
+            <span class="en">C. <code class="kbd">wsl --vs-code</code></span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">✨ Exact ! <code class="kbd">code .</code> ouvre le dossier actuel (.) dans VS Code. Le point
+            signifie "ici" !</span>
+          <span class="en">✨ Exactly! <code class="kbd">code .</code> opens the current folder (.) in VS Code. The dot
+            means "here"!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Non ! La commande magique est <code class="kbd">code .</code>. Le point (.) représente le
+            dossier actuel. Ni "vscode open" ni "wsl --vs-code" n'existent !</span>
+          <span class="en">🌀 No! The magic command is <code class="kbd">code .</code>. The dot (.) represents the
+            current folder. Neither "vscode open" nor "wsl --vs-code" exist!</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer les Extensions ✦</span>
+          <span class="en">Unlock Extensions ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Extensions & Shortcuts -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🧩</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Les Artéfacts du Champion</span>
+            <span class="en">II. The Champion's Artifacts</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Extensions C++ · Raccourcis clavier · Terminal intégré</span>
+            <span class="en">C++ Extensions · Keyboard shortcuts · Integrated terminal</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Maintenant que VS Code est connecté à WSL, équipe-toi des <strong>extensions essentielles</strong> pour C++.
+        Ce sont les outils qui feront de toi un compétiteur efficace !
+      </p>
+      <p class="en">
+        Now that VS Code is connected to WSL, equip yourself with the <strong>essential C++ extensions</strong>.
+        These are the tools that will make you an efficient competitor!
+      </p>
+
+      <div class="extension-card">
+        <div class="ext-name">🌟 C/C++ (Microsoft)</div>
+        <div class="ext-desc">
+          <span class="fr">L'extension officielle. Autocomplétion, débogage, coloration syntaxique C++.</span>
+          <span class="en">The official extension. Autocompletion, debugging, C++ syntax highlighting.</span>
+        </div>
+      </div>
+
+      <div class="extension-card">
+        <div class="ext-name">🌟 C/C++ Extension Pack</div>
+        <div class="ext-desc">
+          <span class="fr">Un pack avec plusieurs outils C++ regroupés. Installe celui-là aussi !</span>
+          <span class="en">A pack with several C++ tools bundled. Install this one too!</span>
+        </div>
+      </div>
+
+      <div class="extension-card">
+        <div class="ext-name">🌟 Code Runner</div>
+        <div class="ext-desc">
+          <span class="fr">Exécute ton code instantanément avec le bouton ▶️ (Ctrl+Alt+N). Très pratique pour tester
+            !</span>
+          <span class="en">Run your code instantly with the ▶️ button (Ctrl+Alt+N). Very handy for testing!</span>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Raccourcis magiques de VS Code</div>
+        <span class="command">Ctrl + `</span> <span class="comment"># Ouvrir le terminal intégré</span><br>
+        <span class="command">Ctrl + S</span> <span class="comment"># Sauvegarder le fichier</span><br>
+        <span class="command">Ctrl + Shift + B</span> <span class="comment"># Compiler (Build)</span><br>
+        <span class="command">F5</span> <span class="comment"># Lancer le débogage</span><br>
+        <span class="command">Ctrl + P</span> <span class="comment"># Rechercher un fichier rapidement</span>
+      </div>
+
+      <div class="spell-box">
+        <strong>💡 </strong>
+        <span class="fr">Astuce pro : Dans VS Code, ouvre ton dossier de compétition avec <code
+            class="kbd">code .</code>,
+          crée un fichier <em>template.cpp</em> avec ton code de base (includes + portails de vitesse),
+          et duplique-le pour chaque problème !</span>
+        <span class="en">Pro tip: In VS Code, open your competition folder with <code class="kbd">code .</code>,
+          create a <em>template.cpp</em> file with your base code (includes + speed portals),
+          and duplicate it for each problem!</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu es dans VS Code et tu viens de modifier ton code. Comment ouvres-tu le terminal
+            pour compiler et tester rapidement ?</span>
+          <span class="en">You're in VS Code and just modified your code. How do you open the terminal
+            to compile and test quickly?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. Quitter VS Code et ouvrir un terminal séparé</span>
+            <span class="en">A. Exit VS Code and open a separate terminal</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. <code class="kbd">Ctrl + `</code> (backtick) pour ouvrir le terminal intégré</span>
+            <span class="en">B. <code class="kbd">Ctrl + `</code> (backtick) to open the integrated terminal</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. Clic droit → "Ouvrir Terminal Windows"</span>
+            <span class="en">C. Right-click → "Open Windows Terminal"</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Bravo ! <code class="kbd">Ctrl + `</code> (accent grave) ouvre le terminal directement
+            dans VS Code. Pas besoin de quitter l'éditeur !</span>
+          <span class="en">🏆 Bravo! <code class="kbd">Ctrl + `</code> (backtick) opens the terminal directly in VS
+            Code. No need to leave the editor!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait ! Quitter VS Code (A) est contre-productif. Et (C) ouvrirait un terminal
+            Windows, pas WSL. La bonne réponse est (B) !</span>
+          <span class="en">🌀 Not quite! Exiting VS Code (A) is counterproductive. And (C) would open a Windows
+            terminal, not WSL. The correct answer is (B)!</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour5_TonNom"</strong>) et complète ces
+        missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day5_YourName"</strong>) and complete these
+        missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Capture de l'Alliance :</strong> Fais une capture d'écran de VS Code ouvert avec
+              WSL. On doit voir : la barre verte "WSL: Ubuntu" en bas, tes fichiers à gauche, et du code C++ au
+              centre.</span>
+            <span class="en"><strong>Alliance Screenshot:</strong> Take a screenshot of VS Code open with WSL. We must
+              see: the green "WSL: Ubuntu" bar at the bottom, your files on the left, and C++ code in the center.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Liste des extensions :</strong> Dans VS Code, ouvre l'onglet Extensions et fais une
+              capture de toutes les extensions que tu as installées.</span>
+            <span class="en"><strong>Extension list:</strong> In VS Code, open the Extensions tab and screenshot all the
+              extensions you have installed.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Crée ton template :</strong> Dans VS Code, crée un fichier <em>template.cpp</em>
+              avec tous les includes, les portails de vitesse, et un main() vide. Capture-le !</span>
+            <span class="en"><strong>Create your template:</strong> In VS Code, create a <em>template.cpp</em> file with
+              all includes, speed portals, and an empty main(). Screenshot it!</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Test du terminal intégré :</strong> Ouvre le terminal avec <code
+                class="kbd">Ctrl + `</code>, compile un programme, et capture l'écran montrant VS Code + terminal +
+              résultat.</span>
+            <span class="en"><strong>Test the integrated terminal:</strong> Open the terminal with <code
+                class="kbd">Ctrl + `</code>, compile a program, and capture the screen showing VS Code + terminal +
+              result.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique la différence entre nano
+              (terminal) et VS Code, comme si tu comparais un crayon et un couteau suisse.</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> Explain the difference between nano (terminal)
+              and VS Code, as if comparing a pencil and a Swiss army knife.</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 5 🎓</span>
+          <span class="en">Validate my Day 5 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion"
+      style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Architecte de l'Alliance !</span>
+        <span class="en">Congratulations, Alliance Architect!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Ton environnement de développement est maintenant professionnel. Windows + WSL + VS Code =
+          la combinaison gagnante des champions de programmation compétitive !</span>
+        <span class="en">Your development environment is now professional. Windows + WSL + VS Code =
+          the winning combination of competitive programming champions!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 0, day: 7,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p1-w2-d5',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Comment Here -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mage Academy - Olympiad Mali Informatics and AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --emerald: #05da7c;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        main {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cinzel Decorative', cursive;
+            text-align: center;
+            background: linear-gradient(135deg, var(--gold), var(--violet), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            margin-bottom: 2rem;
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: rgba(247, 242, 232, 0.5);
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--gold);
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .form-view {
+            display: none;
+            text-align: center;
+        }
+
+        .form-view.active {
+            display: block;
+        }
+
+        input[type="text"] {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--purple);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            width: 340px;
+            text-align: center;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        #dashboard-screen {
+            display: none;
+        }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            background: var(--purple);
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .quest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .quest-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(155, 93, 229, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .quest-card.completed {
+            border-color: var(--emerald);
+            background: rgba(5, 218, 124, 0.06);
+        }
+
+        .quest-card.locked {
+            opacity: 0.4;
+            pointer-events: none;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .quest-title {
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .quest-desc {
+            font-size: 0.9rem;
+            color: rgba(247, 242, 232, 0.75);
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn.completed-btn {
+            background: linear-gradient(135deg, #049455, var(--emerald));
+        }
+
+        .btn.locked-btn {
+            background: #2a2640;
+            color: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+
+        .btn-alt {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--parchment);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem 0.5rem;
+                /* Reduce wrapper margins */
+            }
+
+            .card {
+                padding: 1.5rem 1rem;
+                /* Increase horizontal breathing room inside cards */
+                border-radius: 12px;
+            }
+
+            input[type="text"] {
+                width: 100%;
+                /* Switch from fixed 340px to responsive width */
+                max-width: 340px;
+            }
+
+            .header-area {
+                flex-direction: column;
+                /* Stack Title and Badges vertically */
+                gap: 0.75rem;
+                text-align: center;
+            }
+
+            .tab-btn {
+                padding: 0.5rem 0.75rem;
+                /* Prevent tabs from overflowing horizontally */
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+        <div class="card" id="gate-screen">
+            <h2>Académie des Mages</h2>
+
+            <div class="tab-container">
+                <button class="tab-btn active" id="tab-reg" onclick="switchTab('reg')">Nouvelle Initiation</button>
+                <button class="tab-btn" id="tab-log" onclick="switchTab('log')">Sceau Existant</button>
+            </div>
+
+            <div class="form-view active" id="view-reg">
+                <p style="color: rgba(247,242,232,0.7); margin-bottom: 1.5rem;">Activez le code d'invitation fourni par
+                    votre instructeur.</p>
+                <input type="text" id="reg-code" placeholder="Code d'inscription Admin" autocomplete="off"><br>
+                <input type="text" id="reg-name" placeholder="Votre Nom Complet (ex: Oumar Diarra)"
+                    autocomplete="off"><br>
+                <button class="btn" style="margin-top: 1rem; width: 340px;" onclick="activateProfile()">Activer mon
+                    Espace ✦</button>
+            </div>
+
+            <div class="form-view" id="view-log">
+                <p style="color: rgba(247,242,232,0.7); margin-bottom: 1.5rem;">Inscrivez votre code activé pour ouvrir
+                    vos grimoires.</p>
+                <input type="text" id="mage-token-input" placeholder="Entrez votre code activé" autocomplete="off"><br>
+                <button class="btn" style="margin-top: 1rem; width: 340px;" onclick="submitToken()">Ouvrir le Tableau de
+                    Bord ✦</button>
+            </div>
+        </div>
+
+        <div id="dashboard-screen">
+            <div class="header-area">
+                <div>
+                    <span class="badge" id="student-track-badge">TRACK</span>
+                    <span style="margin-left: 0.5rem; font-size: 1.1rem;">Mage : <strong id="student-name-display"
+                            style="text-transform: capitalize; color: var(--gold)"></strong></span>
+                </div>
+                <button class="btn btn-alt" onclick="clearSession()">Quitter la Session</button>
+            </div>
+
+            <div class="card">
+                <h3 style="text-align: left; margin-bottom: 1.5rem;">📜 Votre Grimoire de Quêtes</h3>
+                <div class="quest-grid" id="quest-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function cleanToNumber(val) {
+            if (typeof val === 'number') return val;
+            const match = String(val).match(/\d+/); // Extracts the digit from "Phase 0" or "Day 0"
+            return match ? parseInt(match[0], 10) : 0;
+        }
+        // Structured Curriculum Map
+        const syllabi = {
+            informatics: [
+                { id: "p0-w0-d1", phase: 0, week: 0, day: 1, label: "Jour 1", title: "L'Éveil du Mage", desc: "WSL, Ubuntu, et l'architecture des systèmes.", url: "informatics/p0-w0-d1.html" },
+                { id: "p0-w0-d2", phase: 0, week: 0, day: 2, label: "Jour 2", title: "Navigation Terminal", desc: "Commandes fondamentales (ls, cd, mkdir) et machines abstraites.", url: "informatics/p0-w0-d2.html" },
+                { id: "p0-w0-d3", phase: 0, week: 0, day: 3, label: "Jour 3", title: "Terminal Editors", desc: "Gestion des fichiers avec touch; édition avec nano ; raccourcis clavier (Ctrl+O ; Ctrl+X)", url: "informatics/p0-w0-d3.html" },
+                { id: "p0-w0-d3-1", phase: 0, week: 0, day: 4, label: "Jour 4", title: "Variables & Data Types", desc: "Profondeur de bits ; représentation des signes ; limites de dépassement de capacité des entiers 32 bits", url: "informatics/p0-w0-d3-1.html" },
+                { id: "p0-w0-d4", phase: 0, week: 0, day: 5, label: "Jour 5", title: "Compilation Pipeline", desc: "Utilisation des options du compilateur g++ (-O2 ; Wall) ; exécution des binaires bruts via ./program", url: "informatics/p0-w0-d4.html" },
+                { id: "p0-w0-d4-1", phase: 0, week: 0, day: 6, label: "Jour 6", title: "Fast Input/Output ", desc: "Élimination du délai d'exécution grâce à cin.tie(NULL) et sync_with_stdio", url: "informatics/p0-w0-d4-1.html" },
+                { id: "p0-w0-d5", phase: 0, week: 0, day: 7, label: "Jour 7", title: "Development Suites", desc: "Intégration de VS Code à Linux via l'extension de framework distant WSL", url: "informatics/p0-w0-d5.html" },
+                { id: "p0-w0-d5-1", phase: 0, week: 0, day: 8, label: "Jour 8", title: "Control Flow", desc: "Branches conditionnelles imbriquées ; portes logiques booléennes ; boucles while et for", url: "informatics/p0-w0-d5-1.html" },
+                //{ id: "evaluation", phase: 0, week: 0, day: 9, label: "Jour 9", title: "Evaluation", desc: "Evaluation pour la selection", url: "informatics/evaluation.html" },
+                { id: "p0-w1-d1", phase: 0, week: 1, day: 1, label: "Jour 10", title: "Structures de Contrôle", desc: "Les Fonctions", url: "informatics/p0-w1-d1.html" },
+                { id: "p0-w1-d2", phase: 0, week: 1, day: 2, label: "Jour 11", title: "Les Tableaux", desc: "Structures de Données", url: "informatics/p0-w1-d2.html" },
+                { id: "p0-w1-d3", phase: 0, week: 1, day: 3, label: "Jour 12", title: "Les Grilles 2D", desc: " Structures de Données", url: "informatics/p0-w1-d3.html" },
+                { id: "p0-w1-d4", phase: 0, week: 1, day: 4, label: "Jour 13", title: "Les Chaînes de Caractères", desc: " Découpe, cherche et transforme le texte : les sous-chaînes, la recherche de motifs, et l'arithmétique des caractères.", url: "informatics/p0-w1-d4.html" },
+                { id: "p0-w1-d5", phase: 0, week: 1, day: 5, label: "Jour 14", title: "L'Art de l'Évaluation", desc: "Attaque tes premiers vrais problèmes de concours, et apprends à tester ton code toi-même avant de l'envoyer.", url: "informatics/p0-w1-d5.html" },
+                { id: "p0-w1-d6", phase: 0, week: 1, day: 6, label: "Jour 15", title: "Les Fondations de la Complexité", desc: "Apprends à prédire si ton code sera rapide ou lent — avant même de l'exécuter.", url: "informatics/p0-w1-d6.html" },
+                { id: "p0-w1-d7", phase: 0, week: 1, day: 7, label: "Jour 16", title: "Les Systèmes de Tri", desc: "Comprends comment le tri fonctionne vraiment, en le construisant à la main — puis apprends à laisser la bibliothèque standard le faire pour toi.", url: "informatics/p0-w1-d7.html" },
+                { id: "p0-w1-d8", phase: 0, week: 1, day: 8, label: "Jour 17", title: "L'Art de la Recherche", desc: "Trouve n'importe quel élément en un temps logarithmique — la magie de diviser pour régner sur un espace trié.", url: "informatics/p0-w1-d8.html" },
+                { id: "p0-w1-d9", phase: 0, week: 1, day: 9, label: "Jour 18", title: "La Recherche Avancée", desc: "Et si tu ne cherchais pas dans un tableau... mais dans l'espace des réponses possibles elles-mêmes ?", url: "informatics/p0-w1-d9.html" },
+            ],
+            ai: [
+                { id: "p1-w1-d1", phase: 1, week: 1, day: 1, label: "Jour 1", title: "Introduction a l'apprentissage", desc: "Comprendre comment les machines apprennent à parler.", url: "ai/p1-w1-d1.html" },
+                { id: "p1-w1-d2", phase: 1, week: 1, day: 2, label: "Jour 2", title: "Crunching Numbers", desc: "Learn numbers manupulations + Tensors", url: "ai/p1-w1-d2.html" },
+                { id: "p1-w1-d3", phase: 1, week: 1, day: 3, label: "Jour 3", title: "Visualization of Data and EDA", desc: "Complete Data Analysis Pipeline", url: "ai/p1-w1-d3.html" },
+                { id: "p1-w1-d4", phase: 1, week: 1, day: 4, label: "Jour 4", title: "Journey into the World of Tensors", desc: "Tensors, Pytorch and the basics of Deep Learning", url: "ai/p1-w1-d4.html" }
+            ]
+        };
+
+        function switchTab(target) {
+            document.getElementById('tab-reg').classList.toggle('active', target === 'reg');
+            document.getElementById('tab-log').classList.toggle('active', target === 'log');
+            document.getElementById('view-reg').classList.toggle('active', target === 'reg');
+            document.getElementById('view-log').classList.toggle('active', target === 'log');
+        }
+
+        async function activateProfile() {
+            const token = document.getElementById('reg-code').value.trim();
+            const fullName = document.getElementById('reg-name').value.trim();
+
+            if (!token || !fullName) return alert("Veuillez remplir les deux champs d'initiation.");
+
+            try {
+                const res = await fetch('/api/students/activate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, full_name: fullName })
+                });
+
+                const data = await res.json();
+                if (!res.ok) return alert(data.detail || "Erreur lors de l'activation.");
+
+                // Enshrine verified session metadata
+                localStorage.setItem('mage_token', data.token);
+                localStorage.setItem('mage_name', data.student_id);
+                localStorage.setItem('mage_track', data.track);
+
+                renderDashboard();
+            } catch (err) {
+                alert("Impossible d'atteindre le serveur d'authentification.");
+            }
+        }
+
+        async function submitToken() {
+            const token = document.getElementById('mage-token-input').value.trim();
+            if (!token) return alert("Veuillez saisir votre code.");
+
+            try {
+                const res = await fetch(`/api/students/verify/${token}`);
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    return alert(errorData.detail || "Code invalide.");
+                }
+                const student = await res.json();
+
+                localStorage.setItem('mage_token', token);
+                localStorage.setItem('mage_name', student.student_id);
+                localStorage.setItem('mage_track', student.track);
+
+                renderDashboard();
+            } catch (err) {
+                alert("Code d'accès introuvable ou non activé.");
+            }
+        }
+
+        async function renderDashboard() {
+            const token = localStorage.getItem('mage_token');
+            const name = localStorage.getItem('mage_name');
+            const track = localStorage.getItem('mage_track');
+
+            if (!token || !name || !track) {
+                document.getElementById('gate-screen').style.display = 'block';
+                document.getElementById('dashboard-screen').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('gate-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'block';
+            document.getElementById('student-name-display').innerText = name;
+            document.getElementById('student-track-badge').innerText = track === 'ai' ? "🧙‍♂️ Ordre de l'I.A." : "⌨️ Informatique";
+
+            const container = document.getElementById('quest-container');
+            container.innerHTML = "<p>Interrogation des parchemins d'avancement...</p>";
+
+            // Map of "track-phase-week-day" -> status ("completed" | "in_progress")
+            let statusMap = new Map();
+            try {
+                const response = await fetch(`/api/progress/${name}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    (data.completed_quests || []).forEach(q => {
+                        const key = `${q.track}-${q.phase}-${q.week}-${q.day}`;
+                        statusMap.set(key, q.status);
+                    });
+                }
+            } catch (err) { console.error("Database tracking offline:", err); }
+
+            container.innerHTML = "";
+            let previousLessonCompleted = true;
+
+            syllabi[track].forEach((quest, index) => {
+                const matchKey = `${track}-${quest.phase}-${quest.week}-${quest.day}`;
+                const questStatus = statusMap.get(matchKey); // undefined | "in_progress" | "completed"
+                const isCompleted = questStatus === "completed";
+                const isStarted = questStatus === "in_progress";
+                const isUnlocked = index === 0 || previousLessonCompleted;
+
+                const card = document.createElement('div');
+                if (isCompleted) card.className = "quest-card completed";
+                else if (!isUnlocked) card.className = "quest-card locked";
+                else card.className = "quest-card";
+
+                let buttonHTML;
+                if (isCompleted) {
+                    // Completed lessons stay reviewable AND retryable
+                    buttonHTML = `
+            <div style="display:flex; gap:0.5rem;">
+              <a class="btn completed-btn" style="flex:1;" href="${quest.url}?mode=review">Revoir ✅</a>
+              <a class="btn btn-alt" style="flex:1;" href="${quest.url}?mode=retry">Refaire la Quête 🔁</a>
+            </div>`;
+                } else if (isUnlocked && isStarted) {
+                    // Started but not finished: continue, or restart from scratch
+                    buttonHTML = `
+            <div style="display:flex; gap:0.5rem;">
+              <a class="btn" style="flex:1;" href="${quest.url}">Continuer ✦</a>
+              <a class="btn btn-alt" style="flex:1;" href="${quest.url}?mode=retry">Reprendre 🔁</a>
+            </div>`;
+                } else if (isUnlocked) {
+                    buttonHTML = `<a class="btn" href="${quest.url}">Lancer la Quête ✦</a>`;
+                } else {
+                    buttonHTML = `<button class="btn locked-btn" disabled>🔒 Verrouillé</button>`;
+                }
+
+                let statusLabel = '';
+                if (isCompleted) statusLabel = '• COMPLÉTÉ';
+                else if (isStarted) statusLabel = '• EN COURS';
+
+                card.innerHTML = `
+        <div>
+          <div style="font-size:0.75rem; text-transform:uppercase; color:${isCompleted ? 'var(--emerald)' : 'var(--teal)'}; font-weight:800">
+            ${quest.label} ${statusLabel}
+          </div>
+          <div class="quest-title">${quest.title}</div>
+          <div class="quest-desc">${quest.desc}</div>
+        </div>
+        ${buttonHTML}
+      `;
+                container.appendChild(card);
+
+                // Only a fully COMPLETED lesson unlocks the next one
+                previousLessonCompleted = isCompleted;
+            });
+        }
+
+        function clearSession() { localStorage.clear(); location.reload(); }
+        renderDashboard();
+    </script>
+</body>
+
+</html>

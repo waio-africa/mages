@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jour 2 — Les Cristaux de Mémoire / Day 2 — The Memory Crystals</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --glass: rgba(255, 255, 255, 0.06);
+      --code-bg: #0d0a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.lang-en .fr { display: none !important; }
+    body.lang-fr .en { display: none !important; }
+
+    .lang-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--parchment);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+    .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); }
+
+    .dash-toggle {
+      position: fixed; top: 20px; left: 20px; z-index: 1000;
+      background: rgba(26, 16, 64, 0.75); border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem; border-radius: 99px; color: var(--teal);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); transition: all 0.3s ease;
+    }
+    .dash-toggle:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(249, 200, 70, 0.4); transform: scale(1.05); color: var(--gold); }
+
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #progress-wrap { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 100; background: rgba(255, 255, 255, 0.08); }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--violet), var(--teal)); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px var(--teal); }
+
+    header { position: relative; z-index: 10; text-align: center; padding: 4rem 1rem 2rem; background: linear-gradient(180deg, #07041a 0%, transparent 100%); }
+    .phase-badge { display: inline-block; background: var(--purple); color: #fff; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 99px; margin-bottom: 1rem; }
+    header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 5vw, 3.2rem); background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin-bottom: 0.75rem; }
+    header p.subtitle { font-size: 1.1rem; color: rgba(247, 242, 232, 0.7); max-width: 560px; margin: 0 auto 1.5rem; }
+
+    main { position: relative; z-index: 5; max-width: 860px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+    .lesson-section { background: var(--card-bg); border: 1px solid rgba(155, 93, 229, 0.25); border-radius: 20px; padding: 2rem 2.25rem; margin-bottom: 2rem; backdrop-filter: blur(12px); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45); display: none; }
+    .lesson-section.visible { display: block; animation: fadeSlide 0.5s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .section-icon { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .icon-purple { background: rgba(108, 63, 197, 0.35); border: 1px solid rgba(108, 63, 197, 0.5); }
+    .icon-teal { background: rgba(0, 201, 177, 0.2); border: 1px solid rgba(0, 201, 177, 0.4); }
+    .icon-pink { background: rgba(255, 107, 157, 0.2); border: 1px solid rgba(255, 107, 157, 0.4); }
+    .icon-gold { background: rgba(249, 200, 70, 0.18); border: 1px solid rgba(249, 200, 70, 0.4); }
+    .section-title { font-family: 'Cinzel Decorative', cursive; font-size: 1.05rem; color: var(--gold); line-height: 1.3; }
+    .section-subtitle { font-size: 0.85rem; color: rgba(247, 242, 232, 0.55); margin-top: 0.2rem; }
+
+    .lesson-section p, .lesson-section li { font-size: 1rem; line-height: 1.75; color: rgba(247, 242, 232, 0.88); }
+    .lesson-section ul, .lesson-section ol { padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .lesson-section li { margin-bottom: 0.4rem; }
+
+    .spell-box { background: rgba(155, 93, 229, 0.15); border-left: 4px solid var(--violet); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: 0.95rem; }
+    .spell-box strong { color: var(--gold); }
+
+    .code-block { background: var(--code-bg); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; font-family: 'Source Code Pro', monospace; font-size: 0.92rem; overflow-x: auto; }
+    .code-block .comment { color: #6a9955; }
+    .code-block .type { color: #569cd6; font-weight: 600; }
+    .code-block .keyword { color: #c586c0; }
+    .code-block .number { color: #b5cea8; }
+    .code-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; font-weight: 700; font-family: 'Nunito', sans-serif; }
+
+    .diagram { background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(155, 93, 229, 0.4); border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0; text-align: center; }
+    .diagram-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 1rem; font-weight: 700; }
+
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; max-width: 400px; margin: 1rem auto; }
+    .memory-cell { background: rgba(0, 201, 177, 0.15); border: 1px solid var(--teal); border-radius: 8px; padding: 0.75rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.8rem; text-align: center; }
+    .memory-cell.filled { background: rgba(108, 63, 197, 0.3); border-color: var(--violet); }
+    .memory-cell.label { background: transparent; border-color: transparent; color: var(--gold); font-size: 0.7rem; }
+
+    .type-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(155, 93, 229, 0.3); border-radius: 12px; padding: 1rem; margin: 0.5rem 0; }
+    .type-card .type-name { font-family: 'Source Code Pro', monospace; color: var(--teal); font-weight: 600; font-size: 1.05rem; }
+    .type-card .type-info { font-size: 0.9rem; color: rgba(247, 242, 232, 0.7); margin-top: 0.3rem; }
+    .type-card .type-size { font-size: 0.8rem; color: var(--gold); margin-top: 0.3rem; }
+
+    .warning-box { background: rgba(255, 107, 157, 0.1); border-left: 4px solid var(--pink); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+    .warning-box strong { color: var(--pink); }
+
+    .quiz-block { background: rgba(249, 200, 70, 0.06); border: 1px solid rgba(249, 200, 70, 0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1.75rem; }
+    .quiz-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt-btn { background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: var(--parchment); font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 0.75rem 1.1rem; cursor: pointer; text-align: left; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    .opt-btn:hover:not(:disabled) { background: rgba(155, 93, 229, 0.25); border-color: var(--violet); transform: translateX(4px); }
+    .opt-btn.correct { background: rgba(0, 201, 177, 0.25); border-color: var(--teal); }
+    .opt-btn.wrong { background: rgba(255, 107, 157, 0.18); border-color: var(--pink); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback { margin-top: 0.9rem; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeSlide 0.35s ease; }
+    .feedback.ok { background: rgba(0, 201, 177, 0.18); color: var(--teal); }
+    .feedback.err { background: rgba(255, 107, 157, 0.15); color: var(--pink); }
+
+    .next-btn { display: none; margin-top: 1.5rem; background: linear-gradient(135deg, var(--purple), var(--violet)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; padding: 0.85rem 2rem; cursor: pointer; box-shadow: 0 0 22px var(--glow); transition: transform 0.2s, box-shadow 0.2s; }
+    .next-btn.show { display: inline-flex; align-items: center; gap: 0.5rem; animation: fadeSlide 0.4s ease; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--glow); }
+
+    .task-list { list-style: none; padding: 0; }
+    .task-list li { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 201, 177, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    .task-num { background: var(--teal); color: var(--ink); font-weight: 800; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .kbd { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 0.15rem 0.5rem; font-family: 'Source Code Pro', monospace; font-size: 0.85rem; color: var(--teal); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+    @media (max-width: 580px) {
+      .lesson-section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.5rem; }
+      .lang-toggle { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .dash-toggle { top: 10px; left: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      header { padding: 5.5rem 1rem 1.5rem; }
+      .memory-grid { grid-template-columns: repeat(2, 1fr); }
+      .task-list li { flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 2</span>
+      <span class="en">⚗️ Phase 0 · Week 0 · Day 2</span>
+    </div>
+    <h1>
+      <span class="fr">Les Cristaux de Mémoire</span>
+      <span class="en">The Memory Crystals</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Découvre comment la machine stocke l'information : variables, types de données, tailles en mémoire et le mystère du débordement.</span>
+      <span class="en">Discover how the machine stores information: variables, data types, memory sizes and the mystery of overflow.</span>
+    </p>
+  </header>
+
+  <main>
+    <!-- Section 1: Variables & Bit Depths -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">💎</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. Les Cristaux de Pouvoir : Variables & Types</span>
+            <span class="en">I. The Power Crystals: Variables & Types</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Déclaration · Bit depth · Tailles mémoire</span>
+            <span class="en">Declaration · Bit depth · Memory sizes</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Dans le monde de la programmation, une <strong>variable</strong> est comme un <strong>cristal de mémoire</strong> : 
+        une petite boîte magique où le mage stocke une valeur. Mais pas tous les cristaux ont la même taille !
+      </p>
+      <p class="en">
+        In the programming world, a <strong>variable</strong> is like a <strong>memory crystal</strong>: 
+        a small magic box where the mage stores a value. But not all crystals are the same size!
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">💾 La Mémoire de la Machine — Cases de 8 bits (1 octet)</span>
+          <span class="en">💾 The Machine's Memory — 8-bit cells (1 byte)</span>
+        </div>
+        <div class="memory-grid">
+          <div class="memory-cell filled">0 1 1 0<br>1 0 0 1</div>
+          <div class="memory-cell filled">0 0 0 0<br>0 0 0 0</div>
+          <div class="memory-cell filled">1 1 1 1<br>1 1 1 1</div>
+          <div class="memory-cell">0 0 0 0<br>0 0 0 0</div>
+          <div class="memory-cell label">Byte 0</div>
+          <div class="memory-cell label">Byte 1</div>
+          <div class="memory-cell label">Byte 2</div>
+          <div class="memory-cell label">Byte 3</div>
+        </div>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>📏 L'Échelle des Cristaux :</strong></span>
+        <span class="en"><strong>📏 The Crystal Scale:</strong></span>
+        <ul>
+          <li><strong>1 bit</strong> = 0 ou 1 (la plus petite unité)</li>
+          <li><strong>1 octet (byte)</strong> = 8 bits (une case mémoire)</li>
+          <li><strong>1 Ko</strong> = 1024 octets</li>
+          <li><strong>1 Mo</strong> = 1024 Ko</li>
+        </ul>
+      </div>
+
+      <div class="type-card">
+        <div class="type-name">int</div>
+        <div class="type-info">
+          <span class="fr">Nombre entier (positif ou négatif)</span>
+          <span class="en">Whole number (positive or negative)</span>
+        </div>
+        <div class="type-size">
+          <span class="fr">💾 4 octets (32 bits) · Range: -2,147,483,648 à +2,147,483,647</span>
+          <span class="en">💾 4 bytes (32 bits) · Range: -2,147,483,648 to +2,147,483,647</span>
+        </div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-name">long long</div>
+        <div class="type-info">
+          <span class="fr">Très grand entier (pour les nombres géants)</span>
+          <span class="en">Very large integer (for giant numbers)</span>
+        </div>
+        <div class="type-size">
+          <span class="fr">💾 8 octets (64 bits) · Range: environ ±9 quintillions</span>
+          <span class="en">💾 8 bytes (64 bits) · Range: about ±9 quintillion</span>
+        </div>
+      </div>
+
+      <div class="type-card">
+        <div class="type-name">bool</div>
+        <div class="type-info">
+          <span class="fr">Vrai (true) ou Faux (false) — un simple interrupteur</span>
+          <span class="en">True or False — a simple switch</span>
+        </div>
+        <div class="type-size">
+          <span class="fr">💾 1 octet (8 bits) — le plus petit cristal</span>
+          <span class="en">💾 1 byte (8 bits) — the smallest crystal</span>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">C++ — Créer des cristaux de mémoire</div>
+        <span class="keyword">int</span> age = <span class="number">16</span>;           <span class="comment">// un entier de 32 bits</span><br>
+        <span class="keyword">long long</span> tresGrand = <span class="number">10000000000LL</span>; <span class="comment">// un géant de 64 bits</span><br>
+        <span class="keyword">bool</span> estMage = <span class="keyword">true</span>;     <span class="comment">// un interrupteur magique</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu dois stocker le nombre d'habitants du Mali (~21 millions). Quel type de cristal choisis-tu ?</span>
+          <span class="en">You need to store the population of Mali (~21 million). Which crystal type do you choose?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. <code class="kbd">bool</code> — c'est un nombre, donc n'importe lequel fait l'affaire</span>
+            <span class="en">A. <code class="kbd">bool</code> — it's a number, so any type works</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. <code class="kbd">int</code> — 21 millions tient dans les 2 milliards possibles</span>
+            <span class="en">B. <code class="kbd">int</code> — 21 million fits in the 2 billion range</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. <code class="kbd">char</code> — un seul caractère suffit pour un nombre</span>
+            <span class="en">C. <code class="kbd">char</code> — a single character is enough for a number</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">✨ Excellent ! Un <code class="kbd">int</code> (32 bits) peut stocker jusqu'à 2,147,483,647. 21 millions y tient largement !</span>
+          <span class="en">✨ Excellent! An <code class="kbd">int</code> (32 bits) can store up to 2,147,483,647. 21 million fits easily!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Non ! <code class="kbd">bool</code> ne stocke que vrai/faux, et <code class="kbd">char</code> est pour les caractères. Pour 21 millions, <code class="kbd">int</code> est parfait !</span>
+          <span class="en">🌀 No! <code class="kbd">bool</code> only stores true/false, and <code class="kbd">char</code> is for characters. For 21 million, <code class="kbd">int</code> is perfect!</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer le Mystère du Débordement ✦</span>
+          <span class="en">Unlock the Overflow Mystery ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 2: Integer Overflow -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-pink">🌀</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Le Piège du Débordement</span>
+            <span class="en">II. The Overflow Trap</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Sign representation · 32-bit limits · Overflow</span>
+            <span class="en">Sign representation · 32-bit limits · Overflow</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">
+        Voici le <strong>sort le plus dangereux</strong> pour un mage programmeur : le <strong>débordement (overflow)</strong>. 
+        Quand un nombre devient trop grand pour son cristal... le cristal se brise et repart à zéro !
+      </p>
+      <p class="en">
+        Here is the <strong>most dangerous spell</strong> for a programmer mage: <strong>overflow</strong>. 
+        When a number becomes too large for its crystal... the crystal breaks and wraps back to zero!
+      </p>
+
+      <div class="warning-box">
+        <strong>⚠️ </strong>
+        <span class="fr">Un <code class="kbd">int</code> signé (32 bits) a pour maximum <strong>2,147,483,647</strong>. Si tu ajoutes 1... il devient <strong>-2,147,483,648</strong> !</span>
+        <span class="en">A signed <code class="kbd">int</code> (32 bits) has a maximum of <strong>2,147,483,647</strong>. If you add 1... it becomes <strong>-2,147,483,648</strong>!</span>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🎢 Le Rollercoaster du Débordement (32 bits signés)</span>
+          <span class="en">🎢 The Overflow Rollercoaster (32-bit signed)</span>
+        </div>
+        <div class="pipeline" style="margin:1.5rem 0;">
+          <div class="pipe-node" style="background: linear-gradient(135deg,#00c9b1,#0077b6)">0</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#6c3fc5,#9b5de5)">1,000,000</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#f9c846,#ff6b9d)">2,147,483,647</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#ff6b9d,#c0392b)">+1 = 💥</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node" style="background: linear-gradient(135deg,#c0392b,#8e44ad)">-2,147,483,648</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">C++ — Le Démon du Débordement</div>
+        <span class="keyword">int</span> max = <span class="number">2147483647</span>;<br>
+        cout << max << endl;        <span class="comment">// Affiche: 2147483647</span><br>
+        max = max + <span class="number">1</span>;<br>
+        cout << max << endl;        <span class="comment">// Affiche: -2147483648 💥 OVERFLOW!</span>
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🛡️ Bouclier Anti-Débordement :</strong></span>
+        <span class="en"><strong>🛡️ Anti-Overflow Shield:</strong></span>
+        <ul>
+          <li>
+            <span class="fr">Utilise <code class="kbd">long long</code> pour les grands calculs (factorielles, puissances)</span>
+            <span class="en">Use <code class="kbd">long long</code> for large calculations (factorials, powers)</span>
+          </li>
+          <li>
+            <span class="fr">Fais attention aux multiplications : <code class="kbd">100000 * 100000</code> déborde un int !</span>
+            <span class="en">Watch out for multiplications: <code class="kbd">100000 * 100000</code> overflows an int!</span>
+          </li>
+          <li>
+            <span class="fr">Pour les concours : lis toujours les contraintes avant de choisir ton type</span>
+            <span class="en">For competitions: always read the constraints before choosing your type</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;">
+          <span class="fr">Tu dois calculer 100,000 × 100,000 dans un concours. Que se passe-t-il si tu utilises un <code class="kbd">int</code> ?</span>
+          <span class="en">You need to calculate 100,000 × 100,000 in a competition. What happens if you use an <code class="kbd">int</code>?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">A. 💥 DÉBORDEMENT ! Le résultat (10 milliards) dépasse 2,147,483,647</span>
+            <span class="en">A. 💥 OVERFLOW! The result (10 billion) exceeds 2,147,483,647</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">B. ✅ Ça marche, un int peut stocker n'importe quel nombre</span>
+            <span class="en">B. ✅ It works, an int can store any number</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. 🔥 L'ordinateur explose littéralement</span>
+            <span class="en">C. 🔥 The computer literally explodes</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Bravo ! 100,000 × 100,000 = 10,000,000,000 (10 milliards). Un int max = 2,147,483,647. Il FAUT utiliser <code class="kbd">long long</code> !</span>
+          <span class="en">🏆 Bravo! 100,000 × 100,000 = 10,000,000,000 (10 billion). An int max = 2,147,483,647. You MUST use <code class="kbd">long long</code>!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait ! Un int a une limite stricte. 10 milliards > 2 milliards = débordement garanti. Réessaie !</span>
+          <span class="en">🌀 Not quite! An int has a strict limit. 10 billion > 2 billion = guaranteed overflow. Try again!</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Ouvre un nouveau document (nomme-le <strong>"Portfolio_Jour2_TonNom"</strong>) et complète ces missions :</p>
+      <p class="en">Open a new document (name it <strong>"Portfolio_Day2_YourName"</strong>) and complete these missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Tableau des Cristaux :</strong> Fais un tableau avec 3 colonnes (Type, Taille en bits, Valeur max) et remplis-le pour <code class="kbd">bool</code>, <code class="kbd">int</code>, et <code class="kbd">long long</code>.</span>
+            <span class="en"><strong>Crystal Chart:</strong> Make a table with 3 columns (Type, Size in bits, Max value) and fill it for <code class="kbd">bool</code>, <code class="kbd">int</code>, and <code class="kbd">long long</code>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Code de test :</strong> Écris un petit programme C++ qui déclare une variable <code class="kbd">int</code> avec la valeur 2,147,483,647, ajoute 1, et affiche le résultat. Capture le résultat étrange !</span>
+            <span class="en"><strong>Test Code:</strong> Write a small C++ program that declares an <code class="kbd">int</code> with value 2,147,483,647, adds 1, and prints the result. Capture the strange output!</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Défi de conversion :</strong> Convertis ces tailles en bits : 1 octet = ? bits, 1 int = ? bits, 1 long long = ? bits.</span>
+            <span class="en"><strong>Conversion Challenge:</strong> Convert these sizes to bits: 1 byte = ? bits, 1 int = ? bits, 1 long long = ? bits.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Situation de concours :</strong> On te demande de calculer N! (factorielle) où N peut aller jusqu'à 20. Quel type utilises-tu ? Justifie ta réponse.</span>
+            <span class="en"><strong>Competition Scenario:</strong> You're asked to calculate N! (factorial) where N can be up to 20. Which type do you use? Justify your answer.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique avec une analogie (boîtes, cristaux, armoire...) pourquoi un ordinateur ne peut pas stocker un nombre infini.</span>
+            <span class="en"><strong>Explain to a 10-year-old:</strong> Use an analogy (boxes, crystals, closet...) to explain why a computer cannot store an infinite number.</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 2 🎓</span>
+          <span class="en">Validate my Day 2 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Gardien des Cristaux !</span>
+        <span class="en">Congratulations, Crystal Keeper!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu comprends maintenant comment la mémoire fonctionne. Plus jamais le débordement ne te surprendra en compétition !</span>
+        <span class="en">You now understand how memory works. Overflow will never surprise you in competition again!</span>
+      </p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr'); body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en'); body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode');
+
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0, week: 0, day: 4,
+        status: currentStatus, record_fail: isFailureEvent
+      };
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p1-w1-d2',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      } else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

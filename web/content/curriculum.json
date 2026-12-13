@@ -1,0 +1,392 @@
+{
+  "tracks": [
+    {
+      "id": "informatics",
+      "lessons": [
+        {
+          "id": "p0-w0-d1",
+          "unit": "p0-w0",
+          "title": {
+            "en": "The Mage's Awakening",
+            "fr": "L'Éveil du Mage"
+          },
+          "summary": {
+            "en": "WSL, Ubuntu, and system architecture.",
+            "fr": "WSL, Ubuntu et l'architecture des systèmes."
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d1.html",
+            "phase": 0,
+            "week": 0,
+            "day": 1
+          }
+        },
+        {
+          "id": "p0-w0-d2",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Terminal Navigation",
+            "fr": "Navigation dans le terminal"
+          },
+          "summary": {
+            "en": "Basic commands (ls, cd, mkdir) and abstract machines.",
+            "fr": "Commandes fondamentales (ls, cd, mkdir) et machines abstraites."
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d2.html",
+            "phase": 0,
+            "week": 0,
+            "day": 2
+          }
+        },
+        {
+          "id": "p0-w0-d3",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Terminal Editors",
+            "fr": "Éditeurs de terminal"
+          },
+          "summary": {
+            "en": "Managing files with touch; editing with nano; keyboard shortcuts (Ctrl+O; Ctrl+X)",
+            "fr": "Gestion des fichiers avec touch; édition avec nano; raccourcis clavier (Ctrl+O ; Ctrl+X)"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d3.html",
+            "phase": 0,
+            "week": 0,
+            "day": 3
+          }
+        },
+        {
+          "id": "p0-w0-d3-1",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Variables & Data Types",
+            "fr": "Variables et types de données"
+          },
+          "summary": {
+            "en": "Bit depth; sign representation; 32-bit integer overflow limits",
+            "fr": "Profondeur des bits; représentation du signe; limites de dépassement des entiers 32 bits"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d3-1.html",
+            "phase": 0,
+            "week": 0,
+            "day": 4
+          }
+        },
+        {
+          "id": "p0-w0-d4",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Compilation Pipeline",
+            "fr": "Pipeline de compilation"
+          },
+          "summary": {
+            "en": "Using g++ compiler options (-O2; -Wall); running raw binaries via ./program",
+            "fr": "Utilisation des options du compilateur g++ (-O2 ; -Wall); exécution des binaires bruts via ./program"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d4.html",
+            "phase": 0,
+            "week": 0,
+            "day": 5
+          }
+        },
+        {
+          "id": "p0-w0-d4-1",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Fast Input/Output",
+            "fr": "Entrées/sorties rapides"
+          },
+          "summary": {
+            "en": "Eliminating execution delay with cin.tie(NULL) and sync_with_stdio",
+            "fr": "Élimination du délai d'exécution grâce à cin.tie(NULL) et sync_with_stdio"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d4-1.html",
+            "phase": 0,
+            "week": 0,
+            "day": 6
+          }
+        },
+        {
+          "id": "p0-w0-d5",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Development Suites",
+            "fr": "Suites de développement"
+          },
+          "summary": {
+            "en": "Integrating VS Code with Linux via the remote WSL framework extension",
+            "fr": "Intégration de VS Code à Linux via l'extension du framework distant WSL"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d5.html",
+            "phase": 0,
+            "week": 0,
+            "day": 7
+          }
+        },
+        {
+          "id": "p0-w0-d5-1",
+          "unit": "p0-w0",
+          "title": {
+            "en": "Control Flow",
+            "fr": "Flux de contrôle"
+          },
+          "summary": {
+            "en": "Nested conditional branches; Boolean logic gates; while and for loops",
+            "fr": "Branches conditionnelles imbriquées; portes logiques booléennes; boucles while et for"
+          },
+          "legacy": {
+            "url": "informatics/p0-w0-d5-1.html",
+            "phase": 0,
+            "week": 0,
+            "day": 8
+          }
+        },
+        {
+          "id": "p0-w1-d1",
+          "unit": "p0-w1",
+          "title": {
+            "en": "Control Structures",
+            "fr": "Structures de contrôle"
+          },
+          "summary": {
+            "en": "Functions",
+            "fr": "Les fonctions"
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d1.html",
+            "phase": 0,
+            "week": 1,
+            "day": 1
+          }
+        },
+        {
+          "id": "p0-w1-d2",
+          "unit": "p0-w1",
+          "title": {
+            "en": "Arrays",
+            "fr": "Tableaux"
+          },
+          "summary": {
+            "en": "Data Structures",
+            "fr": "Structures de données"
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d2.html",
+            "phase": 0,
+            "week": 1,
+            "day": 2
+          }
+        },
+        {
+          "id": "p0-w1-d3",
+          "unit": "p0-w1",
+          "title": {
+            "en": "2D Grids",
+            "fr": "Grilles 2D"
+          },
+          "summary": {
+            "en": "Data Structures",
+            "fr": "Structures de données"
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d3.html",
+            "phase": 0,
+            "week": 1,
+            "day": 3
+          }
+        },
+        {
+          "id": "p0-w1-d4",
+          "unit": "p0-w1",
+          "title": {
+            "en": "Strings",
+            "fr": "Chaînes de caractères"
+          },
+          "summary": {
+            "en": "Split, search, and transform text: substrings, pattern matching, and character arithmetic.",
+            "fr": "Découpe, cherche et transforme le texte : sous-chaînes, recherche de motifs et arithmétique des caractères."
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d4.html",
+            "phase": 0,
+            "week": 1,
+            "day": 4
+          }
+        },
+        {
+          "id": "p0-w1-d5",
+          "unit": "p0-w1",
+          "title": {
+            "en": "The Art of Evaluation",
+            "fr": "L'art de l'évaluation"
+          },
+          "summary": {
+            "en": "Attack your first real contest problems and learn to test your code before submitting it.",
+            "fr": "Affronte tes premiers vrais problèmes de concours et apprends à tester ton code avant de l'envoyer."
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d5.html",
+            "phase": 0,
+            "week": 1,
+            "day": 5
+          }
+        },
+        {
+          "id": "p0-w1-d6",
+          "unit": "p0-w1",
+          "title": {
+            "en": "The Foundations of Complexity",
+            "fr": "Les fondements de la complexité"
+          },
+          "summary": {
+            "en": "Learn how to predict whether your code will be fast or slow before even running it.",
+            "fr": "Apprends à prévoir si ton code sera rapide ou lent avant même de l'exécuter."
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d6.html",
+            "phase": 0,
+            "week": 1,
+            "day": 6
+          }
+        },
+        {
+          "id": "p0-w1-d7",
+          "unit": "p0-w1",
+          "title": {
+            "en": "Sorting Systems",
+            "fr": "Systèmes de tri"
+          },
+          "summary": {
+            "en": "Understand how sorting really works by building it by hand, then learn to let the standard library do it for you.",
+            "fr": "Comprends comment le tri fonctionne vraiment en le construisant à la main, puis apprends à laisser la bibliothèque standard le faire pour toi."
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d7.html",
+            "phase": 0,
+            "week": 1,
+            "day": 7
+          }
+        },
+        {
+          "id": "p0-w1-d8",
+          "unit": "p0-w1",
+          "title": {
+            "en": "The Art of Search",
+            "fr": "L'art de la recherche"
+          },
+          "summary": {
+            "en": "Find any element in logarithmic time: the magic of divide and conquer on a sorted space.",
+            "fr": "Trouve n'importe quel élément en temps logarithmique : la magie de diviser pour régner sur un espace trié."
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d8.html",
+            "phase": 0,
+            "week": 1,
+            "day": 8
+          }
+        },
+        {
+          "id": "p0-w1-d9",
+          "unit": "p0-w1",
+          "title": {
+            "en": "Advanced Search",
+            "fr": "Recherche avancée"
+          },
+          "summary": {
+            "en": "What if you were not searching in an array... but in the space of possible answers themselves?",
+            "fr": "Et si tu ne cherchais pas dans un tableau... mais dans l'espace des réponses possibles elles-mêmes ?"
+          },
+          "legacy": {
+            "url": "informatics/p0-w1-d9.html",
+            "phase": 0,
+            "week": 1,
+            "day": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "lessons": [
+        {
+          "id": "p1-w1-d1",
+          "unit": "p1-w1",
+          "title": {
+            "en": "Introduction to Learning",
+            "fr": "Introduction à l'apprentissage"
+          },
+          "summary": {
+            "en": "Understanding how machines learn to speak.",
+            "fr": "Comprendre comment les machines apprennent à parler."
+          },
+          "legacy": {
+            "url": "ai/p1-w1-d1.html",
+            "phase": 1,
+            "week": 1,
+            "day": 1
+          }
+        },
+        {
+          "id": "p1-w1-d2",
+          "unit": "p1-w1",
+          "title": {
+            "en": "Crunching Numbers",
+            "fr": "Manipulation des nombres"
+          },
+          "summary": {
+            "en": "Learn number manipulation and tensors",
+            "fr": "Apprends la manipulation des nombres et les tenseurs"
+          },
+          "legacy": {
+            "url": "ai/p1-w1-d2.html",
+            "phase": 1,
+            "week": 1,
+            "day": 2
+          }
+        },
+        {
+          "id": "p1-w1-d3",
+          "unit": "p1-w1",
+          "title": {
+            "en": "Visualization of Data and EDA",
+            "fr": "Visualisation des données et analyse exploratoire"
+          },
+          "summary": {
+            "en": "Complete Data Analysis Pipeline",
+            "fr": "Pipeline complet d'analyse de données"
+          },
+          "legacy": {
+            "url": "ai/p1-w1-d3.html",
+            "phase": 1,
+            "week": 1,
+            "day": 3
+          }
+        },
+        {
+          "id": "p1-w1-d4",
+          "unit": "p1-w1",
+          "title": {
+            "en": "Journey into the World of Tensors",
+            "fr": "Voyage dans le monde des tenseurs"
+          },
+          "summary": {
+            "en": "Tensors, PyTorch, and the basics of deep learning",
+            "fr": "Tenseurs, PyTorch et les bases de l'apprentissage profond"
+          },
+          "legacy": {
+            "url": "ai/p1-w1-d4.html",
+            "phase": 1,
+            "week": 1,
+            "day": 4
+          }
+        }
+      ]
+    }
+  ]
+}

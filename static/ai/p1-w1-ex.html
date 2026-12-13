@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Multimodale — Imagerie Médicale + Portfolio Colab</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --emerald: #2ecc71;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 4rem;
+        }
+
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+        }
+
+        .dash-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(0, 201, 177, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--teal);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dash-toggle:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+            transform: scale(1.05);
+            color: var(--gold);
+        }
+
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.7rem, 4.6vw, 3rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.25rem 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(155, 93, 229, .25);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .card.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-purple {
+            background: rgba(108, 63, 197, .35);
+            border: 1px solid rgba(108, 63, 197, .5);
+        }
+
+        .icon-teal {
+            background: rgba(0, 201, 177, .2);
+            border: 1px solid rgba(0, 201, 177, .4);
+        }
+
+        .icon-pink {
+            background: rgba(255, 107, 157, .2);
+            border: 1px solid rgba(255, 107, 157, .4);
+        }
+
+        .icon-gold {
+            background: rgba(249, 200, 70, .18);
+            border: 1px solid rgba(249, 200, 70, .4);
+        }
+
+        .icon-emerald {
+            background: rgba(46, 204, 113, .18);
+            border: 1px solid rgba(46, 204, 113, .45);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .card p,
+        .card li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .card ul,
+        .card ol {
+            padding-left: 1.5rem;
+            margin-top: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card li {
+            margin-bottom: .4rem;
+        }
+
+        .spell-box {
+            background: rgba(155, 93, 229, .15);
+            border-left: 4px solid var(--violet);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .spell-box strong {
+            color: var(--gold);
+        }
+
+        .olympiad-box {
+            background: rgba(255, 107, 157, .08);
+            border: 1.5px solid rgba(255, 107, 157, .4);
+            border-radius: 12px;
+            padding: 1.1rem 1.3rem;
+            margin: 1.25rem 0;
+            font-size: .95rem;
+        }
+
+        .olympiad-box .ob-label {
+            font-weight: 800;
+            color: var(--pink);
+            text-transform: uppercase;
+            font-size: .78rem;
+            letter-spacing: .08em;
+            display: block;
+            margin-bottom: .5rem;
+        }
+
+        .warn-box {
+            background: rgba(249, 200, 70, .08);
+            border: 1.5px dashed rgba(249, 200, 70, .5);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            font-size: .93rem;
+        }
+
+        .warn-box .wb-label {
+            font-weight: 800;
+            color: var(--gold);
+            display: block;
+            margin-bottom: .4rem;
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        .code-block {
+            background: #0a0716;
+            border: 1px solid rgba(155, 93, 229, .35);
+            border-radius: 12px;
+            margin: 1.25rem 0;
+            overflow-x: auto;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, .4);
+        }
+
+        .code-block .code-header {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .55rem 1rem;
+            border-bottom: 1px solid rgba(155, 93, 229, .25);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: rgba(247, 242, 232, .45);
+            font-weight: 700;
+        }
+
+        .code-block .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            font-family: 'Source Code Pro', monospace;
+            font-size: .85rem;
+            line-height: 1.65;
+            color: #d9d3ff;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-block .cm {
+            color: rgba(247, 242, 232, .4);
+        }
+
+        .code-block .ck {
+            color: var(--pink);
+        }
+
+        .code-block .cs {
+            color: var(--gold);
+        }
+
+        .code-block .cn {
+            color: #87b2ff;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            margin-top: .75rem;
+        }
+
+        .compare-table th {
+            background: rgba(155, 93, 229, .3);
+            padding: .6rem 1rem;
+            text-align: left;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--teal);
+        }
+
+        .compare-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table td {
+            background: rgba(255, 255, 255, .04);
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .compare-table td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .compare-table td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .compare-table tr:hover td {
+            background: rgba(155, 93, 229, .12);
+        }
+
+        .quiz-block {
+            background: rgba(249, 200, 70, .06);
+            border: 1px solid rgba(249, 200, 70, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(155, 93, 229, .25);
+            border-color: var(--violet);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(0, 201, 177, .25);
+            border-color: var(--teal);
+        }
+
+        .opt-btn.wrong {
+            background: rgba(255, 107, 157, .18);
+            border-color: var(--pink);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(0, 201, 177, .18);
+            color: var(--teal);
+        }
+
+        .feedback.err {
+            background: rgba(255, 107, 157, .15);
+            color: var(--pink);
+        }
+
+        .next-btn {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: .85rem 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 22px var(--glow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .next-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            animation: fadeSlide .4s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--glow);
+        }
+
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(0, 201, 177, .3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .task-num {
+            background: var(--teal);
+            color: var(--ink);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: .75rem;
+            margin-top: 1.25rem;
+        }
+
+        .toc a {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(155, 93, 229, .3);
+            border-radius: 10px;
+            padding: .75rem .9rem;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--parchment);
+            text-decoration: none;
+            display: block;
+            transition: all .2s;
+        }
+
+        .toc a:hover {
+            border-color: var(--gold);
+            background: rgba(249, 200, 70, .12);
+            transform: translateY(-2px);
+        }
+
+        .toc a .toc-num {
+            color: var(--teal);
+            margin-right: .4rem;
+        }
+
+        .colab-btn {
+            display: inline-block;
+            background: #f9ab00;
+            color: #000;
+            font-weight: 800;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            margin: 0.5rem 0;
+            transition: transform .2s;
+        }
+
+        .colab-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 580px) {
+            .card {
+                padding: 1.4rem 1.1rem;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .dash-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            header {
+                padding: 5.5rem 1rem 1.5rem;
+            }
+
+            .compare-table,
+            .compare-table thead,
+            .compare-table tbody,
+            .compare-table th,
+            .compare-table td,
+            .compare-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .compare-table thead {
+                display: none;
+            }
+
+            .compare-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid rgba(155, 93, 229, 0.2);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .compare-table td {
+                text-align: left;
+                padding: 0.5rem 0.75rem;
+                border: none !important;
+            }
+
+            .task-list li {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+
+        #completion {
+            display: none;
+            text-align: center;
+            background: var(--card-bg);
+            border: 2px solid var(--gold);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 0 50px rgba(249, 200, 70, .3);
+            margin-top: 2rem;
+        }
+
+        #completion.show {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        .portfolio-section {
+            background: rgba(0, 201, 177, .08);
+            border: 2px solid var(--teal);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .portfolio-section h3 {
+            color: var(--teal);
+            font-family: 'Cinzel Decorative', cursive;
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">🧠 Évaluation Multimodale — Semaine 1</span>
+            <span class="en">🧠 Multimodal Assessment — Week 1</span>
+        </div>
+        <h1>
+            <span class="fr">Le Défi du Diagnostic Multimodal + Portfolio Colab</span>
+            <span class="en">The Multimodal Diagnosis Challenge + Colab Portfolio</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Tu es un mage en formation. Aujourd'hui, tu dois analyser des données médicales combinant
+                images, textes et mesures. Le dataset <strong>GMAI-Reasoning10K</strong> est ton terrain d'entraînement.
+                La partie pratique se fera dans <strong>Google Colab</strong> et sera partagée dans ton
+                Portfolio.</span>
+            <span class="en">You are a mage in training. Today, you must analyze medical data combining images, text,
+                and measurements. The <strong>GMAI-Reasoning10K</strong> dataset is your training ground. The practical
+                part will be done in <strong>Google Colab</strong> and shared in your Portfolio.</span>
+        </p>
+    </header>
+
+    <main>
+        <!-- SECTION 0 — ROADMAP -->
+        <div class="card visible" id="sec-0">
+            <div class="section-header">
+                <div class="section-icon icon-gold">🗺️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">Carte de l'Évaluation</span>
+                        <span class="en">Assessment Map</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">5 épreuves théoriques + 1 mission pratique Portfolio</span>
+                        <span class="en">5 theoretical trials + 1 practical Portfolio mission</span>
+                    </div>
+                </div>
+            </div>
+            <p class="fr">Cette évaluation s'appuie sur le jeu de données <a
+                    href="https://huggingface.co/datasets/General-Medical-AI/GMAI-Reasoning10K"
+                    style="color:var(--teal);" target="_blank">GMAI-Reasoning10K</a>. Après les questions théoriques, tu
+                réaliseras une mission pratique dans Google Colab que tu intégreras à ton Portfolio.</p>
+            <p class="en">This assessment is based on the <a
+                    href="https://huggingface.co/datasets/General-Medical-AI/GMAI-Reasoning10K"
+                    style="color:var(--teal);" target="_blank">GMAI-Reasoning10K</a> dataset. After the theoretical
+                questions, you will complete a practical mission in Google Colab and add it to your Portfolio.</p>
+
+            <div class="toc">
+                <a href="#sec-1"><span class="toc-num">01</span><span class="fr">Chargement & Exploration</span><span
+                        class="en">Loading & Exploration</span></a>
+                <a href="#sec-2"><span class="toc-num">02</span><span class="fr">Extraction Multi‑modale</span><span
+                        class="en">Multi‑modal Extraction</span></a>
+                <a href="#sec-3"><span class="toc-num">03</span><span class="fr">Modèle Linéaire &
+                        Régularisation</span><span class="en">Linear Model & Regularization</span></a>
+                <a href="#sec-4"><span class="toc-num">04</span><span class="fr">Évaluation & Calibration</span><span
+                        class="en">Evaluation & Calibration</span></a>
+                <a href="#sec-5"><span class="toc-num">05</span><span class="fr">Explicabilité & Rapport</span><span
+                        class="en">Explainability & Report</span></a>
+                <a href="#sec-6"><span class="toc-num">06</span><span class="fr">Mission Portfolio — Colab</span><span
+                        class="en">Portfolio Mission — Colab</span></a>
+            </div>
+
+            <p style="text-align:center; margin-top: 1.75rem;">
+                <button class="next-btn show" style="margin:0;" onclick="showSection(1)">
+                    <span class="fr">Commencer l'Épreuve ✦</span>
+                    <span class="en">Begin the Trial ✦</span>
+                </button>
+            </p>
+        </div>
+
+        <!-- SECTION 1 — LOADING & EXPLORATION -->
+        <div class="card" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-purple">📂</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. Chargement & Exploration du Dataset</span>
+                        <span class="en">I. Loading & Exploring the Dataset</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Hugging Face Datasets, structures, statistiques</span>
+                        <span class="en">Hugging Face Datasets, structures, statistics</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Le dataset <strong>GMAI-Reasoning10K</strong> est disponible sur Hugging Face. Il contient des
+                images médicales (radiographies, IRM), des rapports textuels structurés, et des étiquettes cliniques. La
+                première étape est de le charger et d'en comprendre la structure.</p>
+            <p class="en">The <strong>GMAI-Reasoning10K</strong> dataset is available on Hugging Face. It contains
+                medical images (X‑rays, MRI), structured text reports, and clinical labels. The first step is to load it
+                and understand its structure.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;python</div>
+                <pre><span class="cn">from</span> datasets <span class="cn">import</span> load_dataset
+<span class="cn">import</span> pandas <span class="cn">as</span> pd
+
+dataset = load_dataset(<span class="cs">"General-Medical-AI/GMAI-Reasoning10K"</span>, split=<span class="cs">"train"</span>)
+df = pd.DataFrame(dataset)
+<span class="ck">print(</span>df.columns<span class="ck">)</span>
+<span class="ck">print(</span>df[[<span class="cs">"image"</span>, <span class="cs">"report"</span>, <span class="cs">"label"</span>]].head()<span class="ck">)</span></pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-1">
+                <h3><span>🛡️</span><span class="fr">Question 1 — Structure</span><span class="en">Question 1 —
+                        Structure</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Quelles sont les trois modalités principales présentes dans GMAI-Reasoning10K
+                        ?</span>
+                    <span class="en">What are the three main modalities present in GMAI-Reasoning10K?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">A. Audio, vidéo,
+                            texte</span><span class="en">A. Audio, video, text</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',true)"><span class="fr">B. Image, texte,
+                            métadonnées tabulaires</span><span class="en">B. Image, text, tabular
+                            metadata</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-1',false)"><span class="fr">C. Image, signal
+                            EEG, génomique</span><span class="en">C. Image, EEG signal, genomics</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-1-ok"><span class="fr">🏆 Exact ! Le dataset contient des images
+                        (radiographies), des rapports textuels et des métadonnées structurées (âge, sexe,
+                        etc.).</span><span class="en">🏆 Correct! The dataset contains images (X‑rays), text reports,
+                        and structured metadata (age, sex, etc.).</span></div>
+                <div class="feedback" id="fb-quiz-1-1-err"><span class="fr">🌀 Relis la description du dataset sur
+                        Hugging Face.</span><span class="en">🌀 Reread the dataset description on Hugging Face.</span>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-1-2">
+                <h3><span>🛡️</span><span class="fr">Question 2 — Taille</span><span class="en">Question 2 — Size</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Approximativement, combien d'échantillons contient la split <code>train</code> de
+                        GMAI-Reasoning10K ?</span>
+                    <span class="en">Approximately, how many samples does the <code>train</code> split of
+                        GMAI-Reasoning10K contain?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">A. 1
+                            000</span><span class="en">A. 1,000</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',true)"><span class="fr">B. 10
+                            000</span><span class="en">B. 10,000</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-1-2',false)"><span class="fr">C. 100
+                            000</span><span class="en">C. 100,000</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-2-ok"><span class="fr">🏆 Exact ! Le dataset contient environ 10 000
+                        paires image‑rapport.</span><span class="en">🏆 Correct! The dataset contains about 10,000
+                        image‑report pairs.</span></div>
+                <div class="feedback" id="fb-quiz-1-2-err"><span class="fr">🌀 Consulte la fiche du dataset sur Hugging
+                        Face.</span><span class="en">🌀 Check the dataset card on Hugging Face.</span></div>
+                <button class="next-btn" id="next-1-2" onclick="showSection(2)"><span class="fr">Suite : Extraction
+                        ✦</span><span class="en">Continue: Extraction ✦</span></button>
+            </div>
+        </div>
+
+        <!-- SECTION 2 — MULTI‑MODAL EXTRACTION -->
+        <div class="card" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-teal">🧩</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Extraction Multi‑modale</span>
+                        <span class="en">II. Multi‑modal Extraction</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Transformateurs d'images, tokenisation texte, fusion</span>
+                        <span class="en">Image transformers, text tokenization, fusion</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Pour alimenter un modèle, il faut extraire des caractéristiques des images (par exemple avec
+                un ViT pré-entraîné) et tokeniser les rapports (avec un BERT médical). La fusion de ces représentations
+                est le cœur d'un pipeline multimodal.</p>
+            <p class="en">To feed a model, you need to extract features from images (e.g., with a pretrained ViT) and
+                tokenize reports (with a medical BERT). Fusing these representations is the heart of a multimodal
+                pipeline.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;python</div>
+                <pre><span class="cn">from</span> transformers <span class="cn">import</span> ViTImageProcessor, ViTModel, AutoTokenizer, AutoModel
+<span class="cn">import</span> torch
+
+image_processor = ViTImageProcessor.from_pretrained(<span class="cs">"google/vit-base-patch16-224"</span>)
+image_model = ViTModel.from_pretrained(<span class="cs">"google/vit-base-patch16-224"</span>)
+text_tokenizer = AutoTokenizer.from_pretrained(<span class="cs">"emilyalsentzer/Bio_ClinicalBERT"</span>)
+text_model = AutoModel.from_pretrained(<span class="cs">"emilyalsentzer/Bio_ClinicalBERT"</span>)
+
+<span class="ck">def</span> extract_features(image, report):
+    inputs = image_processor(image, return_tensors=<span class="cs">"pt"</span>)
+    image_features = image_model(**inputs).pooler_output
+    tokens = text_tokenizer(report, return_tensors=<span class="cs">"pt"</span>, truncation=<span class="cn">True</span>, padding=<span class="cn">True</span>)
+    text_features = text_model(**tokens).pooler_output
+    <span class="cn">return</span> torch.cat([image_features, text_features], dim=1)</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-1">
+                <h3><span>🛡️</span><span class="fr">Question 3 — Fusion</span><span class="en">Question 3 —
+                        Fusion</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Dans l'exemple ci-dessus, quelle est la dimension finale du vecteur fusionné
+                        ?</span>
+                    <span class="en">In the example above, what is the final dimension of the fused vector?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)"><span class="fr">A. 768</span><span
+                            class="en">A. 768</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',true)"><span class="fr">B. 1536</span><span
+                            class="en">B. 1536</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-1',false)"><span class="fr">C. 2048</span><span
+                            class="en">C. 2048</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-1-ok"><span class="fr">🏆 Exact ! ViT donne 768, Bio_ClinicalBERT
+                        donne 768, la concaténation donne 1536.</span><span class="en">🏆 Correct! ViT gives 768,
+                        Bio_ClinicalBERT gives 768, concatenation gives 1536.</span></div>
+                <div class="feedback" id="fb-quiz-2-1-err"><span class="fr">🌀 Additionne les dimensions des deux
+                        modèles.</span><span class="en">🌀 Add the dimensions of the two models.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2-2">
+                <h3><span>🛡️</span><span class="fr">Question 4 — Prétraitement</span><span class="en">Question 4 —
+                        Preprocessing</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi utilise-t-on <code>truncation=True</code> et <code>padding=True</code>
+                        lors de la tokenisation ?</span>
+                    <span class="en">Why use <code>truncation=True</code> and <code>padding=True</code> during
+                        tokenization?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)"><span class="fr">A. Pour accélérer
+                            le modèle</span><span class="en">A. To speed up the model</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',true)"><span class="fr">B. Pour garantir que
+                            tous les tenseurs aient la même longueur et ne pas dépasser la taille maximale</span><span
+                            class="en">B. To ensure all tensors have the same length and don't exceed max
+                            length</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-2-2',false)"><span class="fr">C. Pour améliorer
+                            la précision</span><span class="en">C. To improve accuracy</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-2-ok"><span class="fr">🏆 Exact ! Le batching requiert des séquences
+                        de même longueur.</span><span class="en">🏆 Correct! Batching requires sequences of the same
+                        length.</span></div>
+                <div class="feedback" id="fb-quiz-2-2-err"><span class="fr">🌀 Pense au format d'entrée des modèles
+                        transformers.</span><span class="en">🌀 Think about the input format of transformer
+                        models.</span></div>
+                <button class="next-btn" id="next-2-2" onclick="showSection(3)"><span class="fr">Suite : Modèle
+                        ✦</span><span class="en">Continue: Model ✦</span></button>
+            </div>
+        </div>
+
+        <!-- SECTION 3 — LINEAR MODEL & REGULARIZATION -->
+        <div class="card" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-pink">⚖️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Modèle Linéaire & Régularisation</span>
+                        <span class="en">III. Linear Model & Regularization</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Régression logistique, L1/L2, recherche d'hyperparamètres</span>
+                        <span class="en">Logistic regression, L1/L2, hyperparameter search</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Nous allons entraîner un classifieur linéaire sur les caractéristiques fusionnées. La
+                régularisation est essentielle pour éviter le surapprentissage, surtout avec des données médicales de
+                haute dimension.</p>
+            <p class="en">We will train a linear classifier on the fused features. Regularization is essential to avoid
+                overfitting, especially with high‑dimensional medical data.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;python</div>
+                <pre><span class="cn">from</span> sklearn.linear_model <span class="cn">import</span> LogisticRegression
+<span class="cn">from</span> sklearn.model_selection <span class="cn">import</span> GridSearchCV
+<span class="cn">from</span> sklearn.pipeline <span class="cn">import</span> Pipeline
+<span class="cn">from</span> sklearn.preprocessing <span class="cn">import</span> StandardScaler
+
+pipeline = Pipeline([
+    (<span class="cs">"scaler"</span>, StandardScaler()),
+    (<span class="cs">"clf"</span>, LogisticRegression(penalty=<span class="cs">"l1"</span>, solver=<span class="cs">"saga"</span>, max_iter=1000))
+])
+
+param_grid = { <span class="cs">"clf__C"</span>: [0.01, 0.1, 1.0, 10.0] }
+grid = GridSearchCV(pipeline, param_grid, cv=5, scoring=<span class="cs">"f1_macro"</span>)
+grid.fit(X_train, y_train)</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-1">
+                <h3><span>🛡️</span><span class="fr">Question 5 — Pénalité</span><span class="en">Question 5 —
+                        Penalty</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Pourquoi utiliser <code>penalty='l1'</code> plutôt que <code>'l2'</code> dans ce
+                        contexte médical ?</span>
+                    <span class="en">Why use <code>penalty='l1'</code> rather than <code>'l2'</code> in this medical
+                        context?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">A. L1 est toujours
+                            plus précis</span><span class="en">A. L1 is always more accurate</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',true)"><span class="fr">B. L1 permet une
+                            sélection de caractéristiques (feature selection), ce qui peut aider à identifier les
+                            biomarqueurs importants</span><span class="en">B. L1 provides feature selection, which can
+                            help identify important biomarkers</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-1',false)"><span class="fr">C. L1 est plus
+                            rapide à entraîner</span><span class="en">C. L1 is faster to train</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-1-ok"><span class="fr">🏆 Exact ! L1 favorise la parcimonie, utile
+                        pour l'interprétabilité médicale.</span><span class="en">🏆 Correct! L1 promotes sparsity,
+                        useful for medical interpretability.</span></div>
+                <div class="feedback" id="fb-quiz-3-1-err"><span class="fr">🌀 Relis la section sur la régularisation L1
+                        vs L2.</span><span class="en">🌀 Reread the section on L1 vs L2 regularization.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-3-2">
+                <h3><span>🛡️</span><span class="fr">Question 6 — C</span><span class="en">Question 6 — C</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Dans la recherche d'hyperparamètres ci-dessus, quelle valeur de <code>C</code>
+                        correspond à la régularisation la plus forte ?</span>
+                    <span class="en">In the hyperparameter search above, which <code>C</code> value corresponds to the
+                        strongest regularization?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',true)"><span class="fr">A. 0.01</span><span
+                            class="en">A. 0.01</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">B. 1.0</span><span
+                            class="en">B. 1.0</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-3-2',false)"><span class="fr">C. 10.0</span><span
+                            class="en">C. 10.0</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-2-ok"><span class="fr">🏆 Exact ! <code>C</code> est l'inverse de la
+                        force de régularisation. Plus <code>C</code> est petit, plus la régularisation est
+                        forte.</span><span class="en">🏆 Correct! <code>C</code> is the inverse of regularization
+                        strength. Smaller <code>C</code> means stronger regularization.</span></div>
+                <div class="feedback" id="fb-quiz-3-2-err"><span class="fr">🌀 Souviens-toi : C plus petit = pénalité
+                        plus forte.</span><span class="en">🌀 Remember: smaller C = stronger penalty.</span></div>
+                <button class="next-btn" id="next-3-2" onclick="showSection(4)"><span class="fr">Suite : Évaluation
+                        ✦</span><span class="en">Continue: Evaluation ✦</span></button>
+            </div>
+        </div>
+
+        <!-- SECTION 4 — EVALUATION & CALIBRATION -->
+        <div class="card" id="sec-4">
+            <div class="section-header">
+                <div class="section-icon icon-gold">📊</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">IV. Évaluation & Calibration des Probabilités</span>
+                        <span class="en">IV. Evaluation & Probability Calibration</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Métriques, courbe ROC, calibration de Platt</span>
+                        <span class="en">Metrics, ROC curve, Platt calibration</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Un modèle médical doit non seulement être précis, mais aussi bien calibré : la probabilité
+                prédite doit refléter la vraie probabilité. Nous utiliserons la <strong>calibration de Platt</strong>
+                pour ajuster les scores.</p>
+            <p class="en">A medical model must not only be accurate but also well‑calibrated: the predicted probability
+                should reflect the true probability. We will use <strong>Platt calibration</strong> to adjust the
+                scores.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;python</div>
+                <pre><span class="cn">from</span> sklearn.calibration <span class="cn">import</span> CalibratedClassifierCV
+<span class="cn">from</span> sklearn.metrics <span class="cn">import</span> roc_auc_score, brier_score_loss
+
+calibrated_clf = CalibratedClassifierCV(grid.best_estimator_, method=<span class="cs">"sigmoid"</span>, cv=5)
+calibrated_clf.fit(X_train, y_train)
+y_pred_proba = calibrated_clf.predict_proba(X_test)[:, 1]
+auc = roc_auc_score(y_test, y_pred_proba)
+brier = brier_score_loss(y_test, y_pred_proba)</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-1">
+                <h3><span>🛡️</span><span class="fr">Question 7 — Calibration</span><span class="en">Question 7 —
+                        Calibration</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Que mesure le <strong>score de Brier</strong> ?</span>
+                    <span class="en">What does the <strong>Brier score</strong> measure?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">A. La pureté des
+                            feuilles</span><span class="en">A. Leaf purity</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',false)"><span class="fr">B. L'aire sous la
+                            courbe ROC</span><span class="en">B. Area under the ROC curve</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-1',true)"><span class="fr">C. L'erreur
+                            quadratique moyenne entre les probabilités prédites et les vrais labels (0/1)</span><span
+                            class="en">C. Mean squared error between predicted probabilities and true labels
+                            (0/1)</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-1-ok"><span class="fr">🏆 Exact ! Le score de Brier évalue la
+                        calibration.</span><span class="en">🏆 Correct! The Brier score evaluates calibration.</span>
+                </div>
+                <div class="feedback" id="fb-quiz-4-1-err"><span class="fr">🌀 Le Brier est une mesure d'erreur
+                        probabiliste.</span><span class="en">🌀 Brier is a probabilistic error measure.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-4-2">
+                <h3><span>🛡️</span><span class="fr">Question 8 — Courbe ROC</span><span class="en">Question 8 — ROC
+                        Curve</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Un AUC (Area Under ROC) de 0.95 signifie que…</span>
+                    <span class="en">An AUC (Area Under ROC) of 0.95 means…</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',false)"><span class="fr">A. Le modèle est
+                            parfait</span><span class="en">A. The model is perfect</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',true)"><span class="fr">B. Le modèle
+                            distingue très bien les deux classes, avec 95% de chance que le score d'un positif soit
+                            supérieur à celui d'un négatif</span><span class="en">B. The model distinguishes very well
+                            between the two classes, with 95% chance that a positive score is higher than a negative
+                            score</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-4-2',false)"><span class="fr">C. Le modèle est
+                            mauvais</span><span class="en">C. The model is poor</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-2-ok"><span class="fr">🏆 Exact ! AUC interprétation
+                        probabiliste.</span><span class="en">🏆 Correct! AUC probabilistic interpretation.</span></div>
+                <div class="feedback" id="fb-quiz-4-2-err"><span class="fr">🌀 L'AUC est la probabilité qu'un positif
+                        soit mieux classé qu'un négatif.</span><span class="en">🌀 AUC is the probability that a
+                        positive is ranked higher than a negative.</span></div>
+                <button class="next-btn" id="next-4-2" onclick="showSection(5)"><span class="fr">Suite : Explicabilité
+                        ✦</span><span class="en">Continue: Explainability ✦</span></button>
+            </div>
+        </div>
+
+        <!-- SECTION 5 — EXPLAINABILITY & REPORT -->
+        <div class="card" id="sec-5">
+            <div class="section-header">
+                <div class="section-icon icon-emerald">📄</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">V. Explicabilité & Rapport du Mage</span>
+                        <span class="en">V. Explainability & Mage's Report</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">SHAP, LIME, interprétation clinique</span>
+                        <span class="en">SHAP, LIME, clinical interpretation</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Pour qu'un médecin fasse confiance à un modèle, il doit comprendre <em>pourquoi</em> une
+                prédiction a été faite. SHAP (SHapley Additive exPlanations) est un outil puissant pour attribuer
+                l'importance de chaque caractéristique.</p>
+            <p class="en">For a doctor to trust a model, they must understand <em>why</em> a prediction was made. SHAP
+                (SHapley Additive exPlanations) is a powerful tool to attribute importance to each feature.</p>
+
+            <div class="code-block">
+                <div class="code-header"><span class="dot" style="background:var(--pink)"></span><span class="dot"
+                        style="background:var(--gold)"></span><span class="dot"
+                        style="background:var(--teal)"></span>&nbsp;python</div>
+                <pre><span class="cn">import</span> shap
+<span class="cn">import</span> numpy <span class="cn">as</span> np
+
+explainer = shap.Explainer(calibrated_clf, X_train)
+shap_values = explainer(X_test[:10])
+shap.summary_plot(shap_values, X_test[:10], feature_names=feature_names)</pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-5-1">
+                <h3><span>🛡️</span><span class="fr">Question 9 — SHAP</span><span class="en">Question 9 — SHAP</span>
+                </h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Que représentent les valeurs SHAP ?</span>
+                    <span class="en">What do SHAP values represent?</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">A. La probabilité
+                            de la classe</span><span class="en">A. The class probability</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',true)"><span class="fr">B. La contribution
+                            de chaque caractéristique à l'écart par rapport à la prédiction de base
+                            (moyenne)</span><span class="en">B. The contribution of each feature to the deviation from
+                            the baseline prediction (mean)</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-1',false)"><span class="fr">C. La similarité
+                            entre les échantillons</span><span class="en">C. The similarity between
+                            samples</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-1-ok"><span class="fr">🏆 Exact ! SHAP donne une décomposition
+                        additive de la prédiction.</span><span class="en">🏆 Correct! SHAP gives an additive
+                        decomposition of the prediction.</span></div>
+                <div class="feedback" id="fb-quiz-5-1-err"><span class="fr">🌀 SHAP est basé sur la théorie des jeux et
+                        mesure l'impact marginal.</span><span class="en">🌀 SHAP is based on game theory and measures
+                        marginal impact.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-5-2">
+                <h3><span>🛡️</span><span class="fr">Question 10 — Rapport final</span><span class="en">Question 10 —
+                        Final Report</span></h3>
+                <p style="margin-bottom:1rem; font-size:.95rem;">
+                    <span class="fr">Quelles informations dois‑tu inclure dans ton rapport de mage pour ce pipeline
+                        multimodal ? (Choix multiples)</span>
+                    <span class="en">What information should you include in your mage's report for this multimodal
+                        pipeline? (Multiple answers)</span>
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">A. Seulement
+                            l'AUC</span><span class="en">A. Only the AUC</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',true)"><span class="fr">B. Les métriques de
+                            performance (AUC, F1, Brier) et les valeurs SHAP des caractéristiques
+                            importantes</span><span class="en">B. Performance metrics (AUC, F1, Brier) and SHAP values
+                            of important features</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',true)"><span class="fr">C. Une
+                            interprétation clinique des caractéristiques sélectionnées par L1</span><span class="en">C.
+                            A clinical interpretation of the features selected by L1</span></button>
+                    <button class="opt-btn" onclick="answer(this,'quiz-5-2',false)"><span class="fr">D. Le code complet
+                            sans commentaires</span><span class="en">D. The full code without comments</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-2-ok"><span class="fr">🏆 Excellent ! Un rapport médical doit lier
+                        performance et interprétabilité.</span><span class="en">🏆 Excellent! A medical report must link
+                        performance and interpretability.</span></div>
+                <div class="feedback" id="fb-quiz-5-2-err"><span class="fr">🌀 Pense aux besoins d'un clinicien :
+                        performance + explication.</span><span class="en">🌀 Think about a clinician's needs:
+                        performance + explanation.</span></div>
+                <button class="next-btn" id="next-5-2" onclick="showSection(6)"><span class="fr">Suite : Mission
+                        Portfolio ✦</span><span class="en">Continue: Portfolio Mission ✦</span></button>
+            </div>
+        </div>
+
+        <!-- SECTION 6 — PORTFOLIO MISSION (COLAB) -->
+        <div class="card" id="sec-6">
+            <div class="section-header">
+                <div class="section-icon icon-teal">🚀</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">VI. Mission Portfolio — Google Colab</span>
+                        <span class="en">VI. Portfolio Mission — Google Colab</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Pipeline multimodal complet, à exécuter et partager</span>
+                        <span class="en">Complete multimodal pipeline, to run and share</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="portfolio-section">
+                <h3><span class="fr">📁 Mission Pratique</span><span class="en">📁 Practical Mission</span></h3>
+                <p class="fr">Tu vas maintenant construire un pipeline multimodal complet dans <strong>Google
+                        Colab</strong>, en t'appuyant sur le dataset GMAI-Reasoning10K. Suis les étapes ci‑dessous,
+                    exécute le code, et partage le notebook dans ton Portfolio.</p>
+                <p class="en">You will now build a complete multimodal pipeline in <strong>Google Colab</strong>, using
+                    the GMAI-Reasoning10K dataset. Follow the steps below, run the code, and share the notebook in your
+                    Portfolio.</p>
+
+                <a class="colab-btn"
+                    href="https://colab.research.google.com/drive/1XjI9q8nz4YzFjFmBZkKfLxv7nM5pDp0a?usp=sharing"
+                    target="_blank">
+                    🧪 Ouvrir le notebook Colab de base / Open base Colab notebook
+                </a>
+
+                <h4 style="margin-top:1.5rem; color:var(--gold);"><span class="fr">Étapes à réaliser</span><span
+                        class="en">Steps to complete</span></h4>
+                <ul class="task-list">
+                    <li>
+                        <div class="task-num">1</div>
+                        <div>
+                            <span class="fr"><strong>Chargement du dataset :</strong> Utilise <code>load_dataset</code>
+                                pour charger GMAI-Reasoning10K. Affiche les colonnes et les 5 premières lignes.</span>
+                            <span class="en"><strong>Load the dataset:</strong> Use <code>load_dataset</code> to load
+                                GMAI-Reasoning10K. Display columns and first 5 rows.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="task-num">2</div>
+                        <div>
+                            <span class="fr"><strong>Extraction multi‑modale :</strong> Implémente la fonction
+                                <code>extract_features</code> avec ViT et Bio_ClinicalBERT. Applique‑la à un
+                                sous‑ensemble de 100 échantillons.</span>
+                            <span class="en"><strong>Multi‑modal extraction:</strong> Implement the
+                                <code>extract_features</code> function with ViT and Bio_ClinicalBERT. Apply it to a
+                                100‑sample subset.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="task-num">3</div>
+                        <div>
+                            <span class="fr"><strong>Entraînement & régularisation :</strong> Entraîne une régression
+                                logistique avec <code>penalty='l1'</code> et recherche d'hyperparamètres sur
+                                <code>C</code>.</span>
+                            <span class="en"><strong>Training & regularization:</strong> Train a logistic regression
+                                with <code>penalty='l1'</code> and hyperparameter search on <code>C</code>.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="task-num">4</div>
+                        <div>
+                            <span class="fr"><strong>Évaluation :</strong> Calcule l'AUC, le score F1 et le score de
+                                Brier. Trace la courbe ROC et la courbe de calibration.</span>
+                            <span class="en"><strong>Evaluation:</strong> Compute AUC, F1 score, and Brier score. Plot
+                                the ROC curve and the calibration curve.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="task-num">5</div>
+                        <div>
+                            <span class="fr"><strong>Explicabilité :</strong> Utilise SHAP pour afficher un
+                                <code>summary_plot</code> des 10 caractéristiques les plus importantes.</span>
+                            <span class="en"><strong>Explainability:</strong> Use SHAP to display a
+                                <code>summary_plot</code> of the top 10 most important features.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="task-num">6</div>
+                        <div>
+                            <span class="fr"><strong>Rapport final :</strong> Rédige un rapport de 5‑6 phrases qui
+                                synthétise la performance, la calibration et les biomarqueurs clés identifiés.</span>
+                            <span class="en"><strong>Final report:</strong> Write a 5‑6 sentence report summarizing
+                                performance, calibration, and key identified biomarkers.</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <p style="margin-top:1rem;">
+                    <span class="fr">📌 <strong>Livrable :</strong> Partage le lien de ton notebook Colab (avec les
+                        résultats exécutés) dans ton dossier Portfolio, nommé
+                        <code>Portfolio_Multimodal_TonNom.ipynb</code>.</span>
+                    <span class="en">📌 <strong>Deliverable:</strong> Share the link to your Colab notebook (with
+                        executed results) in your Portfolio folder, named
+                        <code>Portfolio_Multimodal_YourName.ipynb</code>.</span>
+                </p>
+            </div>
+
+            <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+                <span class="fr">Valider l'Évaluation 🎓</span>
+                <span class="en">Validate Assessment 🎓</span>
+            </button>
+        </div>
+
+        <!-- COMPLETION -->
+        <div id="completion">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🏆✨</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Félicitations, Mage du Diagnostic !</span>
+                <span class="en">Congratulations, Diagnosis Mage!</span>
+            </h2>
+            <p
+                style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem; max-width:600px; margin-left:auto; margin-right:auto;">
+                <span class="fr">Tu as exploré le dataset GMAI-Reasoning10K, extrait des caractéristiques multimodales,
+                    entraîné un modèle linéaire régularisé, évalué sa performance et son calibrage, interprété les
+                    prédictions avec SHAP, et réalisé une mission pratique dans Colab. Ces compétences sont essentielles
+                    pour construire des systèmes d'IA médicale robustes et dignes de confiance. N'oublie pas de partager
+                    ton notebook dans ton Portfolio !</span>
+                <span class="en">You have explored the GMAI-Reasoning10K dataset, extracted multimodal features, trained
+                    a regularized linear model, evaluated its performance and calibration, interpreted predictions with
+                    SHAP, and completed a practical Colab mission. These skills are essential for building robust and
+                    trustworthy medical AI systems. Don't forget to share your notebook in your Portfolio!</span>
+            </p>
+            <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+                <span class="fr">Retourner au Tableau de Bord 🔮</span>
+                <span class="en">Return to Dashboard 🔮</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        /* ── Starfield ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+                }));
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init(); draw();
+        })();
+
+        /* ── Language Switch ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Quiz & Navigation ── */
+        let sectionCount = 6;
+        let sectionsUnlocked = 0;
+        let quizFailCounter = 0;
+        const lessonMode = 'active';
+
+        function reportActivityState(status, isFailure) {
+            if (lessonMode === 'review') return;
+            console.log(`📡 Progress: ${status}, fail: ${isFailure || false}`);
+        }
+
+        function reportTelemetryToParent(type, detail) {
+            console.log(`📡 Telemetry [${type}]:`, detail);
+        }
+
+        function answer(btn, quizId, correct) {
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            const okEl = document.getElementById('fb-' + quizId + '-ok');
+            const errEl = document.getElementById('fb-' + quizId + '-err');
+
+            if (correct) {
+                okEl.classList.add('show', 'ok');
+                const nextBtnId = quizId.replace('quiz-', 'next-');
+                const nextBtn = document.getElementById(nextBtnId);
+                if (nextBtn) nextBtn.classList.add('show');
+                sectionsUnlocked++;
+                updateProgress(sectionsUnlocked === sectionCount);
+                reportActivityState('in_progress', false);
+                reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+            } else {
+                errEl.classList.add('show', 'err');
+                quizFailCounter++;
+                reportActivityState('in_progress', true);
+                reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+                setTimeout(() => {
+                    btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+                    errEl.classList.remove('show');
+                }, 1800);
+            }
+            if (sectionsUnlocked === sectionCount) {
+                setTimeout(completeLesson, 800);
+            }
+        }
+
+        function showSection(n) {
+            if (n > sectionCount) { completeLesson(); return; }
+            const sec = document.getElementById('sec-' + n);
+            if (sec) {
+                sec.classList.add('visible');
+                sectionsUnlocked = Math.max(sectionsUnlocked, n);
+                updateProgress();
+                setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+            }
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+            reportActivityState('completed', false);
+            reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette évaluation est déjà validée, tes réponses ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+
+        updateProgress();
+    </script>
+</body>
+
+</html>

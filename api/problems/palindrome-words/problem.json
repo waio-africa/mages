@@ -1,0 +1,14 @@
+{
+  "id": "palindrome-words",
+  "title": { "en": "Palindrome Words", "fr": "Mots Palindromes", "pt": "Palavras Palíndromas" },
+  "difficulty": 1,
+  "tags": ["strings"],
+  "lesson": "p0-w1-d4",
+  "time_limit_ms": 1000,
+  "memory_mb": 256,
+  "subtasks": [
+    { "points": 0, "tests": "sample", "samples": true, "description": { "en": "Examples", "fr": "Exemples" } },
+    { "points": 40, "tests": "small", "description": { "en": "T ≤ 20, every word has at most 10 letters", "fr": "T ≤ 20, chaque mot a au plus 10 lettres" } },
+    { "points": 60, "tests": "full", "description": { "en": "T ≤ 1 000, total length ≤ 200 000", "fr": "T ≤ 1 000, longueur totale ≤ 200 000" } }
+  ]
+}

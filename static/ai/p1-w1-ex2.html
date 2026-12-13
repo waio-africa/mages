@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Semaine 1 — Le Défi GMAI / Week 1 Assessment — The GMAI Challenge</title>
+
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --emerald: #2ecc71;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--deep);
+            color: var(--parchment);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Translation Mechanism ── */
+        body.lang-en .fr {
+            display: none !important;
+        }
+
+        body.lang-fr .en {
+            display: none !important;
+        }
+
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(26, 16, 64, 0.75);
+            border: 1px solid rgba(155, 93, 229, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 99px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: .35rem 1rem;
+            border-radius: 99px;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.5);
+        }
+
+        header h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(1.7rem, 4.6vw, 3rem);
+            background: linear-gradient(135deg, var(--gold) 0%, var(--pink) 60%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.1rem;
+            color: rgba(247, 242, 232, .7);
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.25rem 5rem;
+        }
+
+        .lesson-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 107, 157, .3);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+            display: none;
+        }
+
+        .lesson-section.visible {
+            display: block;
+            animation: fadeSlide .5s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .icon-red {
+            background: rgba(231, 76, 60, .2);
+            border: 1px solid rgba(231, 76, 60, .5);
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 1.05rem;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+
+        .section-subtitle {
+            font-size: .85rem;
+            color: rgba(247, 242, 232, .55);
+            margin-top: .2rem;
+        }
+
+        .lesson-section p,
+        .lesson-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: rgba(247, 242, 232, .88);
+        }
+
+        .code-block {
+            background: #0a0716;
+            border: 1px solid rgba(155, 93, 229, .35);
+            border-radius: 12px;
+            margin: 1.25rem 0;
+            overflow-x: auto;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, .4);
+        }
+
+        .code-block .code-header {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .55rem 1rem;
+            border-bottom: 1px solid rgba(155, 93, 229, .25);
+            font-size: .72rem;
+            text-transform: uppercase;
+            color: rgba(247, 242, 232, .45);
+            font-weight: 700;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            font-family: 'Source Code Pro', monospace;
+            font-size: .85rem;
+            color: #d9d3ff;
+        }
+
+        /* Quiz */
+        .quiz-block {
+            background: rgba(255, 107, 157, .05);
+            border: 1px solid rgba(255, 107, 157, .3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.75rem;
+        }
+
+        .quiz-block h3 {
+            font-size: 1rem;
+            color: var(--pink);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, .05);
+            border: 1.5px solid rgba(255, 255, 255, .15);
+            border-radius: 10px;
+            color: var(--parchment);
+            font-family: 'Nunito', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            padding: .75rem 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all .2s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: rgba(255, 107, 157, .2);
+            border-color: var(--pink);
+            transform: translateX(4px);
+        }
+
+        .opt-btn.correct {
+            background: rgba(46, 204, 113, .2);
+            border-color: var(--emerald);
+            color: #fff;
+        }
+
+        .opt-btn.wrong {
+            background: rgba(231, 76, 60, .2);
+            border-color: #e74c3c;
+            color: #fff;
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: .9rem;
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            font-size: .92rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeSlide .35s ease;
+        }
+
+        .feedback.ok {
+            background: rgba(46, 204, 113, .15);
+            color: var(--emerald);
+            border: 1px solid var(--emerald);
+        }
+
+        .feedback.err {
+            background: rgba(231, 76, 60, .15);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        #progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            z-index: 100;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, var(--pink), var(--gold));
+            width: 0%;
+            transition: width .5s ease;
+            box-shadow: 0 0 10px var(--pink);
+        }
+
+        #completion {
+            display: none;
+            text-align: center;
+            background: var(--card-bg);
+            border: 2px solid var(--gold);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 0 50px rgba(249, 200, 70, .3);
+            margin-top: 2rem;
+        }
+
+        #completion.show {
+            display: block;
+            animation: fadeSlide 1s ease;
+        }
+    </style>
+</head>
+
+<body class="lang-fr">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+    <div id="progress-wrap">
+        <div id="progress-bar"></div>
+    </div>
+    <canvas id="stars"></canvas>
+
+    <header>
+        <div class="phase-badge">
+            <span class="fr">Évaluation Initiale · Semaine 1</span>
+            <span class="en">Initial Assessment · Week 1</span>
+        </div>
+        <h1>
+            <span class="fr">Le Défi GMAI</span>
+            <span class="en">The GMAI Challenge</span>
+        </h1>
+        <p class="subtitle">
+            <span class="fr">Bienvenue à l'évaluation de la Phase 1. L'équipe HealthGeek Mali (HGM) compte sur vous pour
+                intégrer le dataset multimodal <strong>GMAI-Reasoning10K</strong> afin de développer un outil de
+                diagnostic local à Bamako. Prouvez votre maîtrise des tenseurs, des probabilités, des pipelines et des
+                SVMs.</span>
+            <span class="en">Welcome to the Phase 1 Assessment. The HealthGeek Mali (HGM) team is counting on you to
+                integrate the multimodal <strong>GMAI-Reasoning10K</strong> dataset to build a local diagnostic tool in
+                Bamako. Prove your mastery of tensors, probability, pipelines, and SVMs.</span>
+        </p>
+    </header>
+
+    <main>
+
+        <div class="lesson-section visible" id="sec-1">
+            <div class="section-header">
+                <div class="section-icon icon-red">🎲</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">I. Épidémiologie & Nettoyage</span>
+                        <span class="en">I. Epidemiology & Cleaning</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Probabilités conditionnelles et imputation</span>
+                        <span class="en">Conditional probability and imputation</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Vous analysez les métadonnées tabulaires du dataset GMAI. Vous devez traiter l'incertitude des
+                diagnostics et gérer les données médicales manquantes avant de les envoyer au modèle.</p>
+            <p class="en">You are analyzing the tabular metadata of the GMAI dataset. You must handle diagnostic
+                uncertainty and deal with missing medical data before sending it to the model.</p>
+
+            <div class="quiz-block" id="quiz-1">
+                <h3><span>1.</span> <span class="fr">Le Théorème de Bayes Clinique</span><span class="en">Clinical
+                        Bayes' Theorem</span></h3>
+                <p class="fr">Dans la région de Bamako, la prévalence d'une anomalie respiratoire spécifique est de 5%.
+                    L'algorithme GMAI a une sensibilité de 90% et une spécificité de 85%. Si un patient est diagnostiqué
+                    positif par l'algorithme, la probabilité qu'il soit <em>réellement</em> malade (Valeur Prédictive
+                    Positive) est d'environ :</p>
+                <p class="en">In the Bamako region, the prevalence of a specific respiratory anomaly is 5%. The GMAI
+                    algorithm has a sensitivity of 90% and a specificity of 85%. If a patient tests positive via the
+                    algorithm, the probability that they are <em>actually</em> sick (Positive Predictive Value) is
+                    approximately:</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-1', false)">A) 90%</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-1', true)">B) 24%</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-1', false)">C) 5%</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-1', false)">D) 85%</button>
+                </div>
+                <div class="feedback" id="fb-quiz-1-ok"><span class="fr">Exact ! P(Malade|+) = (0.90 * 0.05) / [(0.90 *
+                        0.05) + (0.15 * 0.95)] ≈ 0.24. C'est le paradoxe des faux positifs sur les maladies
+                        rares.</span><span class="en">Correct! P(Sick|+) = (0.90 * 0.05) / [(0.90 * 0.05) + (0.15 *
+                        0.95)] ≈ 0.24. This is the false-positive paradox in rare conditions.</span></div>
+                <div class="feedback" id="fb-quiz-1-err"><span class="fr">Erreur. Calculez le numérateur (Vrais
+                        Positifs) divisé par le dénominateur (Vrais Positifs + Faux Positifs).</span><span
+                        class="en">Error. Calculate the numerator (True Positives) divided by the denominator (True
+                        Positives + False Positives).</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-2">
+                <h3><span>2.</span> <span class="fr">Gestion des NaN</span><span class="en">Handling NaNs</span></h3>
+                <p class="fr">Certaines cliniques rurales ont des capteurs défectueux, créant des valeurs extrêmes
+                    aberrantes (outliers) dans la colonne "Pression Sanguine", ainsi que des valeurs manquantes. Quelle
+                    est la meilleure stratégie d'imputation dans Pandas pour éviter le <em>data leakage</em> tout en
+                    résistant aux outliers ?</p>
+                <p class="en">Some rural clinics have faulty sensors, creating extreme outliers in the "Blood Pressure"
+                    column, alongside missing values. What is the best imputation strategy in Pandas to prevent data
+                    leakage while resisting outliers?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-2', false)"><span class="fr">A) Imputer la
+                            moyenne sur tout le DataFrame, puis découper en Train/Test.</span><span class="en">A) Impute
+                            the mean on the whole DataFrame, then split Train/Test.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-2', true)"><span class="fr">B) Découper en
+                            Train/Test, calculer la médiane sur le Train, et l'appliquer au Train et au
+                            Test.</span><span class="en">B) Split Train/Test, calculate the median on Train, and apply
+                            it to both Train and Test.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-2', false)"><span class="fr">C) Découper en
+                            Train/Test, calculer la moyenne sur le Train, et l'appliquer au Train et au
+                            Test.</span><span class="en">C) Split Train/Test, calculate the mean on Train, and apply it
+                            to Train and Test.</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-2-ok"><span class="fr">Parfait ! La médiane résiste aux valeurs
+                        aberrantes, et découper AVANT l'imputation empêche la fuite de données.</span><span
+                        class="en">Perfect! The median resists outliers, and splitting BEFORE imputation prevents data
+                        leakage.</span></div>
+                <div class="feedback" id="fb-quiz-2-err"><span class="fr">La moyenne est très sensible aux outliers.
+                        L'imputation avant le découpage provoque une fuite de données.</span><span class="en">The mean
+                        is highly sensitive to outliers. Imputing before splitting causes data leakage.</span></div>
+            </div>
+
+        </div>
+
+        <div class="lesson-section" id="sec-2">
+            <div class="section-header">
+                <div class="section-icon icon-red">🧠</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">II. Ingénierie Tenseur & Multimodalité</span>
+                        <span class="en">II. Tensor Engineering & Multimodality</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">PyTorch CPU/GPU et DataLoader</span>
+                        <span class="en">PyTorch CPU/GPU and DataLoader</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Le dataset GMAI contient à la fois du texte (diagnostics) et des images lourdes
+                (radiographies). Nous devons optimiser le passage de ces matrices dans le graphe de calcul PyTorch.</p>
+            <p class="en">The GMAI dataset contains both text (diagnostics) and heavy images (X-rays). We need to
+                optimize passing these matrices into the PyTorch computational graph.</p>
+
+            <div class="code-block">
+                <div class="code-header">ipython</div>
+                <pre><code>batch_images = torch.randn(16, 3, 224, 224)</code></pre>
+            </div>
+
+            <div class="quiz-block" id="quiz-3">
+                <h3><span>3.</span> <span class="fr">Comprendre la Shape</span><span class="en">Understanding
+                        Shape</span></h3>
+                <p class="fr">Pour le tenseur <code>batch_images</code> ci-dessus, que représente le nombre
+                    <strong>16</strong> ?</p>
+                <p class="en">For the <code>batch_images</code> tensor above, what does the number <strong>16</strong>
+                    represent?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-3', false)"><span class="fr">A) Les canaux de
+                            couleurs (RGB)</span><span class="en">A) The color channels (RGB)</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-3', true)"><span class="fr">B) La taille du lot
+                            (Batch Size)</span><span class="en">B) The Batch Size</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-3', false)"><span class="fr">C) La hauteur de
+                            l'image en pixels</span><span class="en">C) The image height in pixels</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-3-ok"><span class="fr">Exact ! La convention standard en vision par
+                        ordinateur sous PyTorch est (Batch, Channels, Height, Width).</span><span class="en">Correct!
+                        The standard convention for computer vision in PyTorch is (Batch, Channels, Height,
+                        Width).</span></div>
+                <div class="feedback" id="fb-quiz-3-err"><span class="fr">Revoyez la convention B-C-H-W de
+                        PyTorch.</span><span class="en">Review PyTorch's B-C-H-W convention.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-4">
+                <h3><span>4.</span> <span class="fr">Goulets d'Étranglement I/O</span><span class="en">I/O
+                        Bottlenecks</span></h3>
+                <p class="fr">Le chargement des images HD ralentit considérablement l'entraînement de votre réseau. Quel
+                    argument du <code>DataLoader</code> devez-vous augmenter pour paralléliser la préparation des lots
+                    de données sur le CPU pendant que le GPU calcule ?</p>
+                <p class="en">Loading HD images drastically slows down your network training. Which
+                    <code>DataLoader</code> argument must you increase to parallelize batch preparation on the CPU while
+                    the GPU computes?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-4', false)">A) batch_size</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-4', false)">B) shuffle</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-4', true)">C) num_workers</button>
+                </div>
+                <div class="feedback" id="fb-quiz-4-ok"><span class="fr">Excellent. `num_workers` crée des
+                        sous-processus dédiés à la lecture et au prétraitement des images.</span><span
+                        class="en">Excellent. `num_workers` spawns subprocesses dedicated to reading and preprocessing
+                        images.</span></div>
+                <div class="feedback" id="fb-quiz-4-err"><span class="fr">Mauvais choix. Cherchez le paramètre qui gère
+                        le traitement parallèle (les "travailleurs").</span><span class="en">Wrong choice. Look for the
+                        parameter that manages parallel processing ("workers").</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-5">
+                <h3><span>5.</span> <span class="fr">Le Graphe de Calcul</span><span class="en">Computational
+                        Graph</span></h3>
+                <p class="fr">Pourquoi est-il crucial d'utiliser <code>with torch.no_grad():</code> lors de l'évaluation
+                    du modèle médical sur les données de test ?</p>
+                <p class="en">Why is it crucial to use <code>with torch.no_grad():</code> when evaluating the medical
+                    model on test data?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-5', false)"><span class="fr">A) Pour forcer le
+                            modèle à utiliser le CPU.</span><span class="en">A) To force the model to use the
+                            CPU.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-5', true)"><span class="fr">B) Pour éviter la
+                            construction du graphe et économiser la mémoire VRAM, puisqu'on ne fera pas de passe
+                            arrière.</span><span class="en">B) To prevent graph construction and save VRAM, since no
+                            backward pass will occur.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-5', false)"><span class="fr">C) Pour
+                            réinitialiser les poids de l'optimiseur à zéro.</span><span class="en">C) To reset the
+                            optimizer weights to zero.</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-5-ok"><span class="fr">Correct. Sans cela, PyTorch accumule un
+                        historique d'opérations massif et provoquera une erreur "Out Of Memory" !</span><span
+                        class="en">Correct. Without it, PyTorch accumulates a massive operations history and will cause
+                        an Out Of Memory error!</span></div>
+                <div class="feedback" id="fb-quiz-5-err"><span class="fr">Pensez à la passe arrière (backward pass).
+                        A-t-on besoin de calculer des gradients en mode inférence ?</span><span class="en">Think about
+                        the backward pass. Do we need gradients during inference mode?</span></div>
+            </div>
+
+        </div>
+
+        <div class="lesson-section" id="sec-3">
+            <div class="section-header">
+                <div class="section-icon icon-red">⚔️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">III. Modèles Linéaires & SVM</span>
+                        <span class="en">III. Linear Models & SVM</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Séparer les frontières cliniques (Chapitre 12)</span>
+                        <span class="en">Separating clinical boundaries (Chapter 12)</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="fr">Avant d'utiliser des réseaux profonds, nous testons une approche robuste d'apprentissage
+                automatique classique : les <strong>Machines à Vecteurs de Support (SVM)</strong> pour classifier les
+                patients en fonction de biomarqueurs simples.</p>
+            <p class="en">Before using deep networks, we are testing a robust classical ML approach: <strong>Support
+                    Vector Machines (SVM)</strong> to classify patients based on simple biomarkers.</p>
+
+            <div class="quiz-block" id="quiz-6">
+                <h3><span>6.</span> <span class="fr">Hyperplans Séparateurs</span><span class="en">Separating
+                        Hyperplanes</span></h3>
+                <p class="fr">Dans la formulation <strong>Primal SVM</strong> pour classer deux groupes de patients,
+                    l'algorithme cherche à maximiser la "marge" entre les classes. Quels points de données dictent
+                    <em>exclusivement</em> l'emplacement de cet hyperplan optimal ?</p>
+                <p class="en">In the <strong>Primal SVM</strong> formulation classifying two patient groups, the
+                    algorithm seeks to maximize the "margin" between classes. Which data points <em>exclusively</em>
+                    dictate the placement of this optimal hyperplane?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-6', true)"><span class="fr">A) Les Vecteurs de
+                            Support (les points les plus proches de la frontière)</span><span class="en">A) The Support
+                            Vectors (the points closest to the boundary)</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-6', false)"><span class="fr">B) Les centroïdes
+                            de chaque classe</span><span class="en">B) The centroids of each class</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-6', false)"><span class="fr">C) Tous les points
+                            du jeu de données (Train Dataset)</span><span class="en">C) All points in the training
+                            dataset</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-6-ok"><span class="fr">Exactement. L'hyperplan ne dépend que des
+                        Vecteurs de Support ; vous pouvez supprimer les autres points sans changer la
+                        frontière.</span><span class="en">Exactly. The hyperplane depends ONLY on the Support Vectors;
+                        you could delete all other points without moving the boundary.</span></div>
+                <div class="feedback" id="fb-quiz-6-err"><span class="fr">Le nom même de l'algorithme vous donne un
+                        indice majeur !</span><span class="en">The very name of the algorithm gives you a major
+                        clue!</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-7">
+                <h3><span>7.</span> <span class="fr">Le Trick des Kernels (Chapitre 12.4)</span><span class="en">The
+                        Kernel Trick (Chapter 12.4)</span></h3>
+                <p class="fr">Les données médicales (ex: âge vs pression artérielle) ne sont souvent pas séparables par
+                    une simple ligne droite (modèle linéaire). Quel mécanisme l'approche <strong>Dual SVM</strong>
+                    utilise-t-elle pour calculer des frontières de décision non linéaires complexes sans coûter
+                    excessivement cher en calcul ?</p>
+                <p class="en">Medical data (e.g., age vs blood pressure) is often not separable by a simple straight
+                    line (linear model). What mechanism does the <strong>Dual SVM</strong> use to compute complex
+                    non-linear decision boundaries without excessive computational cost?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-7', false)">A) L1 Regularization
+                        (Lasso)</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-7', false)">B) Gradient Descent
+                        Optimization</button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-7', true)"><span class="fr">C) Le Kernel Trick
+                            (Fonctions Noyaux)</span><span class="en">C) The Kernel Trick</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-7-ok"><span class="fr">Excellent ! Le "Kernel Trick" projette
+                        implicitement les données dans une dimension supérieure où elles deviennent linéairement
+                        séparables, en calculant seulement le produit scalaire.</span><span class="en">Excellent! The
+                        Kernel Trick implicitly maps data into a higher dimension where it becomes linearly separable,
+                        computing only the dot product.</span></div>
+                <div class="feedback" id="fb-quiz-7-err"><span class="fr">Revoyez la théorie des Modèles Linéaires et
+                        SVM (Section 12.4).</span><span class="en">Review the theory of Linear Models and SVMs (Section
+                        12.4).</span></div>
+            </div>
+        </div>
+
+        <div class="lesson-section" id="sec-4">
+            <div class="section-header">
+                <div class="section-icon icon-red">⚙️</div>
+                <div>
+                    <div class="section-title">
+                        <span class="fr">IV. Pipelines Scikit-Learn</span>
+                        <span class="en">IV. Scikit-Learn Pipelines</span>
+                    </div>
+                    <div class="section-subtitle">
+                        <span class="fr">Déploiement robuste et régularisation</span>
+                        <span class="en">Robust deployment and regularization</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-block" id="quiz-8">
+                <h3><span>8.</span> <span class="fr">Sélection de Caractéristiques Médicales</span><span
+                        class="en">Medical Feature Selection</span></h3>
+                <p class="fr">Vous injectez 200 biomarqueurs issus du GMAI dans un modèle linéaire. Vous savez que la
+                    plupart n'ont <strong>aucun impact</strong> sur le diagnostic et vous voulez forcer le modèle à les
+                    ignorer totalement (mettre leurs poids \( w_i \) exactement à zéro). Quelle pénalité mathématique
+                    devez-vous utiliser ?</p>
+                <p class="en">You feed 200 biomarkers from the GMAI into a linear model. You know most have <strong>zero
+                        impact</strong> on the diagnosis and you want the model to completely ignore them (push weights
+                    \( w_i \) exactly to zero). Which mathematical penalty must you use?</p>
+                <p style="text-align: center; font-size: 1.1rem; margin-top: 10px;">
+                    \( \lambda \sum_{i} |w_i| \)
+                </p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-8', true)"><span class="fr">A) Régularisation L1
+                            (Lasso)</span><span class="en">A) L1 Regularization (Lasso)</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-8', false)"><span class="fr">B) Régularisation
+                            L2 (Ridge)</span><span class="en">B) L2 Regularization (Ridge)</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-8', false)">C) StandardScaler</button>
+                </div>
+                <div class="feedback" id="fb-quiz-8-ok"><span class="fr">Parfait. La pénalité en valeur absolue de L1
+                        crée des modèles "sparses" excellents pour la sélection de features.</span><span
+                        class="en">Perfect. The absolute value penalty of L1 creates sparse models, which is excellent
+                        for feature selection.</span></div>
+                <div class="feedback" id="fb-quiz-8-err"><span class="fr">Rappelez-vous la formule ci-dessus. L'une
+                        réduit les poids, l'autre les force à zéro.</span><span class="en">Remember the formula above.
+                        One shrinks weights, the other forces them to exactly zero.</span></div>
+            </div>
+
+            <div class="quiz-block" id="quiz-9">
+                <h3><span>9.</span> <span class="fr">Le Saint Graal : Pipeline</span><span class="en">The Holy Grail:
+                        Pipeline</span></h3>
+                <p class="fr">Lors du déploiement pour HealthGeek Mali, vous combinez un <code>StandardScaler()</code>
+                    et un classifieur SVM dans un <code>sklearn.pipeline.Pipeline</code>. Quel est l'avantage
+                    architectural de cette méthode lors d'une validation croisée ?</p>
+                <p class="en">When deploying for HealthGeek Mali, you combine a <code>StandardScaler()</code> and an SVM
+                    classifier inside an <code>sklearn.pipeline.Pipeline</code>. What is the architectural advantage of
+                    doing this during cross-validation?</p>
+                <div class="options">
+                    <button class="opt-btn" onclick="answer(this, 'quiz-9', false)"><span class="fr">A) Cela compile le
+                            code en C++ pour des prédictions plus rapides.</span><span class="en">A) It compiles the
+                            code to C++ for faster predictions.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-9', true)"><span class="fr">B) Cela empêche la
+                            fuite de données (Data Leakage) en garantissant que le scaler est fit <em>uniquement</em>
+                            sur les plis d'entraînement.</span><span class="en">B) It prevents Data Leakage by ensuring
+                            the scaler is fit <em>only</em> on the training folds.</span></button>
+                    <button class="opt-btn" onclick="answer(this, 'quiz-9', false)"><span class="fr">C) Cela convertit
+                            automatiquement les DataFrames Pandas en Tenseurs PyTorch.</span><span class="en">C) It
+                            automatically converts Pandas DataFrames to PyTorch Tensors.</span></button>
+                </div>
+                <div class="feedback" id="fb-quiz-9-ok"><span class="fr">Exact ! Le pipeline s'assure que vos
+                        transformations de données respectent strictement la séparation Train/Test à chaque
+                        itération.</span><span class="en">Correct! The pipeline ensures your data transformations
+                        strictly respect the Train/Test boundaries on every iteration.</span></div>
+                <div class="feedback" id="fb-quiz-9-err"><span class="fr">Le Pipeline Scikit-learn est un outil de
+                        structuration logique, pas un compilateur de bas niveau.</span><span class="en">The Scikit-learn
+                        Pipeline is a logical structuring tool, not a low-level compiler.</span></div>
+            </div>
+
+        </div>
+
+        <div id="completion">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🏆⚕️</div>
+            <h2
+                style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+                <span class="fr">Évaluation Terminée !</span>
+                <span class="en">Assessment Complete!</span>
+            </h2>
+            <p
+                style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem; max-width:600px; margin-left:auto; margin-right:auto;">
+                <span class="fr">Félicitations. Vous avez navigué avec succès à travers les incertitudes statistiques,
+                    les pipelines de données rigoureux, les tenseurs multidimensionnels et les hyperplans séparateurs.
+                    L'intégration du jeu de données GMAI est sécurisée.</span>
+                <span class="en">Congratulations. You have successfully navigated statistical uncertainties, rigorous
+                    data pipelines, multidimensional tensors, and separating hyperplanes. The GMAI dataset integration
+                    is secure.</span>
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        /* ── Starfield background effect ── */
+        (function () {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            function init() {
+                resize();
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+                }));
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', init);
+            init(); draw();
+        })();
+
+        /* ── Language Switch Logic ── */
+        function toggleLanguage() {
+            const body = document.body;
+            const btn = document.getElementById('lang-btn');
+            if (body.classList.contains('lang-fr')) {
+                body.classList.remove('lang-fr');
+                body.classList.add('lang-en');
+                btn.innerHTML = '🌐 <b>EN</b> / FR';
+            } else {
+                body.classList.remove('lang-en');
+                body.classList.add('lang-fr');
+                btn.innerHTML = '🌐 EN / <b>FR</b>';
+            }
+        }
+
+        /* ── Progress Logic ── */
+        let questionsAnswered = new Set();
+        let totalQuestions = 9;
+        let failCount = 0;
+
+        function answer(btn, quizId, isCorrect) {
+            if (questionsAnswered.has(quizId)) return;
+
+            const block = document.getElementById(quizId);
+            const btns = block.querySelectorAll('.opt-btn');
+            btns.forEach(b => b.disabled = true);
+
+            const okEl = block.querySelector('.feedback.ok') || block.querySelector('#fb-' + quizId + '-ok');
+            const errEl = block.querySelector('.feedback.err') || block.querySelector('#fb-' + quizId + '-err');
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                if (okEl) okEl.classList.add('show', 'ok');
+
+                questionsAnswered.add(quizId);
+                updateProgress();
+
+                if (questionsAnswered.size === totalQuestions) {
+                    setTimeout(completeAssessment, 1000);
+                } else {
+                    checkSectionUnlock();
+                }
+            } else {
+                btn.classList.add('wrong');
+                failCount++;
+                if (errEl) errEl.classList.add('show', 'err');
+
+                setTimeout(() => {
+                    btns.forEach(b => { b.disabled = false; b.classList.remove('wrong'); });
+                    if (errEl) errEl.classList.remove('show');
+                }, 2000);
+            }
+        }
+
+        function updateProgress() {
+            const pct = Math.round((questionsAnswered.size / totalQuestions) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        function checkSectionUnlock() {
+            // Unlock Section 2 if Q1 & Q2 done
+            if (questionsAnswered.has('quiz-1') && questionsAnswered.has('quiz-2')) {
+                document.getElementById('sec-2').classList.add('visible');
+            }
+            // Unlock Section 3 if Q3, Q4 & Q5 done
+            if (questionsAnswered.has('quiz-3') && questionsAnswered.has('quiz-4') && questionsAnswered.has('quiz-5')) {
+                document.getElementById('sec-3').classList.add('visible');
+            }
+            // Unlock Section 4 if Q6 & Q7 done
+            if (questionsAnswered.has('quiz-6') && questionsAnswered.has('quiz-7')) {
+                document.getElementById('sec-4').classList.add('visible');
+            }
+        }
+
+        function completeAssessment() {
+            const el = document.getElementById('completion');
+            el.classList.add('show');
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+        }
+    </script>
+</body>
+
+</html>

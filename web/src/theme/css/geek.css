@@ -1,0 +1,392 @@
+/*
+ * WAIO "olympiad" skin: geek-for-geeks.
+ * Deep navy terminal palette, neon green / cyan accents, JetBrains Mono for every label,
+ * `// comment` eyebrows, editor-window cards, animated code backdrop in the hero and banners.
+ * Loaded last. Dark is the default theme; the light theme keeps the paper look but gets
+ * the same hero, banners and mono details.
+ */
+
+:root {
+  --g-bg: #0a0a0a;
+  --g-bg2: #0f0f0f;
+  --g-panel: #141414;
+  --g-panel2: #1a1a1a;
+  --g-line: #262626;
+  --g-green: #f5f5f5;
+  --g-green-dim: #d4d4d4;
+  --g-cyan: #d4d4d4;
+  --g-amber: #e5e5e5;
+  --g-text: #ededed;
+  --g-muted: #a3a3a3;
+  --g-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ───────────── Hero (both themes): code rain + terminal ───────────── */
+.slider-area .slider-bg1 {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(80% 90% at 85% 10%, rgba(255, 255, 255, 0.16), transparent 60%),
+    radial-gradient(70% 80% at 0% 100%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, #0a0a0a, #0f0f0f) !important;
+  background-size: 44px 44px, 44px 44px, auto, auto, auto !important;
+  background-color: var(--g-bg) !important;
+  filter: none !important;
+  position: relative;
+  overflow: hidden;
+}
+.slider-area .single-slider { filter: none !important; border-bottom: 1px solid var(--g-line); }
+.slider-area .hero-overly::before { display: none !important; }
+.slider-area .hero-overly::after { display: none !important; }
+.slider-area waio-code-bg,
+.slider-area2 waio-code-bg { position: absolute; inset: 0; display: block; z-index: 0; pointer-events: none; }
+.slider-area waio-code-bg canvas,
+.slider-area2 waio-code-bg canvas { width: 100%; height: 100%; display: block; }
+/* the pointer must reach the backdrop through the (transparent) hero containers */
+.slider-area .single-slider > .container,
+.slider-area2 .slider-height2 > .container { position: relative; z-index: 2; }
+/* soften the rain behind the text so the title stays readable */
+.slider-area .single-slider::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.7) 50%, rgba(10, 10, 10, 0) 80%);
+}
+.slider-area .hero__caption h1 {
+  font-family: var(--g-mono); font-weight: 800; letter-spacing: -0.03em; color: #fff; font-size: clamp(34px, 5vw, 70px) !important; white-space: nowrap;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
+}
+.slider-area .hero__caption h1::after {
+  content: ''; display: inline-block; width: 0.5ch; height: 0.95em; margin-left: 0.15em; vertical-align: -0.1em;
+  background: var(--g-green); animation: g-blink 1.05s steps(1) infinite;
+}
+.slider-area .hero__caption > p:not(.waio-hero-eyebrow) { color: var(--g-muted) !important; max-width: 36em; }
+.slider-area .hero__caption .waio-hero-eyebrow {
+  font-family: var(--g-mono); border-color: var(--g-green); color: var(--g-green) !important; background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px; text-transform: none; letter-spacing: 0.02em;
+}
+.slider-area .hero__caption .waio-hero-eyebrow::before { content: '// '; opacity: 0.7; }
+.slider-area .hero-btn {
+  font-family: var(--g-mono); border-radius: 6px; text-transform: none; letter-spacing: 0;
+  border: 1px solid var(--g-green) !important; color: var(--g-green) !important; background: rgba(255, 255, 255, 0.06) !important; box-shadow: none;
+}
+.slider-area .hero-btn::before { content: '$ '; opacity: 0.7; display: inline; position: static; background: none; }
+.slider-area .hero-btn:first-child { background: var(--g-green) !important; color: #0a0a0a !important; }
+.slider-area .hero-btn:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 0 24px rgba(255, 255, 255, 0.35) !important; }
+.slider-area .hero-btn:first-child:hover { background: #ffffff !important; color: #0a0a0a !important; }
+.slider-area .hero-btn:not(:first-child):hover { background: rgba(255, 255, 255, 0.16) !important; color: #fff !important; }
+
+/* inner-page banners: same backdrop, no photo */
+:root[data-theme] .slider-area2, :root[data-theme] .slider-area { background-color: var(--g-bg) !important; }
+.slider-area2 .slider-height2 { position: relative; z-index: 2; }
+.slider-area2 {
+  background-color: var(--g-bg) !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    radial-gradient(70% 120% at 90% 0%, rgba(255, 255, 255, 0.14), transparent 60%) !important;
+  background-size: 44px 44px, 44px 44px, auto !important;
+  border-bottom: 1px solid var(--g-line);
+}
+.slider-area2::before { display: none !important; }
+.slider-area2::after { background: linear-gradient(90deg, rgba(10, 10, 10, 0.85) 0%, rgba(10, 10, 10, 0.35) 60%, transparent 100%) !important; z-index: 1; }
+.slider-area2 .hero-cap h1, .slider-area2 .hero-cap h2 { font-family: var(--g-mono); font-weight: 800; letter-spacing: -0.02em; }
+.slider-area2 .hero-cap h1::before, .slider-area2 .hero-cap h2::before { content: '# '; color: var(--g-green); }
+.slider-area2 .breadcrumb { font-family: var(--g-mono); }
+.slider-area2 .breadcrumb .breadcrumb-item + .breadcrumb-item::before { content: '/' !important; color: var(--g-green) !important; }
+
+/* terminal window (home hero, right column) */
+.waio-hero-term { display: block; margin-top: 28px; }
+@media (min-width: 992px) { .waio-hero-term { margin-top: 0; } }
+.waio-term {
+  font-family: var(--g-mono); font-size: 13.5px; line-height: 1.6; color: var(--g-text);
+  background: rgba(16, 16, 16, 0.88); border: 1px solid var(--g-line); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 48px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px); min-height: 392px; text-align: left;
+}
+.term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--g-panel2); border-bottom: 1px solid var(--g-line); }
+.term-bar .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.term-bar .r { background: #ff5f57; } .term-bar .y { background: #febc2e; } .term-bar .g { background: #28c840; }
+.term-bar b { margin-left: 10px; font-weight: 500; font-size: 12.5px; color: var(--g-muted); }
+.term-code { margin: 0; padding: 14px 6px 10px; background: transparent; border: 0; color: inherit; font: inherit; white-space: pre-wrap; word-break: break-word; min-height: 250px; }
+.term-code .ln { display: flex; gap: 12px; padding-right: 14px; }
+.term-code .ln i { flex: 0 0 2.2em; text-align: right; font-style: normal; color: #555555; user-select: none; }
+.term-code .ln > span { flex: 1; min-width: 0; }
+/* syntax colours (code stays coloured in the monochrome UI) */
+.tk-kw { color: #c792ea; } .tk-ty { color: #38bdf8; } .tk-st { color: #a5e075; }
+.tk-nu { color: #fbbf24; } .tk-cm { color: #6b7894; font-style: italic; } .tk-fn { color: #82aaff; } .tk-pl { color: var(--g-text); }
+.caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: var(--g-green); animation: g-blink 1.05s steps(1) infinite; }
+.term-out { padding: 10px 14px 14px; border-top: 1px dashed var(--g-line); color: var(--g-muted); font-size: 13px; }
+.term-out .p { color: var(--g-green); }
+.term-out .ok { color: var(--g-green); font-weight: 700; }
+.term-cmd { color: var(--g-text); margin-bottom: 2px; }
+@keyframes g-blink { 50% { opacity: 0; } }
+
+/* ───────────── Mono details everywhere ───────────── */
+main .section-tittle span, .waio-goal .waio-goal-eyebrow, .waio-subhead, .waio-step-n, .tl-badge, .waio-status,
+.waio-stats-list strong, .waio-stats-list span, .waio-path-link, .news-date, .waio-news-list time, .btn, .header-btn,
+.waio-fact-icon, .main-menu ul li a {
+  font-family: var(--g-mono);
+}
+main .section-tittle span, .waio-goal .waio-goal-eyebrow { text-transform: none; letter-spacing: 0.02em; font-weight: 500; }
+main .section-tittle span::before, .waio-goal .waio-goal-eyebrow::before { content: '// '; opacity: 0.75; }
+main .section-tittle h2::after {
+  content: ''; display: block; width: 56px; height: 3px; margin: 18px auto 0; background: linear-gradient(90deg, var(--g-green), var(--g-cyan)); border-radius: 2px;
+}
+.waio-goal h2::after { display: none; }
+.btn, .header-btn, .boxed-btn { border-radius: 6px !important; text-transform: none; letter-spacing: 0; }
+.main-menu ul li a { font-size: 14.5px !important; }
+.waio-path-link::after { content: ' _'; opacity: 0; transition: opacity 0.2s; }
+.waio-path-link:hover::after { opacity: 1; }
+.waio-faq summary::after { font-family: var(--g-mono); }
+.waio-faq summary::before { content: '?'; font-family: var(--g-mono); color: var(--g-green-dim); margin-right: 10px; font-weight: 700; }
+
+/* Cards read as editor windows: small tab bar on top */
+.waio-step, .waio-fact, .waio-path-card, .waio-faq { border-radius: 10px !important; }
+.waio-step-n { border-radius: 6px; width: auto; min-width: 36px; padding: 0 10px; }
+.waio-step-n::before { content: '#'; opacity: 0.6; margin-right: 1px; }
+.waio-stats-list strong { letter-spacing: -0.02em; }
+.waio-timeline .tl-dot { border-radius: 2px; }
+
+/* ───────────── Dark = default: navy terminal palette ───────────── */
+:root[data-theme='dark'] { --c-bg: var(--g-bg); --c-surface: var(--g-panel); --c-surface-2: var(--g-bg2); --c-border: var(--g-line); --c-text: var(--g-text); --c-text-muted: var(--g-muted); --c-primary: var(--g-green); --c-on-primary: #0a0a0a; }
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] main,
+:root[data-theme='dark'] .mages-credit,
+:root[data-theme='dark'] .white-bg,
+:root[data-theme='dark'] .wantToWork-area,
+:root[data-theme='dark'] .our-cases-area,
+:root[data-theme='dark'] .service-area,
+:root[data-theme='dark'] .about-area,
+:root[data-theme='dark'] .contact-section,
+:root[data-theme='dark'] .waio-doc { background: var(--g-bg) !important; color: var(--g-text); }
+:root[data-theme='dark'] .gray-bg,
+:root[data-theme='dark'] .brand-bg,
+:root[data-theme='dark'] .testimonial-bg,
+:root[data-theme='dark'] .visit-tailor-area,
+:root[data-theme='dark'] .waio-partner-join,
+:root[data-theme='dark'] .waio-toc { background-color: var(--g-bg2) !important; }
+:root[data-theme='dark'] main { background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important; background-size: 26px 26px !important; }
+:root[data-theme='dark'] .waio-header,
+:root[data-theme='dark'] .waio-mobile-nav,
+:root[data-theme='dark'] .header-area,
+:root[data-theme='dark'] .header-bottom,
+:root[data-theme='dark'] .main-header,
+:root[data-theme='dark'] .sticky-bar,
+:root[data-theme='dark'] .header-sticky.sticky-bar { background: rgba(10, 10, 10, 0.92) !important; }
+:root[data-theme='dark'] .waio-header { backdrop-filter: blur(10px); border-bottom: 1px solid var(--g-line); }
+:root[data-theme='dark'] .main-header, :root[data-theme='dark'] .waio-mobile-nav { border-color: var(--g-line) !important; }
+:root[data-theme='dark'] .main-header .main-menu ul li:hover > a,
+:root[data-theme='dark'] .main-header .main-menu ul li a[aria-current='page'],
+:root[data-theme='dark'] a:hover,
+:root[data-theme='dark'] .waio-path-link:hover { color: var(--g-green) !important; }
+:root[data-theme='dark'] .main-header .main-menu ul ul.submenu,
+:root[data-theme='dark'] .theme-bg { background-color: var(--g-panel) !important; border: 1px solid var(--g-line) !important; border-radius: 8px; }
+:root[data-theme='dark'] .main-header .main-menu ul li.waio-lang > a { border-color: var(--g-green); color: var(--g-green) !important; border-radius: 6px; }
+:root[data-theme='dark'] .main-header .main-menu ul li.waio-lang > a:hover { background: var(--g-green); color: #0a0a0a !important; }
+:root[data-theme='dark'] .waio-burger { background: var(--g-bg); border-color: var(--g-green); }
+:root[data-theme='dark'] .waio-burger span { background: var(--g-green); }
+:root[data-theme='dark'] .waio-mobile-nav .sub { border-left-color: var(--g-green); }
+:root[data-theme='dark'] .waio-mobile-nav .langs a { border-color: var(--g-green); }
+:root[data-theme='dark'] .waio-mobile-nav .langs a[aria-current='true'] { background: var(--g-green); color: #0a0a0a !important; }
+
+:root[data-theme='dark'] .waio-path-card,
+:root[data-theme='dark'] .waio-fact,
+:root[data-theme='dark'] .waio-partner,
+:root[data-theme='dark'] .waio-faq,
+:root[data-theme='dark'] .waio-step,
+:root[data-theme='dark'] .waio-choice,
+:root[data-theme='dark'] .flag-grid .single-cases,
+:root[data-theme='dark'] .our-cases-area .row:not(.flag-grid) .single-cases,
+:root[data-theme='dark'] .single-cases .cases-caption,
+:root[data-theme='dark'] .our-cases-area .single-cases .cases-caption,
+:root[data-theme='dark'] .waio-flag-fallback,
+:root[data-theme='dark'] .contact-info,
+:root[data-theme='dark'] .waio-table,
+:root[data-theme='dark'] .card { background: var(--g-panel) !important; border-color: var(--g-line) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important; }
+:root[data-theme='dark'] .flag-grid .cases-img { background: var(--g-panel2); }
+:root[data-theme='dark'] .waio-fact:hover,
+:root[data-theme='dark'] .waio-partner:hover,
+:root[data-theme='dark'] .waio-faq:hover,
+:root[data-theme='dark'] .waio-faq[open],
+:root[data-theme='dark'] .waio-step:hover,
+:root[data-theme='dark'] .waio-path-card:hover,
+:root[data-theme='dark'] .flag-grid .single-cases:hover,
+:root[data-theme='dark'] .our-cases-area .row:not(.flag-grid) .single-cases:hover { border-color: var(--g-green) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 14px 36px rgba(255, 255, 255, 0.1) !important; }
+:root[data-theme='dark'] .waio-step.is-current { border-color: var(--g-green) !important; background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), var(--g-panel)) !important; }
+:root[data-theme='dark'] .waio-step-n { background: rgba(255, 255, 255, 0.14); color: var(--g-green); }
+:root[data-theme='dark'] .waio-step.is-current .waio-step-n { background: var(--g-green); color: #0a0a0a; }
+:root[data-theme='dark'] .waio-path-icon,
+:root[data-theme='dark'] .waio-partner-badge,
+:root[data-theme='dark'] .waio-fact-icon { background: rgba(255, 255, 255, 0.14); color: var(--g-green); }
+:root[data-theme='dark'] .waio-fact:hover .waio-fact-icon { background: var(--g-green); color: #0a0a0a; box-shadow: none; }
+:root[data-theme='dark'] .waio-stats { background: linear-gradient(180deg, var(--g-bg2), var(--g-bg)); border-block: 1px solid var(--g-line); }
+:root[data-theme='dark'] .waio-stats-list strong { color: var(--g-green); text-shadow: 0 0 18px rgba(255, 255, 255, 0.35); }
+:root[data-theme='dark'] .waio-stats-list span { color: var(--g-muted); }
+:root[data-theme='dark'] .waio-stats-list li { border-color: var(--g-line); }
+:root[data-theme='dark'] main .section-tittle span,
+:root[data-theme='dark'] .waio-goal .waio-goal-eyebrow,
+:root[data-theme='dark'] .theme-color { color: var(--g-green) !important; }
+:root[data-theme='dark'] .waio-subhead { color: var(--g-text); }
+:root[data-theme='dark'] .waio-status, :root[data-theme='dark'] .tl-badge { background: rgba(255, 255, 255, 0.12) !important; color: var(--g-cyan) !important; }
+:root[data-theme='dark'] .waio-timeline::before { background: var(--g-line); }
+:root[data-theme='dark'] .waio-timeline .tl-dot { background: var(--g-bg); border-color: var(--g-green); }
+:root[data-theme='dark'] .waio-timeline li:last-child .tl-dot,
+:root[data-theme='dark'] .waio-timeline li:hover .tl-dot { background: var(--g-green); }
+:root[data-theme='dark'] .waio-timeline li:hover .tl-badge { background: var(--g-cyan) !important; color: #0a0a0a !important; }
+:root[data-theme='dark'] .header-btn,
+:root[data-theme='dark'] .boxed-btn,
+:root[data-theme='dark'] .btn,
+:root[data-theme='dark'] .wantToWork-btn { background: var(--g-green) !important; border-color: var(--g-green) !important; color: #0a0a0a !important; font-weight: 700; }
+:root[data-theme='dark'] .header-btn:hover,
+:root[data-theme='dark'] .boxed-btn:hover,
+:root[data-theme='dark'] .btn:hover { background: #ffffff !important; border-color: #ffffff !important; color: #0a0a0a !important; box-shadow: 0 0 24px rgba(255, 255, 255, 0.4); }
+:root[data-theme='dark'] .waio-form .form-control,
+:root[data-theme='dark'] .waio-form input,
+:root[data-theme='dark'] .waio-form select,
+:root[data-theme='dark'] .waio-form textarea,
+:root[data-theme='dark'] input, :root[data-theme='dark'] select, :root[data-theme='dark'] textarea { background-color: var(--g-panel) !important; border-color: var(--g-line) !important; font-family: var(--g-mono); }
+:root[data-theme='dark'] .waio-form .form-control:focus,
+:root[data-theme='dark'] .waio-form select:focus,
+:root[data-theme='dark'] .waio-form textarea:focus { border-color: var(--g-green) !important; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+:root[data-theme='dark'] .waio-doc pre, :root[data-theme='dark'] .waio-doc code, :root[data-theme='dark'] .waio-doc blockquote { background: var(--g-panel); border-color: var(--g-line); font-family: var(--g-mono); }
+:root[data-theme='dark'] .waio-doc blockquote, :root[data-theme='dark'] .waio-doc .waio-lead { border-left-color: var(--g-green); }
+:root[data-theme='dark'] .waio-doc th, :root[data-theme='dark'] .waio-table th { background: var(--g-panel2) !important; }
+:root[data-theme='dark'] .waio-doc th, :root[data-theme='dark'] .waio-doc td, :root[data-theme='dark'] .waio-table th, :root[data-theme='dark'] .waio-table td, :root[data-theme='dark'] .waio-doc table { border-color: var(--g-line) !important; }
+:root[data-theme='dark'] .waio-toc ol { border-left-color: var(--g-line); }
+:root[data-theme='dark'] .waio-toc li a:hover { color: var(--g-green) !important; border-left-color: var(--g-green); }
+:root[data-theme='dark'] .skip-link { background: var(--g-green); color: #0a0a0a !important; }
+
+/* footer: a shell prompt */
+:root[data-theme='dark'] .footer-area { background: #070707 !important; border-top: 1px solid var(--g-line); }
+.footer-area .footer-tittle h4 { font-family: var(--g-mono); font-size: 16px; text-transform: none; }
+.footer-area .footer-tittle h4::before { content: '$ ls '; color: var(--g-green); }
+:root[data-theme='dark'] .footer-area .footer-tittle ul li a:hover { color: var(--g-green) !important; }
+.footer-copy-right p { font-family: var(--g-mono); font-size: 14px; }
+.footer-copy-right p::before { content: '// '; color: var(--g-green); }
+
+/* ───────────── Light theme: keep paper, add the code accents ───────────── */
+:root[data-theme='light'] .waio-term, :root:not([data-theme]) .waio-term { background: rgba(16, 16, 16, 0.9); }
+:root[data-theme='light'] main .section-tittle span::before { color: #191919; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slider-area .hero__caption h1::after, .caret { animation: none; }
+}
+@media (max-width: 575px) {
+  .slider-area .hero__caption h1::before { content: ''; }
+}
+
+.waio-step-n { align-self: flex-start; }
+.waio-stats-list strong { font-size: clamp(18px, 1.9vw, 26px); white-space: nowrap; }
+
+/* ───────────── Olympiad blocks: task statement + scoreboard ───────────── */
+.oly-win { height: 100%; border: 1px solid var(--g-line, #dedede); border-radius: 10px; overflow: hidden; background: var(--g-panel, #fff); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.oly-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--g-panel2, #f5f5f5); border-bottom: 1px solid var(--g-line, #dedede); font-family: var(--g-mono); }
+.oly-bar .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.oly-bar .r { background: #ff5f57; } .oly-bar .y { background: #febc2e; } .oly-bar .g { background: #28c840; }
+.oly-bar b { margin-left: 10px; font-weight: 500; font-size: 13px; color: var(--g-muted, #555); }
+.oly-body { padding: 20px 24px 22px; }
+.oly-body h3 { font-family: var(--g-mono); font-size: 22px; margin: 0 0 4px; }
+.oly-body p { margin-bottom: 10px; font-size: 16px; line-height: 1.6; }
+.oly-meta { font-family: var(--g-mono); font-size: 13px !important; color: var(--g-muted, #666); }
+.oly-k { font-family: var(--g-mono); font-weight: 700; color: var(--g-text, #191919); margin-right: 6px; }
+/* sample judge result */
+.oly-verdict { list-style: none; margin: 4px 0 18px; padding: 0; font-family: var(--g-mono); font-size: 14px; }
+.oly-verdict li { display: grid; grid-template-columns: 1.4em 1fr auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--g-line, #e3e3e3); }
+.oly-verdict small { display: block; font-size: 12.5px; color: var(--g-muted, #666); margin-top: 2px; }
+.oly-verdict .v-pts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oly-verdict li.ko { opacity: 0.7; }
+.oly-verdict li.total { border-bottom: 0; font-weight: 700; }
+.oly-rules { margin: 0; padding-left: 1.1em; font-size: 14px; line-height: 1.6; color: var(--g-muted, #555); }
+.oly-rules li { margin-bottom: 4px; }
+:root:not([data-theme='dark']) .oly-verdict li { border-bottom-color: #e3e3e3; }
+:root:not([data-theme='dark']) .oly-verdict li.total { border-bottom: 0; }
+
+:root[data-theme='dark'] .oly-body h3, :root[data-theme='dark'] .oly-body p { color: var(--g-text) !important; }
+:root[data-theme='dark'] .oly-body .oly-meta { color: var(--g-muted) !important; }
+
+/* Olympiad blocks in the light theme: paper panels, dark ink */
+:root:not([data-theme='dark']) .oly-win { background: #fff; border-color: #dedede; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+:root:not([data-theme='dark']) .oly-bar { background: #f5f5f5; border-bottom-color: #dedede; }
+:root:not([data-theme='dark']) .oly-bar b { color: #555; }
+:root:not([data-theme='dark']) .oly-body h3,
+:root:not([data-theme='dark']) .oly-body p,
+:root:not([data-theme='dark']) .oly-k,
+:root:not([data-theme='dark']) .oly-verdict { color: #191919 !important; }
+:root:not([data-theme='dark']) .oly-body .oly-meta,
+:root:not([data-theme='dark']) .oly-verdict small,
+:root:not([data-theme='dark']) .oly-rules { color: #555 !important; }
+:root[data-theme='dark'] .oly-verdict { color: var(--g-text); }
+
+/* ───────────── Mobile: terminal + scoreboard fit the screen ───────────── */
+@media (max-width: 575px) {
+  .waio-term { font-size: 11.5px; min-height: 0; }
+  .term-code { min-height: 214px; padding: 10px 2px 8px; }
+  .term-code .ln { gap: 8px; padding-right: 8px; }
+  .term-code .ln i { flex-basis: 1.6em; }
+  .term-out { font-size: 11.5px; padding: 8px 10px 12px; word-break: break-word; }
+  .oly-body { padding: 14px 12px 16px; }
+}
+.oly-body { overflow-x: auto; }
+
+:root[data-theme='dark'] .waio-partner-join { background: var(--g-bg2) !important; border: 1px dashed var(--g-green) !important; }
+:root[data-theme='dark'] .waio-partner-join .waio-partner-badge { background: transparent !important; color: var(--g-green) !important; border: 2px dashed var(--g-green); }
+:root[data-theme='dark'] .waio-partner h3 { color: var(--g-text) !important; }
+
+/* Hero eyebrow: never hidden under the sticky header, never overlapped by the code rain */
+.slider-area .hero__caption .waio-hero-eyebrow { background: rgba(10, 10, 10, 0.92); position: relative; z-index: 3; display: inline-block; }
+@media (max-width: 991px) {
+  .slider-area .slider-height { padding-top: 112px !important; }
+}
+
+/* Partner logo tile: size and layout live at the end of refine.css ("Partner cards"). Text fallback if the file is missing: */
+.waio-partner-logo { background: #fff !important; border: 1px solid var(--g-line, #dedede); }
+.waio-partner-logo b { display: none; color: #191919; }
+.waio-partner-logo.no-logo img { display: none; }
+.waio-partner-logo.no-logo b { display: inline; }
+
+/* Community links (footer): terminal-style chips */
+.waio-socials { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 4px 0 0; padding: 0; }
+.waio-social:hover { border-color: var(--g-green); color: var(--g-green) !important; box-shadow: 0 0 0 3px rgba(255, 255, 255,.18); }
+
+/* Community chips: brand icon + "Join us / Follow us" caption + name */
+.waio-social { display: inline-flex; align-items: center; gap: 10px; font-family: var(--g-mono); padding: 8px 14px 8px 12px; border: 1px solid var(--g-line); border-radius: 8px; color: var(--g-text) !important; background: rgba(255,255,255,.03); transition: border-color .2s, box-shadow .2s, color .2s, transform .2s; }
+.waio-social svg { flex: none; color: var(--g-green); }
+.waio-social-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.waio-social-txt small { font-size: 11.5px; color: var(--g-muted); text-transform: none; }
+.waio-social-txt b { font-size: 14.5px; font-weight: 700; }
+.waio-social:hover { border-color: var(--g-green); color: var(--g-green) !important; box-shadow: 0 0 0 3px rgba(255, 255, 255,.18); transform: translateY(-2px); }
+.waio-social-whatsapp:hover svg { color: #ffffff; } .waio-social-discord:hover svg { color: #ffffff; } .waio-social-github:hover svg { color: #fff; }
+
+/* Header: breathing room between the theme switch and the menu button */
+.waio-theme { margin-left: 12px; }
+.waio-burger { margin-left: 16px; }
+.waio-social-txt b { color: inherit !important; }
+.waio-socials li { margin: 0 !important; }
+
+
+/* Footer chips grouped under "// Join us" and "// Follow us", each ending with > */
+.waio-soc-group { margin-top: 18px; }
+.footer-area .footer-tittle .waio-soc-h, .footer-area .waio-soc-group .waio-soc-h { font-family: var(--g-mono); font-size: 15px; margin: 0 0 10px; text-transform: none; }
+.waio-social-go { margin-left: 4px; color: var(--g-green); font-weight: 700; font-size: 16px; transition: transform .2s; }
+.waio-social:hover .waio-social-go { transform: translateX(3px); }
+.waio-socials { margin-top: 0; }
+
+/* Footer community: readable in both themes (footer is dark in light theme too), arrow pushed to the back of each chip */
+.footer-area .waio-soc-group .waio-soc-h { color: #fff !important; }
+.footer-area .waio-social { color: #fff !important; border-color: rgba(255,255,255,.28); min-width: 150px; }
+.footer-area .waio-social-txt small { color: #c4c4c4 !important; }
+.footer-area .waio-social-txt b { color: #fff !important; }
+.footer-area .waio-social-go { margin-left: auto; padding-left: 10px; }
+.footer-area .waio-social:hover { color: var(--g-green) !important; border-color: var(--g-green); }
+.footer-area .waio-social:hover .waio-social-txt b { color: var(--g-green) !important; }
+.footer-area h4.waio-soc-h::before, .footer-area .footer-tittle h4.waio-soc-h::before { content: '// ' !important; color: var(--g-green); }
+
+/* chevron leads each chip: > [logo] WhatsApp */
+.footer-area .waio-social-go { margin: 0 -2px 0 0; padding: 0; }
+.footer-area .waio-social { min-width: 0; padding-left: 12px; }
+.footer-area .waio-social:hover .waio-social-go { transform: translateX(2px); }
+
+/* terminal prompt: the > sits outside the chip, to its left */
+.footer-area .waio-socials li { display: inline-flex; align-items: center; gap: 8px; }
+.footer-area .waio-socials .waio-social-go { margin: 0; font-size: 18px; line-height: 1; }
+.footer-area .waio-socials li:hover .waio-social-go { transform: translateX(2px); }
+.footer-area .waio-socials { gap: 10px 16px; }

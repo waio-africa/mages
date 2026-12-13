@@ -1,0 +1,14 @@
+{
+  "id": "count-below",
+  "title": { "en": "Market Prices", "fr": "Les Prix du Marché", "pt": "Os Preços do Mercado" },
+  "difficulty": 2,
+  "tags": ["sorting", "binary search"],
+  "lesson": "p0-w1-d8",
+  "time_limit_ms": 1000,
+  "memory_mb": 256,
+  "subtasks": [
+    { "points": 0, "tests": "sample", "samples": true, "description": { "en": "Examples", "fr": "Exemples" } },
+    { "points": 40, "tests": "small", "description": { "en": "N, Q ≤ 1 000", "fr": "N, Q ≤ 1 000" } },
+    { "points": 60, "tests": "full", "description": { "en": "N, Q ≤ 50 000", "fr": "N, Q ≤ 50 000" } }
+  ]
+}

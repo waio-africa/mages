@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jour 5 — Modèles Linéaires & Pipelines / Day 5 — Linear Models & Scikit-learn</title>
+
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --ink: #0e0b1a;
+            --parchment: #f7f2e8;
+            --deep: #1a1040;
+            --purple: #6c3fc5;
+            --violet: #9b5de5;
+            --gold: #f9c846;
+            --teal: #00c9b1;
+            --pink: #ff6b9d;
+            --emerald: #2ecc71;
+            --glow: rgba(155, 93, 229, 0.35);
+            --card-bg: rgba(26, 16, 64, 0.82);
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--ink);
+            color: var(--parchment);
+            line-height: 1.6;
+        }
+
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: var(--deep);
+            z-index: 1000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--violet), var(--teal));
+            transition: width 0.4s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 2rem;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cinzel Decorative', cursive;
+            color: var(--gold);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px var(--glow);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        code {
+            font-family: 'Source Code Pro', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--pink);
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border-left: 4px solid var(--teal);
+        }
+
+        pre code {
+            background: transparent;
+            color: var(--parchment);
+            padding: 0;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border-left: 4px solid var(--violet);
+        }
+
+        .question {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--teal);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            background: var(--deep);
+            color: var(--parchment);
+            border: 1px solid var(--purple);
+            padding: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background: var(--purple);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .option-btn.correct {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: var(--ink);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+            border-color: #c0392b;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        #completion {
+            display: none;
+            text-align: center;
+            background: linear-gradient(135deg, var(--deep), var(--ink));
+            border: 2px solid var(--gold);
+        }
+
+        #completion.show {
+            display: block;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div class="container">
+        <h1>Jour 5 — Modèles Linéaires & Pipelines<br><span style="font-size: 1.2rem; color: var(--teal);">Day 5 —
+                Linear Models & Scikit-learn</span></h1>
+
+        <div class="card" id="section-1">
+            <h2>1. La Théorie : Hyperplans & Régularisation / Theory: Hyperplanes & Regularization</h2>
+            <p>Welcome to the foundation of linear models. Whether you are classifying text in a low-resource dataset
+                for the SƐBƐN platform or predicting financial metrics, it often boils down to drawing a line—or an
+                <strong>hyperplane</strong>.
+            </p>
+
+            <h3>Hyperplanes & Decision Boundaries</h3>
+            <p>A hyperplane is a flat affine subspace of one dimension less than its ambient space. In 2D, it's a line.
+                In 3D, it's a 2D plane. The mathematical formulation of a linear decision boundary is:</p>
+            <p style="text-align: center; font-size: 1.2rem;">
+                \( w^T x + b = 0 \)
+            </p>
+            <p>Where \( w \) represents our weights (the normal vector perpendicular to the boundary) and \( b \) is the
+                bias.</p>
+
+            <h3>L1 (Lasso) vs L2 (Ridge) Regularization</h3>
+            <p>As detailed in Chapter 14 of <em>Neural Networks from Scratch</em>, models can overfit if weights grow
+                too large. We introduce a penalty term to our loss function.</p>
+
+            <p><strong>L1 Regularization (Lasso):</strong> Penalizes the absolute value of the weights. It forces less
+                important feature weights to exactly 0, creating a sparse model.<br>
+                Penalty: \( \lambda \sum_{i} |w_i| \)<br>
+                Derivative: \( 1 \) (if \( w > 0 \)) or \( -1 \) (if \( w < 0 \))</p>
+
+                    <p><strong>L2 Regularization (Ridge):</strong> Penalizes the squared value of the weights. It
+                        shrinks weights but rarely forces them to zero.<br>
+                        Penalty: \( \lambda \sum_{i} w_i^2 \)<br>
+                        Derivative: \( 2w_i \)</p>
+
+                    <div class="quiz-container" id="quiz-1">
+                        <div class="question">Q1: What does the equation \( w^T x + b = 0 \) represent in a linear
+                            classifier?</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="handleAnswer(this, 1, false)">A) The loss function
+                                penalty</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 1, true)">B) The decision boundary
+                                (Hyperplane)</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 1, false)">C) The L2 Regularization
+                                term</button>
+                        </div>
+                        <div class="feedback">Correct! The hyperplane separates our classes.</div>
+                    </div>
+
+                    <div class="quiz-container" id="quiz-2">
+                        <div class="question">Q2: Which regularization technique tends to produce sparse models by
+                            pushing weights exactly to zero?</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="handleAnswer(this, 2, true)">A) L1 (Lasso)</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 2, false)">B) L2 (Ridge)</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 2, false)">C) Both L1 and L2</button>
+                        </div>
+                        <div class="feedback">Excellent. L1 is great for feature selection.</div>
+                    </div>
+
+                    <div class="quiz-container" id="quiz-3">
+                        <div class="question">Q3: Based on NNFS Chapter 14, what is the derivative of the L2 penalty \(
+                            w^2 \) with respect to \( w \)?</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="handleAnswer(this, 3, false)">A) 1 or -1</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 3, false)">B) 0</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 3, true)">C) 2w</button>
+                        </div>
+                        <div class="feedback">Perfect. This linear derivative means larger weights face stronger
+                            shrinkage.</div>
+                    </div>
+
+                    <div class="quiz-container" id="quiz-4">
+                        <div class="question">Q4: If the derivative of L1 is either 1 or -1, what happens to the
+                            gradient when \( w = 0 \)?</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="handleAnswer(this, 4, true)">A) It is technically
+                                undefined (subgradient used in practice)</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 4, false)">B) It becomes
+                                infinite</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 4, false)">C) It is strictly
+                                1</button>
+                        </div>
+                        <div class="feedback">Correct! At the origin, the absolute value function is not differentiable.
+                        </div>
+                    </div>
+
+                    <div class="quiz-container" id="quiz-5">
+                        <div class="question">Q5: Why do we want to penalize large weights in our models?</div>
+                        <div class="options">
+                            <button class="option-btn" onclick="handleAnswer(this, 5, false)">A) To increase training
+                                time</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 5, false)">B) To make the model
+                                underfit</button>
+                            <button class="option-btn" onclick="handleAnswer(this, 5, true)">C) To prevent overfitting
+                                by reducing model variance</button>
+                        </div>
+                        <div class="feedback">Spot on. Regularization keeps our models generalized.</div>
+                    </div>
+        </div>
+
+        <div class="card" id="section-2">
+            <h2>2. La Pratique : Pipelines Scikit-learn / Practical: Scikit-learn Pipelines</h2>
+            <p>Let's engineer a solution. Imagine we are building a credit risk assessment model to approve micro-loans
+                for a local social initiative like HealthGeek Mali (HGM). We will use Scikit-learn to handle our data
+                pipeline and apply Logistic Regression.</p>
+
+            <p>Using the <a href="https://www.kaggle.com/datasets/upadorprofzs/credit-risk"
+                    style="color: var(--pink);">Kaggle Credit Risk Dataset</a>, we must structure our workflow cleanly.
+            </p>
+
+            <pre><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+# Create a robust ML pipeline
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    # Applying L2 Regularization. In sklearn, C is the inverse of regularization strength
+    ('classifier', LogisticRegression(penalty='l2', C=1.0, solver='lbfgs')) 
+])
+
+# Train the model
+pipeline.fit(X_train, y_train)
+</code></pre>
+
+            <p><strong>Note on Scaling:</strong> Regularization is highly sensitive to the scale of your features. If
+                "Income" is in millions and "Age" is in tens, the penalty will unfairly target Income.
+                <code>StandardScaler</code> is mandatory.
+            </p>
+
+            <div class="quiz-container" id="quiz-6">
+                <div class="question">Q6: Why is <code>StandardScaler</code> necessary before applying L1 or L2
+                    penalties?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="handleAnswer(this, 6, false)">A) It speeds up the import
+                        time</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 6, true)">B) It ensures all features are
+                        penalized fairly by putting them on the same scale</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 6, false)">C) It handles missing
+                        data</button>
+                </div>
+                <div class="feedback">Correct! Unscaled data breaks regularization assumptions.</div>
+            </div>
+
+            <div class="quiz-container" id="quiz-7">
+                <div class="question">Q7: In Scikit-learn's LogisticRegression, how do you specify L1 Regularization?
+                </div>
+                <div class="options">
+                    <button class="option-btn" onclick="handleAnswer(this, 7, false)">A) penalty='lasso'</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 7, true)">B) penalty='l1'</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 7, false)">C) reg='1'</button>
+                </div>
+                <div class="feedback">Yes, you set `penalty='l1'` (and ensure you use a compatible solver like
+                    'liblinear' or 'saga').</div>
+            </div>
+
+            <div class="quiz-container" id="quiz-8">
+                <div class="question">Q8: Scikit-learn uses the parameter `C`. If `C` is the INVERSE of regularization
+                    strength, how do we apply STRONGER regularization?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="handleAnswer(this, 8, true)">A) Decrease the value of C (e.g.,
+                        C=0.01)</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 8, false)">B) Increase the value of C (e.g.,
+                        C=100)</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 8, false)">C) Set C=0</button>
+                </div>
+                <div class="feedback">Exactly. A smaller C means a stronger penalty!</div>
+            </div>
+
+            <div class="quiz-container" id="quiz-9">
+                <div class="question">Q9: What is the primary advantage of using `sklearn.pipeline.Pipeline`?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="handleAnswer(this, 9, false)">A) It writes the model to a
+                        database automatically</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 9, true)">B) It chains preprocessing and
+                        modeling steps, preventing data leakage during validation</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 9, false)">C) It creates deep neural networks
+                        faster</button>
+                </div>
+                <div class="feedback">Correct! It keeps your workflow clean and prevents data leakage.</div>
+            </div>
+
+            <div class="quiz-container" id="quiz-10">
+                <div class="question">Q10: If our credit risk model uses L1 and several feature coefficients become
+                    exactly `0.0`, what does this imply?</div>
+                <div class="options">
+                    <button class="option-btn" onclick="handleAnswer(this, 10, true)">A) The model determined those
+                        features are not essential for predicting loan default</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 10, false)">B) The model encountered a
+                        division by zero error</button>
+                    <button class="option-btn" onclick="handleAnswer(this, 10, false)">C) The scaler failed to normalize
+                        the data</button>
+                </div>
+                <div class="feedback">Excellent. L1 performs built-in feature selection.</div>
+            </div>
+        </div>
+
+        <div class="card" id="completion">
+            <h2>🎯 Mission Accomplie / Module Complete</h2>
+            <p>You have successfully navigated the mathematics of regularized hyperplanes and built your first
+                professional ML pipeline.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Progress Logic inspired by p1-w1-d4.html
+        let sectionsUnlocked = 0;
+        const totalQuestions = 10;
+        let quizFailCounter = 0;
+        let answeredQuestions = new Set();
+        const lessonMode = 'active'; // can be 'review'
+
+        function handleAnswer(btn, questionId, isCorrect) {
+            if (answeredQuestions.has(questionId) && lessonMode !== 'review') return;
+
+            const container = btn.closest('.quiz-container');
+            const options = container.querySelectorAll('.option-btn');
+            const feedback = container.querySelector('.feedback');
+
+            options.forEach(opt => opt.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                feedback.style.color = 'var(--emerald)';
+                feedback.style.display = 'block';
+                if (!answeredQuestions.has(questionId)) {
+                    answeredQuestions.add(questionId);
+                    sectionsUnlocked++;
+                    updateProgress(sectionsUnlocked === totalQuestions);
+                }
+            } else {
+                btn.classList.add('wrong');
+                feedback.style.color = '#e74c3c';
+                feedback.textContent = 'Incorrect, try again!';
+                feedback.style.display = 'block';
+                quizFailCounter++;
+                setTimeout(() => {
+                    options.forEach(opt => {
+                        opt.disabled = false;
+                        opt.classList.remove('wrong');
+                    });
+                    feedback.style.display = 'none';
+                }, 1500);
+            }
+
+            if (sectionsUnlocked === totalQuestions) {
+                setTimeout(completeLesson, 800);
+            }
+        }
+
+        function updateProgress(done) {
+            const pct = done ? 100 : Math.round((sectionsUnlocked / totalQuestions) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        function completeLesson() {
+            updateProgress(true);
+            const el = document.getElementById('completion');
+            el.style.display = 'block';
+            el.classList.add('show');
+            // Mocking the telemetry functions from the original file
+            console.log('Activity State: completed');
+            console.log('Telemetry sent. Fails:', quizFailCounter);
+            setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        if (lessonMode === 'review') {
+            const banner = document.createElement('div');
+            banner.style.cssText =
+                'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+            banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+            document.body.prepend(banner);
+        }
+    </script>
+</body>
+
+</html>

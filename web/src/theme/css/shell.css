@@ -1,0 +1,389 @@
+/* Shell additions for the Lit port: header/footer, mobile menu, banner h1, docs, country cards. */
+
+body { font-family: 'Montserrat', system-ui, sans-serif; overflow-x: hidden; }
+main:focus { outline: none; }
+.skip-link { color: #fff !important; background: #191919; }
+
+/* ---- Header (sticky, light DOM) */
+.waio-header { position: sticky; top: 0; z-index: 1000; background: #fff; }
+.waio-header .header-area { position: relative; z-index: auto; }
+.waio-header .waio-logo { display: inline-flex; align-items: center; gap: 12px; padding: 8px 0; }
+.waio-header .waio-logo img { height: 58px; width: auto; display: block; }
+.waio-product { font-size: 1.5rem; font-weight: 700; color: #191919; padding-left: 12px; border-left: 1px solid #cfcfcf; line-height: 1; }
+.waio-header .main-menu ul li a { cursor: pointer; }
+.main-header ul > li:focus-within > ul.submenu { visibility: visible; opacity: 1; top: 100%; }
+.main-header .main-menu ul ul.submenu { width: auto; min-width: 200px; white-space: nowrap; }
+.waio-account { display: inline-flex; align-items: center; gap: 10px; margin-left: 14px; }
+.waio-account .mages-user { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: #191919; }
+
+/* mobile menu */
+.waio-burger { width: 46px; height: 46px; border: 1px solid #191919; border-radius: 10px; background: #fff; color: #191919 !important; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-direction: column; gap: 5px; padding: 0; }
+.waio-burger span { display: block; width: 22px; height: 2px; background: #191919; transition: transform .2s, opacity .2s; }
+.waio-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.waio-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.waio-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.waio-mobile-nav { display: none; border-top: 1px solid #e8e8e8; background: #fff; max-height: calc(100vh - 90px); overflow: auto; padding: 8px 20px 20px; }
+.waio-mobile-nav.open { display: block; }
+.waio-mobile-nav ul { margin: 0; padding: 0; }
+.waio-mobile-nav li { list-style: none; }
+.waio-mobile-nav a { display: block; padding: 11px 4px; font-size: 17px; color: #191919; }
+.waio-mobile-nav a[aria-current="page"] { font-weight: 700; }
+.waio-mobile-nav .sub { padding-left: 16px; border-left: 3px solid #191919; margin: 0 0 8px 4px; }
+.waio-mobile-nav .sub a { font-size: 16px; color: #555; }
+.waio-mobile-nav .group-title { font-weight: 700; padding: 11px 4px 4px; font-size: 17px; }
+.waio-mobile-nav .langs { display: flex; gap: 8px; margin: 14px 0; }
+.waio-mobile-nav .langs a { border: 1px solid #191919; border-radius: 999px; padding: 6px 16px; font-size: 15px; }
+.waio-mobile-nav .langs a[aria-current="true"] { background: #191919; color: #fff; }
+@media (min-width: 992px) { .waio-mobile-nav { display: none !important; } }
+@media (max-width: 991px) { .waio-header .header-area .header-bottom { padding: 6px 4px; } }
+
+/* ---- Banner with <h1> (B uses h2 in the template) */
+.slider-area2 .hero-cap h1 { color: #fff !important; font-size: clamp(30px, 5vw, 52px); font-weight: 800; line-height: 1.15; margin-bottom: 21px; text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+.slider-area2 .hero-cap { padding-top: 0 !important; }
+.slider-area .hero__caption h1 { color: #fff; }
+.slider-area .hero__caption { animation: waio-rise .8s ease-out both; }
+@keyframes waio-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slider-area .hero__caption { animation: none; } }
+.slider-area .hero-btn { margin-right: 12px; }
+.slider-area .hero-btn::before { display: none; }
+.slider-area .hero-btn:hover { background: #fff; }
+
+/* ---- Footer: dark, logo in white */
+.footer-area .waio-logo img { height: 66px; width: auto; }
+.footer-area .footer-tittle ul li a { color: #fff; }
+.footer-area .footer-tittle ul li a:hover { color: #ccc; }
+.footer-area .footer-pera p { margin-bottom: 20px; }
+.footer-copy-right { margin-top: 12px; }
+.footer-padding { padding-top: 90px; padding-bottom: 40px; }
+.mages-credit { background: #fff; }
+
+/* ---- Lists inside rendered Markdown (template resets list-style on li) */
+.waio-doc ul > li { list-style: disc; }
+.waio-doc ol > li { list-style: decimal; }
+.waio-doc table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; display: block; overflow-x: auto; }
+.waio-doc th, .waio-doc td { border: 1px solid #dedede; padding: .7rem 1rem; vertical-align: top; text-align: left; }
+.waio-doc th { background: #f5f5f5; color: #191919; font-weight: 700; }
+.waio-doc img { max-width: 100%; height: auto; }
+.waio-doc pre { background: #f5f5f5; border: 1px solid #dedede; border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.waio-doc pre code { background: none; padding: 0; }
+.waio-doc h2[id], .waio-doc h3[id] { scroll-margin-top: 110px; }
+.waio-doc-wrap { display: grid; gap: 40px; }
+@media (min-width: 1100px) { .waio-doc-wrap.with-toc { grid-template-columns: 250px minmax(0, 1fr); } }
+.waio-toc { font-size: 16px; }
+@media (min-width: 1100px) { .waio-toc { position: sticky; top: 110px; align-self: start; max-height: calc(100vh - 140px); overflow: auto; } }
+@media (max-width: 1099px) { .waio-toc { border: 1px solid #dedede; border-radius: 12px; padding: 16px 20px; background: #f5f5f5; } }
+.waio-toc .toc-title { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #555; margin-bottom: 10px; }
+.waio-toc ol { margin: 0; padding: 0; border-left: 2px solid #dedede; }
+.waio-toc li a { display: block; padding: 4px 0 4px 14px; margin-left: -2px; border-left: 2px solid transparent; color: #555; line-height: 1.4; }
+.waio-toc li.l3 a { padding-left: 28px; font-size: 15px; }
+.waio-toc li a:hover { color: #191919 !important; border-left-color: #191919; }
+.waio-doc-loading { padding: 90px 0; text-align: center; color: #666; }
+
+/* ---- Country cards: status + fallback when there is no flag picture */
+.waio-status { display: inline-block; margin-top: 6px; padding: 2px 12px; border-radius: 999px; background: #ebebeb; color: #191919; font-size: 14px; font-weight: 700; }
+.waio-flag-fallback { width: 120px; height: 80px; display: flex; align-items: center; justify-content: center; border: 1px solid #dedede; border-radius: 8px; background: #fff; font-size: 28px; font-weight: 700; color: #191919; }
+
+/* ---- Join tile in the countries grid */
+.waio-join-wrap { text-align: center; margin-top: 10px; }
+
+/* ---- Forms: status and honeypot already in waio.css; keep selects native */
+.waio-form select { display: block; }
+
+/* ---- Thank-you / not found */
+.waio-center { text-align: center; }
+
+/* ---- Theme toggle button (header) */
+.waio-theme { display: inline-flex; margin-left: 12px; }
+
+/* =====================================================================
+   Dark theme: <html data-theme="dark">. The template uses fixed colours,
+   so each one is overridden here. Photos keep their colours.
+   ===================================================================== */
+:root[data-theme='dark'] { color-scheme: dark; }
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] main,
+:root[data-theme='dark'] .mages-credit,
+:root[data-theme='dark'] .waio-header,
+:root[data-theme='dark'] .waio-mobile-nav,
+:root[data-theme='dark'] .header-area,
+:root[data-theme='dark'] .header-bottom,
+:root[data-theme='dark'] .main-header,
+:root[data-theme='dark'] .sticky-bar,
+:root[data-theme='dark'] .header-sticky.sticky-bar,
+:root[data-theme='dark'] .white-bg,
+:root[data-theme='dark'] .wantToWork-area,
+:root[data-theme='dark'] .our-cases-area,
+:root[data-theme='dark'] .service-area,
+:root[data-theme='dark'] .about-area,
+:root[data-theme='dark'] .contact-section,
+:root[data-theme='dark'] .waio-doc { background: #121212 !important; color: #f5f5f5; }
+:root[data-theme='dark'] .gray-bg,
+:root[data-theme='dark'] .brand-bg,
+:root[data-theme='dark'] .testimonial-bg,
+:root[data-theme='dark'] .visit-tailor-area,
+:root[data-theme='dark'] .waio-partner-join,
+:root[data-theme='dark'] .waio-toc { background-color: #1a1a1a !important; }
+:root[data-theme='dark'] .main-header,
+:root[data-theme='dark'] .waio-mobile-nav { border-color: #333 !important; }
+:root[data-theme='dark'] .waio-header .waio-logo img { filter: invert(1); }
+:root[data-theme='dark'] .waio-logo,
+:root[data-theme='dark'] .waio-product,
+:root[data-theme='dark'] .waio-account .mages-user { color: #f5f5f5; }
+:root[data-theme='dark'] .waio-product { border-left-color: #555; }
+:root[data-theme='dark'] h1,
+:root[data-theme='dark'] h2,
+:root[data-theme='dark'] h3,
+:root[data-theme='dark'] h4,
+:root[data-theme='dark'] h5,
+:root[data-theme='dark'] main .section-tittle h2,
+:root[data-theme='dark'] main .cases-caption h3,
+:root[data-theme='dark'] main .cases-caption h3 a,
+:root[data-theme='dark'] main .contact-title,
+:root[data-theme='dark'] main .contact-info .media-body h3,
+:root[data-theme='dark'] .service-area .single-cat .cat-cap h5 a,
+:root[data-theme='dark'] .our-cases-area .single-cases .cases-caption h3 a,
+:root[data-theme='dark'] .waio-path-card .card-title,
+:root[data-theme='dark'] .waio-path-link,
+:root[data-theme='dark'] .waio-fact h3,
+:root[data-theme='dark'] .waio-partner h3,
+:root[data-theme='dark'] .wantToWork-caption h2,
+:root[data-theme='dark'] .wantToWork-caption p,
+:root[data-theme='dark'] .visit-tailor-area .tailor-details h2,
+:root[data-theme='dark'] .visit-tailor-area .tailor-details p,
+:root[data-theme='dark'] .waio-doc h2,
+:root[data-theme='dark'] .waio-doc h3,
+:root[data-theme='dark'] .waio-doc a,
+:root[data-theme='dark'] .single-cat .cat-icon,
+:root[data-theme='dark'] .single-cat .cat-icon i,
+:root[data-theme='dark'] .waio-faq summary,
+:root[data-theme='dark'] .waio-timeline .tl-label,
+:root[data-theme='dark'] .waio-form label,
+:root[data-theme='dark'] .waio-choice strong,
+:root[data-theme='dark'] .waio-choices legend,
+:root[data-theme='dark'] .contact_form label,
+:root[data-theme='dark'] .waio-flag-fallback,
+:root[data-theme='dark'] .waio-table th,
+:root[data-theme='dark'] .waio-doc th,
+:root[data-theme='dark'] .waio-status { color: #f5f5f5 !important; }
+:root[data-theme='dark'] p,
+:root[data-theme='dark'] li,
+:root[data-theme='dark'] td,
+:root[data-theme='dark'] main .about-caption p,
+:root[data-theme='dark'] main .section-tittle p,
+:root[data-theme='dark'] main .cat-cap p,
+:root[data-theme='dark'] main .cases-caption p,
+:root[data-theme='dark'] main .contact-section p,
+:root[data-theme='dark'] main .contact-info .media-body p,
+:root[data-theme='dark'] main .breadcrumb-item,
+:root[data-theme='dark'] main .breadcrumb-item a,
+:root[data-theme='dark'] .waio-path-card .card-text,
+:root[data-theme='dark'] .waio-fact p,
+:root[data-theme='dark'] .waio-partner p,
+:root[data-theme='dark'] .waio-doc p,
+:root[data-theme='dark'] .waio-doc li,
+:root[data-theme='dark'] .waio-doc,
+:root[data-theme='dark'] .waio-doc .waio-lead,
+:root[data-theme='dark'] .waio-faq-a p,
+:root[data-theme='dark'] .form-note,
+:root[data-theme='dark'] .form-status,
+:root[data-theme='dark'] .contact-lead,
+:root[data-theme='dark'] .waio-form .form-text,
+:root[data-theme='dark'] .waio-choice small,
+:root[data-theme='dark'] .waio-table,
+:root[data-theme='dark'] .news-date { color: #c9c9c9 !important; }
+:root[data-theme='dark'] .theme-color,
+:root[data-theme='dark'] .section-tittle span,
+:root[data-theme='dark'] .visit-tailor-area .tailor-details span,
+:root[data-theme='dark'] main .section-tittle span { color: #aaa !important; }
+:root[data-theme='dark'] .contact_form input,
+:root[data-theme='dark'] .contact_form textarea { color: #f5f5f5; }
+:root[data-theme='dark'] a,
+:root[data-theme='dark'] .main-header .main-menu ul li a,
+:root[data-theme='dark'] .waio-mobile-nav a { color: #f5f5f5; }
+:root[data-theme='dark'] .main-header .main-menu ul li a,
+:root[data-theme='dark'] .waio-mobile-nav a,
+:root[data-theme='dark'] .waio-mobile-nav .group-title { color: #f5f5f5 !important; }
+:root[data-theme='dark'] a:hover,
+:root[data-theme='dark'] .main-header .main-menu ul li:hover > a,
+:root[data-theme='dark'] .main-header .main-menu ul li a[aria-current="page"],
+:root[data-theme='dark'] .waio-path-link:hover,
+:root[data-theme='dark'] .waio-doc a:hover,
+:root[data-theme='dark'] .our-cases-area .single-cases .cases-caption h3 a:hover { color: #aaa !important; }
+:root[data-theme='dark'] .waio-mobile-nav .sub a { color: #bbb !important; }
+:root[data-theme='dark'] .waio-mobile-nav .sub { border-left-color: #f5f5f5; }
+:root[data-theme='dark'] .main-header .main-menu ul li.waio-lang > a,
+:root[data-theme='dark'] .waio-mobile-nav .langs a { border-color: #f5f5f5; }
+:root[data-theme='dark'] .main-header .main-menu ul li.waio-lang > a:hover { background: #f5f5f5; color: #121212 !important; }
+:root[data-theme='dark'] .waio-mobile-nav .langs a[aria-current="true"] { background: #f5f5f5; color: #121212 !important; }
+:root[data-theme='dark'] .waio-burger { background: #121212; border-color: #f5f5f5; color: #f5f5f5 !important; }
+:root[data-theme='dark'] .waio-burger span { background: #f5f5f5; }
+:root[data-theme='dark'] .main-header .main-menu ul ul.submenu,
+:root[data-theme='dark'] .theme-bg { background-color: #242424 !important; border: 1px solid #3a3a3a !important; }
+:root[data-theme='dark'] .waio-path-card,
+:root[data-theme='dark'] .waio-fact,
+:root[data-theme='dark'] .waio-partner,
+:root[data-theme='dark'] .waio-faq,
+:root[data-theme='dark'] .waio-choice,
+:root[data-theme='dark'] .flag-grid .single-cases,
+:root[data-theme='dark'] .our-cases-area .row:not(.flag-grid) .single-cases,
+:root[data-theme='dark'] .single-cases .cases-caption,
+:root[data-theme='dark'] .our-cases-area .single-cases .cases-caption,
+:root[data-theme='dark'] .waio-flag-fallback,
+:root[data-theme='dark'] .contact-info,
+:root[data-theme='dark'] .waio-table,
+:root[data-theme='dark'] .card { background: #1c1c1c !important; border-color: #3a3a3a !important; box-shadow: 0 .5rem 1.25rem rgba(0,0,0,.45) !important; }
+:root[data-theme='dark'] .flag-grid .cases-img { background: #242424; }
+:root[data-theme='dark'] .waio-choice:has(input:checked) { background: #262626; border-color: #f5f5f5 !important; box-shadow: 0 0 0 2px #f5f5f5 inset !important; }
+:root[data-theme='dark'] .waio-fact:hover,
+:root[data-theme='dark'] .waio-partner:hover,
+:root[data-theme='dark'] .waio-faq:hover,
+:root[data-theme='dark'] .waio-faq[open],
+:root[data-theme='dark'] .waio-path-card:hover,
+:root[data-theme='dark'] .flag-grid .single-cases:hover,
+:root[data-theme='dark'] .our-cases-area .row:not(.flag-grid) .single-cases:hover { border-color: #f5f5f5 !important; }
+:root[data-theme='dark'] .waio-path-icon,
+:root[data-theme='dark'] .waio-partner-badge,
+:root[data-theme='dark'] .waio-fact-icon { background: #f5f5f5; color: #121212; }
+:root[data-theme='dark'] .waio-fact:hover .waio-fact-icon { background: #121212; color: #f5f5f5; box-shadow: inset 0 0 0 2px #f5f5f5; }
+:root[data-theme='dark'] .waio-partner-join .waio-partner-badge { background: #121212; color: #f5f5f5; border-color: #f5f5f5; }
+:root[data-theme='dark'] .service-area .single-cat:hover .cat-cap h5 a,
+:root[data-theme='dark'] .service-area .single-cat.active .cat-cap h5 a { background: #f5f5f5 !important; color: #121212 !important; }
+:root[data-theme='dark'] .waio-doc th,.waio-doc td,
+:root[data-theme='dark'] .waio-table th,.waio-table td,
+:root[data-theme='dark'] .waio-doc table { border-color: #3a3a3a !important; }
+:root[data-theme='dark'] .waio-doc th,
+:root[data-theme='dark'] .waio-table th { background: #242424 !important; }
+:root[data-theme='dark'] .waio-doc pre,
+:root[data-theme='dark'] .waio-doc code,
+:root[data-theme='dark'] .waio-doc blockquote { background: #1c1c1c; color: #f5f5f5; border-color: #3a3a3a; }
+:root[data-theme='dark'] .waio-doc .waio-lead,
+:root[data-theme='dark'] .waio-doc blockquote { border-left-color: #f5f5f5; }
+:root[data-theme='dark'] .waio-toc ol { border-left-color: #3a3a3a; }
+:root[data-theme='dark'] .waio-toc li a,
+:root[data-theme='dark'] .waio-toc .toc-title { color: #bbb !important; }
+:root[data-theme='dark'] .waio-toc li a:hover { color: #fff !important; border-left-color: #fff; }
+:root[data-theme='dark'] .waio-status,
+:root[data-theme='dark'] .tl-badge { background: #333 !important; color: #f5f5f5 !important; }
+:root[data-theme='dark'] .waio-timeline::before { background: #444; }
+:root[data-theme='dark'] .waio-timeline .tl-dot { background: #121212; border-color: #f5f5f5; }
+:root[data-theme='dark'] .waio-timeline li:last-child .tl-dot,
+:root[data-theme='dark'] .waio-timeline li:hover .tl-dot { background: #f5f5f5; }
+:root[data-theme='dark'] .waio-timeline li:hover .tl-badge { background: #f5f5f5 !important; color: #121212 !important; }
+:root[data-theme='dark'] .waio-form .form-control,
+:root[data-theme='dark'] .waio-form input,
+:root[data-theme='dark'] .waio-form select,
+:root[data-theme='dark'] .waio-form textarea,
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea { background-color: #1c1c1c !important; color: #f5f5f5 !important; border-color: #4a4a4a !important; }
+:root[data-theme='dark'] .waio-form .form-control:focus,
+:root[data-theme='dark'] .waio-form select:focus,
+:root[data-theme='dark'] .waio-form textarea:focus { border-color: #f5f5f5 !important; box-shadow: 0 0 0 3px rgba(245,245,245,.25); }
+:root[data-theme='dark'] .waio-form .req,
+:root[data-theme='dark'] .form-status.is-error { color: #ff8a80 !important; }
+:root[data-theme='dark'] .form-status.is-ok { color: #e5e5e5 !important; }
+:root[data-theme='dark'] .header-btn,
+:root[data-theme='dark'] .boxed-btn,
+:root[data-theme='dark'] .btn,
+:root[data-theme='dark'] .wantToWork-btn { background: #f5f5f5 !important; border-color: #f5f5f5 !important; color: #121212 !important; }
+:root[data-theme='dark'] .header-btn:hover,
+:root[data-theme='dark'] .boxed-btn:hover,
+:root[data-theme='dark'] .btn:hover { background: #cfcfcf !important; border-color: #cfcfcf !important; color: #121212 !important; }
+:root[data-theme='dark'] .skip-link { background: #f5f5f5; color: #121212 !important; }
+:root[data-theme='dark'] .footer-area { border-top: 1px solid #333; }
+:root[data-theme='dark'] .footer-area p,
+:root[data-theme='dark'] .footer-area li,
+:root[data-theme='dark'] .footer-area a,
+:root[data-theme='dark'] .footer-area .footer-tittle ul li a,
+:root[data-theme='dark'] .footer-area h4 { color: #fff !important; }
+:root[data-theme='dark'] .footer-area .footer-tittle ul li a:hover,
+:root[data-theme='dark'] .footer-copy-right p,
+:root[data-theme='dark'] .footer-copy-right a { color: #ccc !important; }
+/* banners and hero stay white-on-photo in both themes */
+:root[data-theme='dark'] .slider-area h1, :root[data-theme='dark'] .slider-area h2, :root[data-theme='dark'] .slider-area p,
+:root[data-theme='dark'] .slider-area2 h1, :root[data-theme='dark'] .slider-area2 h2,
+:root[data-theme='dark'] .slider-area2 .hero-cap .breadcrumb .breadcrumb-item,
+:root[data-theme='dark'] .slider-area2 .hero-cap .breadcrumb .breadcrumb-item a { color: #fff !important; }
+:root[data-theme='dark'] .slider-area, :root[data-theme='dark'] .slider-area2 { background-color: #2a2a2a !important; }
+:root[data-theme='dark'] .hero-btn { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.75) !important; color: #fff !important; }
+:root[data-theme='dark'] .hero-btn:hover { background: #fff !important; color: #191919 !important; }
+
+/* ---- Home: launch eyebrow in the hero + link under the key facts */
+.slider-area .hero__caption .waio-hero-eyebrow { display: inline-block; margin: 0 0 14px; padding: 6px 16px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; color: #fff; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: rgba(0,0,0,.25); }
+.waio-home-more { margin: 10px 0 0; text-align: center; }
+
+/* ---- Home: "Our goal" block next to the map */
+.waio-goal .waio-goal-eyebrow { display: block; margin-bottom: 10px; color: #555; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.waio-goal h2 { margin: 0 0 18px; color: #191919; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; font-weight: 700; }
+:root[data-theme='dark'] .waio-goal h2 { color: #f5f5f5 !important; }
+
+
+/* ===== Mobile menu: compact accordion, logo per theme, readable button ===== */
+.waio-header .waio-logo .logo-dark { display: none; }
+:root[data-theme='dark'] .waio-header .waio-logo .logo-light { display: none; }
+:root[data-theme='dark'] .waio-header .waio-logo .logo-dark { display: block; }
+:root[data-theme='dark'] .waio-header .waio-logo img { filter: none; }
+
+.waio-mobile-nav { padding: 4px 16px 18px; }
+.waio-mobile-nav > nav > ul > li { border-bottom: 1px solid #e8e8e8; }
+.waio-mobile-nav > nav > ul > li > a { padding: 13px 4px; font-weight: 700; }
+.waio-m-group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 13px 4px; font-size: 17px; font-weight: 700; color: #191919; }
+.waio-m-group > summary::-webkit-details-marker { display: none; }
+.waio-m-group > summary::after { content: "+"; font-size: 24px; font-weight: 400; line-height: 1; }
+.waio-m-group[open] > summary::after { content: "\2013"; }
+.waio-m-group > .sub { margin: 0 0 10px 4px; padding: 0 0 0 14px; }
+.waio-mobile-nav .sub a { padding: 8px 4px; font-size: 16px; }
+.waio-m-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 16px; }
+.waio-m-foot .langs { margin: 0; }
+.waio-mobile-nav a.btn { display: inline-block; padding: 12px 26px; margin: 0; font-size: 16px; font-weight: 600; }
+:root[data-theme='dark'] .waio-m-group > summary { color: #f5f5f5; }
+:root[data-theme='dark'] .waio-mobile-nav > nav > ul > li { border-bottom-color: #333; }
+:root[data-theme='dark'] .waio-mobile-nav a.btn { background: #f5f5f5 !important; color: #121212 !important; border-color: #f5f5f5 !important; }
+
+/* ---- Home v2: key-facts strip, pathway steps, news list, flag pills ---- */
+.waio-stats { background: var(--c-primary, #191919); color: var(--c-on-primary, #fff); }
+.waio-stats-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.waio-stats-list li { padding: 26px 16px; text-align: center; border-left: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.waio-stats-list li:first-child { border-left: 0; }
+.waio-stats-list strong { display: block; color: var(--c-on-primary, #fff); font-size: clamp(20px, 2.2vw, 30px); font-weight: 800; line-height: 1.2; }
+.waio-stats-list span { display: block; margin-top: 6px; color: var(--c-on-primary, #fff); font-size: 14px; line-height: 1.4; letter-spacing: .03em; opacity: .85; }
+:root[data-theme='dark'] .waio-stats { background: var(--c-surface-2, #1a1a1a); border-block: 1px solid var(--c-border, #2a2a2a); }
+:root[data-theme='dark'] .waio-stats-list strong { color: var(--c-text, #ededed); }
+:root[data-theme='dark'] .waio-stats-list span { color: var(--c-text-muted, #a3a3a3); opacity: 1; }
+:root[data-theme='dark'] .waio-stats-list li { border-color: var(--c-border, #2a2a2a); }
+@media (max-width: 991px) {
+  .waio-stats-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .waio-stats-list li { border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .waio-stats-list li:nth-child(-n + 2) { border-top: 0; }
+  .waio-stats-list li:last-child { grid-column: 1 / -1; }
+}
+
+.waio-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.waio-step { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 24px 20px; border: 1px solid var(--c-border, #dedede); border-radius: 16px; background: var(--c-surface, #fff); }
+.waio-step-n { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c-primary-soft, #ebebeb); color: var(--c-text, #191919); font-weight: 700; }
+.waio-step h3 { margin: 6px 0 0; color: var(--c-text, #191919); font-size: 20px; font-weight: 800; }
+.waio-step p { margin: 0; color: var(--c-text-muted, #555); font-size: 15px; line-height: 1.55; }
+.waio-step .waio-path-link { margin-top: auto; padding-top: 10px; }
+.waio-step.is-current { border-color: var(--c-primary, #191919); background: var(--c-primary-soft, #ebebeb); box-shadow: inset 0 0 0 1px var(--c-primary, #191919); }
+.waio-step.is-current .waio-step-n { background: var(--c-primary, #191919); color: var(--c-on-primary, #fff); }
+@media (min-width: 1200px) {
+  .waio-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .waio-step:not(:last-child)::after { content: "→"; position: absolute; top: 30px; right: -16px; z-index: 1; width: 14px; color: var(--c-text-muted, #555); font-size: 16px; line-height: 1; }
+}
+
+.waio-subhead { margin: 0 0 18px; color: var(--c-text, #191919); font-size: 20px; font-weight: 800; }
+.waio-news-list { margin: 0; padding: 0; list-style: none; }
+.waio-news-list li { padding: 16px 0; border-top: 1px solid var(--c-border, #dedede); }
+.waio-news-list li:first-child { padding-top: 0; border-top: 0; }
+.waio-news-list time { display: block; color: var(--c-text-muted, #555); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.waio-news-list a { display: block; margin-top: 4px; color: var(--c-text, #191919); font-size: 18px; font-weight: 700; line-height: 1.4; }
+.waio-news-list a:hover { color: var(--c-text, #191919); text-decoration: underline; text-underline-offset: 4px; }
+
+.waio-flags { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 26px; padding: 0; list-style: none; }
+.waio-flags li { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border: 1px solid var(--c-border, #dedede); border-radius: 999px; background: var(--c-surface, #fff); color: var(--c-text, #191919); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.waio-flags img { width: 30px; height: 20px; border-radius: 3px; object-fit: cover; }
+.waio-flags .waio-flag-fallback { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 20px; border-radius: 3px; background: var(--c-primary-soft, #ebebeb); font-size: 11px; font-weight: 700; }
+.waio-founders-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.waio-call-email { margin: 0; font-weight: 700; }
+.waio-call-email a { color: var(--c-text, #191919); text-decoration: underline; text-underline-offset: 4px; }
+.waio-call-email a:hover { color: var(--c-text, #191919); }

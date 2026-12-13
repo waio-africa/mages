@@ -1,0 +1,12 @@
+.vercel
+.venv/
+.env*
+.pytest_cache/
+node_modules/
+**/node_modules/
+judge/judge0.conf
+api/__pycache__/
+**/__pycache__/
+web/dist/
+web/dist-site/
+web/dist-mages/

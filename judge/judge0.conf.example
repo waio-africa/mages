@@ -1,0 +1,30 @@
+# Copy to judge0.conf and replace every CHANGE_ME. Never commit judge0.conf.
+# Full reference: https://github.com/judge0/judge0/blob/v1.13.1/judge0.conf
+
+# ── Access: Mages sends this token as X-Auth-Token (Vercel env JUDGE0_AUTH_TOKEN) ──
+AUTHN_HEADER=X-Auth-Token
+AUTHN_TOKEN=CHANGE_ME_long_random_token
+
+# ── Limits (olympiad practice) ──
+CPU_TIME_LIMIT=2
+MAX_CPU_TIME_LIMIT=10
+WALL_TIME_LIMIT=10
+MAX_WALL_TIME_LIMIT=30
+MEMORY_LIMIT=262144
+MAX_MEMORY_LIMIT=524288
+MAX_PROCESSES_AND_OR_THREADS=60
+ENABLE_NETWORK=false
+MAX_QUEUE_SIZE=2000
+ENABLE_BATCHED_SUBMISSIONS=true
+MAX_SUBMISSION_BATCH_SIZE=100
+
+# ── Internal services ──
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_PASSWORD=CHANGE_ME_redis_password
+
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=CHANGE_ME_postgres_password

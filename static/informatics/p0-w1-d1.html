@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module — Les Fonctions / Module — Functions</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+    :root { --ink:#0e0b1a;--parchment:#f7f2e8;--deep:#1a1040;--purple:#6c3fc5;--violet:#9b5de5;--gold:#f9c846;--teal:#00c9b1;--pink:#ff6b9d;--glow:rgba(155,93,229,.35);--card-bg:rgba(26,16,64,.82);--code-bg:#0d0a1a; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Nunito',sans-serif;background:var(--deep);color:var(--parchment);min-height:100vh;overflow-x:hidden;}
+    body.lang-en .fr{display:none!important;} body.lang-fr .en{display:none!important;}
+    .lang-toggle{position:fixed;top:20px;right:20px;z-index:1000;background:rgba(26,16,64,.75);border:1px solid rgba(155,93,229,.4);padding:.6rem 1.2rem;border-radius:99px;color:var(--parchment);font-weight:700;font-size:.9rem;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.4),0 0 10px var(--glow);transition:all .3s;}
+    .lang-toggle:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(249,200,70,.4);transform:scale(1.05);}
+    .dash-toggle{position:fixed;top:20px;left:20px;z-index:1000;background:rgba(26,16,64,.75);border:1px solid rgba(0,201,177,.4);padding:.6rem 1.2rem;border-radius:99px;color:var(--teal);font-weight:700;font-size:.9rem;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.4);transition:all .3s;}
+    .dash-toggle:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(249,200,70,.4);transform:scale(1.05);color:var(--gold);}
+    #stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    #progress-wrap{position:fixed;top:0;left:0;right:0;height:4px;z-index:100;background:rgba(255,255,255,.08);}
+    #progress-bar{height:100%;background:linear-gradient(90deg,var(--violet),var(--teal));width:0%;transition:width .5s;box-shadow:0 0 10px var(--teal);}
+    header{position:relative;z-index:10;text-align:center;padding:4rem 1rem 2rem;background:linear-gradient(180deg,#07041a 0%,transparent 100%);}
+    .phase-badge{display:inline-block;background:var(--purple);color:#fff;font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.35rem 1rem;border-radius:99px;margin-bottom:1rem;}
+    header h1{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.8rem,5vw,3.2rem);background:linear-gradient(135deg,var(--gold) 0%,var(--violet) 60%,var(--teal) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;margin-bottom:.75rem;}
+    header p.subtitle{font-size:1.1rem;color:rgba(247,242,232,.7);max-width:560px;margin:0 auto 1.5rem;}
+    main{position:relative;z-index:5;max-width:860px;margin:0 auto;padding:0 1.25rem 5rem;}
+    .lesson-section{background:var(--card-bg);border:1px solid rgba(155,93,229,.25);border-radius:20px;padding:2rem 2.25rem;margin-bottom:2rem;backdrop-filter:blur(12px);box-shadow:0 8px 40px rgba(0,0,0,.45);display:none;}
+    .lesson-section.visible{display:block;animation:fadeSlide .5s ease;}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+    .section-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;}
+    .section-icon{width:52px;height:52px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;}
+    .icon-purple{background:rgba(108,63,197,.35);border:1px solid rgba(108,63,197,.5);}
+    .icon-teal{background:rgba(0,201,177,.2);border:1px solid rgba(0,201,177,.4);}
+    .icon-gold{background:rgba(249,200,70,.18);border:1px solid rgba(249,200,70,.4);}
+    .section-title{font-family:'Cinzel Decorative',cursive;font-size:1.05rem;color:var(--gold);line-height:1.3;}
+    .section-subtitle{font-size:.85rem;color:rgba(247,242,232,.55);margin-top:.2rem;}
+    .lesson-section p,.lesson-section li{font-size:1rem;line-height:1.75;color:rgba(247,242,232,.88);}
+    .lesson-section ul,.lesson-section ol{padding-left:1.5rem;margin-top:.5rem;margin-bottom:1rem;}
+    .lesson-section li{margin-bottom:.4rem;}
+    .spell-box{background:rgba(155,93,229,.15);border-left:4px solid var(--violet);border-radius:8px;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.95rem;}
+    .spell-box strong{color:var(--gold);}
+    .code-block{background:var(--code-bg);border:1px solid rgba(155,93,229,.3);border-radius:12px;padding:1.25rem;margin:1.25rem 0;font-family:'Source Code Pro',monospace;font-size:.92rem;overflow-x:auto;}
+    .code-block .comment{color:#6a9955;} .code-block .command{color:var(--teal);font-weight:600;}
+    .code-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.75rem;font-weight:700;}
+    .diagram{background:rgba(0,0,0,.35);border:1px dashed rgba(155,93,229,.4);border-radius:14px;padding:1.5rem;margin:1.25rem 0;text-align:center;}
+    .diagram-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);margin-bottom:1rem;font-weight:700;}
+    .setup-steps{counter-reset:step;list-style:none;padding:0;}
+    .setup-steps li{background:rgba(255,255,255,.04);border:1px solid rgba(0,201,177,.3);border-radius:12px;padding:1rem 1rem 1rem 3.5rem;margin-bottom:1rem;position:relative;}
+    .setup-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:1rem;top:50%;transform:translateY(-50%);background:var(--teal);color:var(--ink);font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+    .quiz-block{background:rgba(249,200,70,.06);border:1px solid rgba(249,200,70,.3);border-radius:16px;padding:1.5rem;margin-top:1.75rem;}
+    .quiz-block h3{font-size:1rem;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+    .options{display:flex;flex-direction:column;gap:.6rem;}
+    .opt-btn{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;color:var(--parchment);font-size:.95rem;font-weight:600;padding:.75rem 1.1rem;cursor:pointer;text-align:left;transition:background .2s,border-color .2s,transform .15s;}
+    .opt-btn:hover:not(:disabled){background:rgba(155,93,229,.25);border-color:var(--violet);transform:translateX(4px);}
+    .opt-btn.correct{background:rgba(0,201,177,.25);border-color:var(--teal);} .opt-btn.wrong{background:rgba(255,107,157,.18);border-color:var(--pink);} .opt-btn:disabled{cursor:default;}
+    .feedback{margin-top:.9rem;border-radius:10px;padding:.8rem 1rem;font-size:.92rem;font-weight:600;display:none;}
+    .feedback.show{display:block;animation:fadeSlide .35s ease;}
+    .feedback.ok{background:rgba(0,201,177,.18);color:var(--teal);} .feedback.err{background:rgba(255,107,157,.15);color:var(--pink);}
+    .next-btn{display:none;margin-top:1.5rem;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:800;padding:.85rem 2rem;cursor:pointer;box-shadow:0 0 22px var(--glow);transition:transform .2s,box-shadow .2s;}
+    .next-btn.show{display:inline-flex;align-items:center;gap:.5rem;animation:fadeSlide .4s ease;}
+    .next-btn:hover{transform:translateY(-2px);box-shadow:0 0 32px var(--glow);}
+    .task-list{list-style:none;padding:0;}
+    .task-list li{background:rgba(255,255,255,.05);border:1px solid rgba(0,201,177,.3);border-radius:10px;padding:1rem;margin-bottom:1rem;display:flex;gap:1rem;align-items:flex-start;}
+    .task-num{background:var(--teal);color:var(--ink);font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .kbd{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:.15rem .5rem;font-family:'Source Code Pro',monospace;font-size:.85rem;color:var(--teal);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+
+    /* Widget: pass by value vs reference */
+    .pbv-stage{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+    .pbv-box{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:1rem 1.4rem;min-width:130px;transition:all .3s;}
+    .pbv-box .pbv-label{font-size:.75rem;color:rgba(247,242,232,.6);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem;}
+    .pbv-box .pbv-val{font-family:'Source Code Pro',monospace;font-size:1.6rem;font-weight:700;color:var(--gold);}
+    .pbv-box.flash{border-color:var(--teal);box-shadow:0 0 20px var(--teal);}
+    .pbv-btn-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;}
+    .pbv-btn{background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;border:none;border-radius:10px;padding:.6rem 1.1rem;font-weight:700;font-size:.88rem;cursor:pointer;}
+    .pbv-btn:hover{filter:brightness(1.15);}
+    #pbv-log{margin-top:1rem;font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--teal);min-height:1.4rem;}
+
+    @media (max-width:580px){.lesson-section{padding:1.4rem 1.1rem;}header h1{font-size:1.5rem;}.lang-toggle{top:10px;right:10px;padding:.4rem .8rem;font-size:.8rem;}.dash-toggle{top:10px;left:10px;padding:.4rem .8rem;font-size:.8rem;}header{padding:5.5rem 1rem 1.5rem;}.task-list li{flex-direction:column;align-items:center;text-align:center;gap:.5rem;}.pbv-stage{gap:1.2rem;}}
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge"><span class="fr">🧩 Module · Structures de Contrôle</span><span class="en">🧩 Module · Control Structures</span></div>
+    <h1><span class="fr">Les Fonctions</span><span class="en">Functions</span></h1>
+    <p class="subtitle"><span class="fr">Découpe ton code en blocs réutilisables, et comprends enfin la différence entre passer une copie et passer l'original.</span><span class="en">Break your code into reusable blocks, and finally understand the difference between passing a copy and passing the original.</span></p>
+  </header>
+
+  <main>
+    <!-- Section 1: Functional Architecture -->
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🔧</div>
+        <div>
+          <div class="section-title"><span class="fr">I. Valeur ou Référence ?</span><span class="en">I. Value or Reference?</span></div>
+          <div class="section-subtitle"><span class="fr">Portée des paramètres · Pass-by-value vs Pass-by-reference (&)</span><span class="en">Parameter scoping · Pass-by-value vs Pass-by-reference (&)</span></div>
+        </div>
+      </div>
+
+      <p class="fr">Quand tu passes une variable à une fonction, C++ te laisse choisir : <strong>par valeur</strong> (une copie est créée, l'original ne bouge jamais) ou <strong>par référence</strong> avec <code class="kbd">&</code> (la fonction touche directement l'original).</p>
+      <p class="en">When you pass a variable to a function, C++ lets you choose: <strong>by value</strong> (a copy is made, the original never moves) or <strong>by reference</strong> with <code class="kbd">&</code> (the function touches the original directly).</p>
+
+      <div class="diagram">
+        <div class="diagram-title"><span class="fr">🔬 Expérience live : incrémente x de deux façons</span><span class="en">🔬 Live experiment: increment x two ways</span></div>
+        <div class="pbv-stage">
+          <div class="pbv-box" id="pbv-original"><div class="pbv-label"><span class="fr">variable x (originale)</span><span class="en">x (original variable)</span></div><div class="pbv-val" id="pbv-original-val">10</div></div>
+          <div class="pbv-box" id="pbv-copy"><div class="pbv-label"><span class="fr">copie locale (si valeur)</span><span class="en">local copy (if by value)</span></div><div class="pbv-val" id="pbv-copy-val">—</div></div>
+        </div>
+        <div class="pbv-btn-row">
+          <button class="pbv-btn" onclick="callByValue()"><span class="fr">Appeler incremente(x) — par valeur</span><span class="en">Call increment(x) — by value</span></button>
+          <button class="pbv-btn" onclick="callByRef()"><span class="fr">Appeler incremente(&x) — par référence</span><span class="en">Call increment(&x) — by reference</span></button>
+          <button class="pbv-btn" style="background:rgba(255,255,255,.1);" onclick="resetPBV()"><span class="fr">↺ Réinitialiser</span><span class="en">↺ Reset</span></button>
+        </div>
+        <div id="pbv-log"></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">valeur_vs_reference.cpp</div>
+        <span class="command">void</span> incrementeValeur(<span class="command">int</span> n) { n++; } <span class="comment">// n est une COPIE, x ne change pas</span><br>
+        <span class="command">void</span> incrementeRef(<span class="command">int</span> &n) { n++; }    <span class="comment">// n EST x, x change vraiment</span><br>
+        <br>
+        <span class="command">int</span> main() {<br>
+        &nbsp;&nbsp;<span class="command">int</span> x = 10;<br>
+        &nbsp;&nbsp;incrementeValeur(x);  <span class="comment">// x vaut toujours 10</span><br>
+        &nbsp;&nbsp;incrementeRef(x);     <span class="comment">// x vaut maintenant 11</span><br>
+        }
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>💡 Quand utiliser <code class="kbd">&</code> ?</strong> Quand tu veux modifier la variable d'origine (ex : trier un tableau, remplir un résultat), ou éviter de copier un gros objet (comme un <code class="kbd">vector</code> énorme) pour gagner en vitesse.</span>
+        <span class="en"><strong>💡 When to use <code class="kbd">&</code>?</strong> When you want to modify the original variable (e.g. sort an array, fill a result), or avoid copying a large object (like a huge <code class="kbd">vector</code>) for speed.</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 1</span><span class="en">Practical Trial 1</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;"><span class="fr">Tu veux écrire une fonction <code class="kbd">doubler(...)</code> qui multiplie par 2 la variable passée par l'appelant, directement. Quelle signature choisir ?</span><span class="en">You want a function <code class="kbd">doubler(...)</code> that doubles the caller's variable directly. Which signature?</span></p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)"><span class="fr">A. <code class="kbd">void doubler(int n)</code></span><span class="en">A. <code class="kbd">void doubler(int n)</code></span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)"><span class="fr">B. <code class="kbd">void doubler(int &n)</code></span><span class="en">B. <code class="kbd">void doubler(int &n)</code></span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)"><span class="fr">C. Impossible de modifier une variable depuis une fonction</span><span class="en">C. It's impossible to modify a variable from a function</span></button>
+        </div>
+        <div class="feedback ok" id="fb-quiz-1-ok"><span class="fr">🏆 Exact ! <code class="kbd">&n</code> fait de n un alias de la variable de l'appelant — la modifier modifie l'original.</span><span class="en">🏆 Exactly! <code class="kbd">&n</code> makes n an alias of the caller's variable — modifying it modifies the original.</span></div>
+        <div class="feedback err" id="fb-quiz-1-err"><span class="fr">🌀 Non ! (A) copie n, l'original ne bouge pas. (C) est faux : le <code class="kbd">&</code> permet exactement ça. La bonne réponse est (B).</span><span class="en">🌀 No! (A) copies n, the original doesn't move. (C) is false: <code class="kbd">&</code> allows exactly that. The correct answer is (B).</span></div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)"><span class="fr">Organiser son Atelier ✦</span><span class="en">Organize the Workshop ✦</span></button>
+      </div>
+    </div>
+
+    <!-- Section 2: Modular Design -->
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🗃️</div>
+        <div>
+          <div class="section-title"><span class="fr">II. Organisation Modulaire</span><span class="en">II. Modular Organization</span></div>
+          <div class="section-subtitle"><span class="fr">Découper son code en fonctions · Organiser son espace de travail</span><span class="en">Splitting code into functions · Organizing your workspace</span></div>
+        </div>
+      </div>
+
+      <p class="fr">Un <code class="kbd">main()</code> de 200 lignes est illisible et impossible à déboguer. La solution : découper en petites fonctions, chacune avec un rôle précis — <strong>conception modulaire</strong>.</p>
+      <p class="en">A 200-line <code class="kbd">main()</code> is unreadable and impossible to debug. The fix: split into small functions, each with one clear role — <strong>modular design</strong>.</p>
+
+      <div class="code-block">
+        <div class="code-title">structure_modulaire.cpp</div>
+        <span class="command">bool</span> estValide(<span class="command">int</span> x, <span class="command">int</span> y) { <span class="comment">/* ... */</span> }<br>
+        <span class="command">int</span> calculerScore(<span class="command">vector&lt;int&gt;</span>& tab) { <span class="comment">/* ... */</span> }<br>
+        <span class="command">void</span> afficherResultat(<span class="command">int</span> score) { <span class="comment">/* ... */</span> }<br>
+        <br>
+        <span class="command">int</span> main() {<br>
+        &nbsp;&nbsp;<span class="comment">// le main() lit juste, appelle les fonctions, affiche</span><br>
+        &nbsp;&nbsp;<span class="command">int</span> score = calculerScore(tab);<br>
+        &nbsp;&nbsp;afficherResultat(score);<br>
+        }
+      </div>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🧙‍♂️ Bonus organisation :</strong> garde un fichier <em>template.cpp</em> favori (bookmark) que tu dupliques pour chaque exercice — includes, fast I/O, et un <code class="kbd">main()</code> vide déjà prêts.</span>
+        <span class="en"><strong>🧙‍♂️ Organization bonus:</strong> keep a favorite (bookmarked) <em>template.cpp</em> file that you duplicate for every exercise — includes, fast I/O, and an empty <code class="kbd">main()</code> already set up.</span>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3><span>🛡️</span><span class="fr">Épreuve Pratique 2</span><span class="en">Practical Trial 2</span></h3>
+        <p style="margin-bottom:1rem; font-size:0.95rem;"><span class="fr">Pourquoi découper son code en plusieurs petites fonctions plutôt que de tout mettre dans <code class="kbd">main()</code> ?</span><span class="en">Why split code into several small functions instead of putting it all in <code class="kbd">main()</code>?</span></p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)"><span class="fr">A. Ça rend le programme plus lent à l'exécution</span><span class="en">A. It makes the program run slower</span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)"><span class="fr">B. C'est plus lisible, plus facile à tester et à déboguer</span><span class="en">B. It's more readable, easier to test and debug</span></button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)"><span class="fr">C. Le compilateur C++ l'exige obligatoirement</span><span class="en">C. The C++ compiler strictly requires it</span></button>
+        </div>
+        <div class="feedback ok" id="fb-quiz-2-ok"><span class="fr">🏆 Bravo ! Chaque fonction devient une brique testable indépendamment — un bug se traque bien plus vite.</span><span class="en">🏆 Bravo! Each function becomes an independently testable brick — a bug is tracked down much faster.</span></div>
+        <div class="feedback err" id="fb-quiz-2-err"><span class="fr">🌀 Pas tout à fait ! Le découpage n'affecte quasi pas la vitesse et n'est pas obligatoire — c'est un choix de lisibilité et de robustesse.</span><span class="en">🌀 Not quite! Splitting barely affects speed and isn't mandatory — it's a choice for readability and robustness.</span></div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)"><span class="fr">Débloquer le Grimoire ✦</span><span class="en">Unlock the Grimoire ✦</span></button>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio -->
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📂</div>
+        <div><div class="section-title"><span class="fr">III. Le Grimoire Portfolio</span><span class="en">III. The Portfolio Grimoire</span></div><div class="section-subtitle"><span class="fr">Missions pratiques sur les fonctions</span><span class="en">Practical missions on functions</span></div></div>
+      </div>
+      <p class="fr">Ouvre un document <strong>"Portfolio_Functions_TonNom"</strong> et complète ces missions :</p>
+      <p class="en">Open a document <strong>"Portfolio_Functions_YourName"</strong> and complete these missions:</p>
+      <ul class="task-list">
+        <li><div class="task-num">1</div><div><span class="fr"><strong>Par valeur vs référence :</strong> Écris deux fonctions <code class="kbd">echangeValeur</code> et <code class="kbd">echangeRef</code> qui tentent d'échanger deux entiers. Montre que seule la seconde fonctionne.</span><span class="en"><strong>Value vs reference:</strong> Write two functions <code class="kbd">swapValue</code> and <code class="kbd">swapRef</code> that try to swap two integers. Show that only the second one works.</span></div></li>
+        <li><div class="task-num">2</div><div><span class="fr"><strong>Découpage :</strong> Prends un programme "tout dans main()" et découpe-le en au moins 3 fonctions avec des rôles clairs.</span><span class="en"><strong>Splitting:</strong> Take an "everything in main()" program and split it into at least 3 functions with clear roles.</span></div></li>
+        <li><div class="task-num">3</div><div><span class="fr"><strong>Template perso :</strong> Crée ton fichier <em>template.cpp</em> réutilisable (includes + fast I/O + main vide). Capture-le.</span><span class="en"><strong>Personal template:</strong> Create your reusable <em>template.cpp</em> file (includes + fast I/O + empty main). Screenshot it.</span></div></li>
+        <li><div class="task-num">4</div><div><span class="fr"><strong>Explication à un enfant de 10 ans :</strong> Explique la différence entre valeur et référence comme entre "une photo de ton jouet" et "ton jouet lui-même".</span><span class="en"><strong>Explain to a 10-year-old:</strong> Explain value vs reference like "a photo of your toy" versus "your actual toy".</span></div></li>
+      </ul>
+      <p style="text-align:center; margin-top: 2rem;"><button class="next-btn show" style="margin:0;" onclick="completeLesson()"><span class="fr">Valider ce Module 🎓</span><span class="en">Validate this Module 🎓</span></button></p>
+    </div>
+
+    <div id="completion" style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;"><span class="fr">Félicitations, Architecte de Fonctions !</span><span class="en">Congratulations, Function Architect!</span></h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;"><span class="fr">Tu sais maintenant découper ton code et choisir consciemment entre valeur et référence — une compétence essentielle pour tout le reste !</span><span class="en">You now know how to split your code and consciously choose between value and reference — an essential skill for everything else!</span></p>
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;"><span class="fr">Retourner au Tableau de Bord 🔮</span><span class="en">Return to Dashboard 🔮</span></a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars'); const ctx = canvas.getContext('2d'); let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() { resize(); stars = Array.from({ length: 160 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.6 + 0.3, a: Math.random(), speed: Math.random() * 0.003 + 0.001 })); }
+      function draw() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => { s.a += s.speed; const alpha = 0.3 + 0.5 * Math.abs(Math.sin(s.a)); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill(); }); requestAnimationFrame(draw); }
+      window.addEventListener('resize', init); init(); draw();
+    })();
+
+    function toggleLanguage() {
+      const body = document.body; const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) { body.classList.remove('lang-fr'); body.classList.add('lang-en'); btn.innerHTML = '🌐 <b>EN</b> / FR'; }
+      else { body.classList.remove('lang-en'); body.classList.add('lang-fr'); btn.innerHTML = '🌐 EN / <b>FR</b>'; }
+    }
+
+    // --- Widget: pass by value vs reference ---
+    let pbvX = 10;
+    function refreshPBV() { document.getElementById('pbv-original-val').textContent = pbvX; }
+    function callByValue() {
+      const copy = pbvX + 1;
+      const copyBox = document.getElementById('pbv-copy'); const origBox = document.getElementById('pbv-original');
+      document.getElementById('pbv-copy-val').textContent = copy;
+      copyBox.classList.add('flash'); origBox.classList.remove('flash');
+      setTimeout(() => copyBox.classList.remove('flash'), 700);
+      const log = document.getElementById('pbv-log');
+      log.innerHTML = `<span class="fr">incrementeValeur(x) → la copie devient ${copy}, mais x reste ${pbvX} (inchangé)</span><span class="en">incrementValue(x) → the copy becomes ${copy}, but x stays ${pbvX} (unchanged)</span>`;
+    }
+    function callByRef() {
+      pbvX = pbvX + 1;
+      const origBox = document.getElementById('pbv-original'); const copyBox = document.getElementById('pbv-copy');
+      refreshPBV();
+      origBox.classList.add('flash'); copyBox.classList.remove('flash');
+      setTimeout(() => origBox.classList.remove('flash'), 700);
+      const log = document.getElementById('pbv-log');
+      log.innerHTML = `<span class="fr">incrementeRef(&x) → x est modifié DIRECTEMENT, x vaut maintenant ${pbvX}</span><span class="en">incrementRef(&x) → x is modified DIRECTLY, x is now ${pbvX}</span>`;
+    }
+    function resetPBV() {
+      pbvX = 10; refreshPBV();
+      document.getElementById('pbv-copy-val').textContent = '—';
+      document.getElementById('pbv-log').textContent = '';
+      document.getElementById('pbv-original').classList.remove('flash');
+      document.getElementById('pbv-copy').classList.remove('flash');
+    }
+
+    let sectionCount = 3; let sectionsUnlocked = 1; let quizFailCounter = 0;
+    const urlParams = new URLSearchParams(window.location.search); const lessonMode = urlParams.get('mode');
+    function reportActivityState(currentStatus, isFailureEvent) {
+      if (lessonMode === 'review') return;
+      const payload = { student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice', track: localStorage.getItem('mage_track') || 'informatics', phase: 0, week: 1, day: 1, status: currentStatus, record_fail: isFailureEvent };
+      fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(res => res.json()).then(data => console.log('⚡ Progress:', data)).catch(err => console.error('🌀 Failed:', err));
+    }
+    function reportTelemetryToParent(eventType, detailData) { if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'olympiad-lesson-frame', type: eventType, lessonId: 'module-functions', detail: detailData }, '*'); }
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId); const btns = block.querySelectorAll('.opt-btn'); btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      const okEl = document.getElementById('fb-' + quizId + '-ok'); const errEl = document.getElementById('fb-' + quizId + '-err');
+      if (correct) { okEl.classList.add('show', 'ok'); const nextBtn = document.getElementById('next-' + quizId.replace('quiz-', '')); if (nextBtn) nextBtn.classList.add('show'); reportActivityState('in_progress', false); reportTelemetryToParent('QUIZ_SUCCESS', { quizId }); }
+      else { errEl.classList.add('show', 'err'); quizFailCounter++; reportActivityState('in_progress', true); reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter }); setTimeout(() => { btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); }); errEl.classList.remove('show'); }, 1800); }
+    }
+    function showSection(n) { if (n > sectionCount) { completeLesson(); return; } const sec = document.getElementById('sec-' + n); if (sec) { sec.classList.add('visible'); sectionsUnlocked = Math.max(sectionsUnlocked, n); updateProgress(); setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); } }
+    function completeLesson() { updateProgress(true); const el = document.getElementById('completion'); el.style.display = 'block'; el.classList.add('show'); reportActivityState('completed', false); reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter }); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); }
+    function updateProgress(done) { const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100); document.getElementById('progress-bar').style.width = pct + '%'; }
+    if (lessonMode === 'review') { const banner = document.createElement('div'); banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;'; banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.'; document.body.prepend(banner); }
+    if (lessonMode !== 'review') reportActivityState('in_progress', false);
+    updateProgress();
+  </script>
+</body>
+</html>

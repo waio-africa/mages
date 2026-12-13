@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jour 0 — L'Éveil du Mage / Day 0 — The Mage's Awakening</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600&display=swap');
+
+    :root {
+      --ink: #0e0b1a;
+      --parchment: #f7f2e8;
+      --deep: #1a1040;
+      --purple: #6c3fc5;
+      --violet: #9b5de5;
+      --gold: #f9c846;
+      --teal: #00c9b1;
+      --pink: #ff6b9d;
+      --glow: rgba(155, 93, 229, 0.35);
+      --card-bg: rgba(26, 16, 64, 0.82);
+      --glass: rgba(255, 255, 255, 0.06);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--deep);
+      color: var(--parchment);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Translation Mechanism ── */
+    body.lang-en .fr {
+      display: none !important;
+    }
+
+    body.lang-fr .en {
+      display: none !important;
+    }
+
+    /* ── Language Floating Toggle ── */
+    .lang-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(155, 93, 229, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 10px var(--glow);
+      transition: all 0.3s ease;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+    }
+
+    /* ── Starfield ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      background: linear-gradient(180deg, #07041a 0%, transparent 100%);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .35rem 1rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--violet) 60%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-bottom: .75rem;
+    }
+
+    header p.subtitle {
+      font-size: 1.1rem;
+      color: rgba(247, 242, 232, .7);
+      max-width: 560px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* ── Layout ── */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.25rem 5rem;
+    }
+
+    /* ── Section cards ── */
+    .lesson-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(155, 93, 229, .25);
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+      display: none;
+    }
+
+    .lesson-section.visible {
+      display: block;
+      animation: fadeSlide .5s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .icon-purple {
+      background: rgba(108, 63, 197, .35);
+      border: 1px solid rgba(108, 63, 197, .5);
+    }
+
+    .icon-teal {
+      background: rgba(0, 201, 177, .2);
+      border: 1px solid rgba(0, 201, 177, .4);
+    }
+
+    .icon-pink {
+      background: rgba(255, 107, 157, .2);
+      border: 1px solid rgba(255, 107, 157, .4);
+    }
+
+    .icon-gold {
+      background: rgba(249, 200, 70, .18);
+      border: 1px solid rgba(249, 200, 70, .4);
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      font-size: .85rem;
+      color: rgba(247, 242, 232, .55);
+      margin-top: .2rem;
+    }
+
+    .lesson-section p,
+    .lesson-section li {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba(247, 242, 232, .88);
+    }
+
+    .lesson-section ul,
+    .lesson-section ol {
+      padding-left: 1.5rem;
+      margin-top: .5rem;
+      margin-bottom: 1rem;
+    }
+
+    .lesson-section li {
+      margin-bottom: .4rem;
+    }
+
+    /* ── Spell-highlight box ── */
+    .spell-box {
+      background: rgba(155, 93, 229, .15);
+      border-left: 4px solid var(--violet);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: .95rem;
+    }
+
+    .spell-box strong {
+      color: var(--gold);
+    }
+
+    /* ── Diagram / Visual ── */
+    .diagram {
+      background: rgba(0, 0, 0, .35);
+      border: 1px dashed rgba(155, 93, 229, .4);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+      text-align: center;
+    }
+
+    .diagram-title {
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--teal);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .pipe-node {
+      border-radius: 12px;
+      padding: .6rem 1.1rem;
+      font-weight: 700;
+      font-size: .9rem;
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .pipeline .pipe-arrow {
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+
+    /* GUI vs CLI table */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      margin-top: .75rem;
+    }
+
+    .compare-table th {
+      background: rgba(155, 93, 229, .3);
+      padding: .6rem 1rem;
+      text-align: left;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--teal);
+    }
+
+    .compare-table th:first-child {
+      border-radius: 8px 0 0 8px;
+    }
+
+    .compare-table th:last-child {
+      border-radius: 0 8px 8px 0;
+    }
+
+    .compare-table td {
+      background: rgba(255, 255, 255, .04);
+      padding: .65rem 1rem;
+      font-size: .9rem;
+      border-top: 1px solid rgba(255, 255, 255, .05);
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+    }
+
+    .compare-table td:first-child {
+      border-left: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 8px 0 0 8px;
+    }
+
+    .compare-table td:last-child {
+      border-right: 1px solid rgba(255, 255, 255, .05);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .compare-table tr:hover td {
+      background: rgba(155, 93, 229, .12);
+    }
+
+    /* ── Portfolio tasks ── */
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .task-list li {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(0, 201, 177, .3);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .task-num {
+      background: var(--teal);
+      color: var(--ink);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Quiz ── */
+    .quiz-block {
+      background: rgba(249, 200, 70, .06);
+      border: 1px solid rgba(249, 200, 70, .3);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.75rem;
+    }
+
+    .quiz-block h3 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    .opt-btn {
+      background: rgba(255, 255, 255, .05);
+      border: 1.5px solid rgba(255, 255, 255, .15);
+      border-radius: 10px;
+      color: var(--parchment);
+      font-family: 'Nunito', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      padding: .75rem 1.1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background .2s, border-color .2s, transform .15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(155, 93, 229, .25);
+      border-color: var(--violet);
+      transform: translateX(4px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(0, 201, 177, .25);
+      border-color: var(--teal);
+    }
+
+    .opt-btn.wrong {
+      background: rgba(255, 107, 157, .18);
+      border-color: var(--pink);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: .9rem;
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-size: .92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+      animation: fadeSlide .35s ease;
+    }
+
+    .feedback.ok {
+      background: rgba(0, 201, 177, .18);
+      color: var(--teal);
+    }
+
+    .feedback.err {
+      background: rgba(255, 107, 157, .15);
+      color: var(--pink);
+    }
+
+    /* ── Next button ── */
+    .next-btn {
+      display: none;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: .85rem 2rem;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--glow);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      animation: fadeSlide .4s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px var(--glow);
+    }
+
+    /* ── Progress bar ── */
+    #progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      z-index: 100;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--teal));
+      width: 0%;
+      transition: width .5s ease;
+      box-shadow: 0 0 10px var(--teal);
+    }
+
+    @media (max-width: 580px) {
+      .lesson-section {
+        padding: 1.4rem 1.1rem;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .pipeline {
+        flex-direction: column;
+      }
+
+      .pipeline .pipe-arrow {
+        transform: rotate(90deg);
+      }
+
+      .lang-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* ── Dashboard Floating Button ── */
+    .dash-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: rgba(26, 16, 64, 0.75);
+      border: 1px solid rgba(0, 201, 177, 0.4);
+      padding: 0.6rem 1.2rem;
+      border-radius: 99px;
+      color: var(--teal);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .dash-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(249, 200, 70, 0.4);
+      transform: scale(1.05);
+      color: var(--gold);
+    }
+
+    @media (max-width: 580px) {
+
+      /* Existing code inside this block stays... */
+      .lesson-section {
+        padding: 1.4rem 1.1rem;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .pipeline {
+        flex-direction: column;
+      }
+
+      .pipeline .pipe-arrow {
+        transform: rotate(90deg);
+      }
+
+      /* NEW RULES TO ADD FOR FULL OPTIMIZATION: */
+
+      /* 1. Prevent overlapping top utility toggles with standard headers */
+      .lang-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .dash-toggle {
+        top: 10px;
+        left: 10px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      header {
+        padding: 5.5rem 1rem 1.5rem;
+        /* Pad top to push titles safe from floating elements */
+      }
+
+      /* 2. Responsive Table adaptation (Forces individual cell cards instead of horizontal rows) */
+      .compare-table,
+      .compare-table thead,
+      .compare-table tbody,
+      .compare-table th,
+      .compare-table td,
+      .compare-table tr {
+        display: block;
+        width: 100%;
+      }
+
+      .compare-table thead {
+        display: none;
+        /* Hide standard structural headers */
+      }
+
+      .compare-table tr {
+        margin-bottom: 1rem;
+        border: 1px solid rgba(155, 93, 229, 0.2);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .compare-table td {
+        text-align: left;
+        padding: 0.5rem 0.75rem;
+        border: none !important;
+      }
+
+      /* Optional: If needed, you can use dataset attributes to inject responsive labels here */
+
+      /* 3. Stack task lists beautifully */
+      .task-list li {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="lang-fr">
+  <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">🌐 EN / <b>FR</b></button>
+  <a class="dash-toggle" href="/">🏰 <span class="fr">Tableau de Bord</span><span class="en">Dashboard</span></a>
+  <div id="progress-wrap">
+    <div id="progress-bar"></div>
+  </div>
+  <canvas id="stars"></canvas>
+
+  <header>
+    <div class="phase-badge">
+      <span class="fr">⚗️ Phase 0 · Semaine 0 · Jour 0</span>
+      <span class="en">⚗️ Phase 0 · Week 0 · Day 0</span>
+    </div>
+    <h1>
+      <span class="fr">L'Éveil du Mage</span>
+      <span class="en">The Mage's Awakening</span>
+    </h1>
+    <p class="subtitle">
+      <span class="fr">Bienvenue aux futurs mages du Mali ! Aujourd'hui, nous préparons l'atelier et découvrons
+        comment pensent les machines.</span>
+      <span class="en">Welcome, future mages of Mali! Today, we prepare our workshop and discover how machines
+        think.</span>
+    </p>
+  </header>
+
+  <main>
+    <div class="lesson-section visible" id="sec-1">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🛠️</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">I. Pratique du Système : La Forge de l'Atelier</span>
+            <span class="en">I. System Practice: The Workshop's Forge</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Installation WSL & Ubuntu · Profil UNIX · Mot de passe aveugle</span>
+            <span class="en">WSL & Ubuntu Installation · UNIX Profile Config · Blind Password Management</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Pour écrire des sorts puissants comme ceux du Noyau Linux, un mage ne peut pas utiliser des outils
+        ordinaires. Il lui faut un <strong>Atelier Magique</strong>. C'est ici qu'intervient <strong>Linux</strong>, et
+        plus précisément <strong>Ubuntu</strong>, installé directement dans ton ordinateur Windows grâce à une magie
+        appelée <strong>WSL</strong> (Windows Subsystem for Linux).</p>
+      <p class="en">To write powerful spells like those of the Linux Kernel, a mage cannot use ordinary tools. You need
+        a <strong>Magical Workshop</strong>. This is where <strong>Linux</strong> comes in, specifically
+        <strong>Ubuntu</strong>, installed directly inside your Windows computer using a magic framework called
+        <strong>WSL</strong> (Windows Subsystem for Linux).
+      </p>
+
+      <div class="spell-box">
+        <span class="fr"><strong>🐧 Les étapes de ton Initiation :</strong></span>
+        <span class="en"><strong>🐧 The Steps of your Initiation:</strong></span>
+        <ol>
+          <li>
+            <span class="fr"><strong>Activer WSL :</strong> Nous ouvrons une porte secrète dans Windows pour y faire
+              entrer Linux.</span>
+            <span class="en"><strong>Enable WSL:</strong> We open a secret portal inside Windows to let Linux come
+              in.</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Créer ton profil UNIX :</strong> Tu vas devoir choisir ton Nom de Mage (sans
+              majuscule, sans espace). Par exemple, <em>oumar</em>.</span>
+            <span class="en"><strong>Create your UNIX profile:</strong> You will choose your Mage Name (no capital
+              letters, no spaces). For example, <em>oumar</em>.</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Le Serment du Mot de Passe Aveugle :</strong> C'est la première grande épreuve
+              !</span>
+            <span class="en"><strong>The Blind Password Oath:</strong> This is your first major trial!</span>
+          </li>
+        </ol>
+      </div>
+
+      <p class="fr"><strong>Le Mystère du Mot de Passe Aveugle</strong><br>
+        Sous Linux, la sécurité est primordiale. Lorsque tu taperas ton mot de passe administrateur pour la première
+        fois, <em>rien ne s'affichera à l'écran</em>. Pas d'étoiles (***), pas de points. C'est normal ! C'est une
+        technique ancestrale pour empêcher quiconque de deviner la longueur de ton mot de passe en regardant par-dessus
+        ton épaule.</p>
+
+      <p class="en"><strong>The Mystery of the Blind Password</strong><br>
+        Under Linux, security is paramount. When you type your administrator password for the first time, <em>absolutely
+          nothing will appear on the screen</em>. No stars (***), no dots. This is totally normal! It is an ancient
+        technique to prevent anyone from guessing your password length by looking over your shoulder.</p>
+
+      <div class="quiz-block" id="quiz-1">
+        <h3>
+          <span>🛡️</span>
+          <span class="fr">Épreuve Pratique 1</span>
+          <span class="en">Practical Trial 1</span>
+        </h3>
+        <p style="margin-bottom:1rem; font-size:.95rem;">
+          <span class="fr">Tu es en train de créer ton compte UNIX sur Ubuntu. Tu tapes ton mot de passe secret
+            "dragon22", mais l'écran reste noir et le curseur ne bouge pas. Que dois-tu faire ?</span>
+          <span class="en">You are creating your UNIX account on Ubuntu. You type your secret password "dragon22", but
+            the screen stays black and the cursor doesn't move. What should you do?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">A. Paniquer et redémarrer l'ordinateur, le clavier est cassé !</span>
+            <span class="en">A. Panic and restart the computer, the keyboard is broken!</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',true)">
+            <span class="fr">B. Continuer à taper avec confiance et appuyer sur Entrée. C'est le mot de passe
+              aveugle.</span>
+            <span class="en">B. Keep typing with confidence and press Enter. It's the blind password mechanic.</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-1',false)">
+            <span class="fr">C. Crier une formule magique à ton écran.</span>
+            <span class="en">C. Scream a magical formula at your monitor.</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-1-ok">
+          <span class="fr">✨ Exactement ! Le système UNIX enregistre tes frappes dans l'ombre. Sois confiant !</span>
+          <span class="en">✨ Exactly! The UNIX system records your keystrokes in the shadows. Be confident!</span>
+        </div>
+        <div class="feedback" id="fb-quiz-1-err">
+          <span class="fr">🌀 Non, rappelle-toi du Serment du Mot de passe aveugle : Linux cache tout pour te protéger.
+            Réessaie !</span>
+          <span class="en">🌀 Not quite. Remember the Blind Password Oath: Linux hides everything to protect you. Try
+            again!</span>
+        </div>
+        <button class="next-btn" id="next-1" onclick="showSection(2)">
+          <span class="fr">Débloquer la Théorie ✦</span>
+          <span class="en">Unlock Theory ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lesson-section" id="sec-2">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🧠</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">II. Théorie & Algorithmes : L'Âme de la Machine</span>
+            <span class="en">II. Theory & Algorithms: The Soul of the Machine</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">OS & Hardware · GUI vs CLI · Entrée/Traitement/Sortie</span>
+            <span class="en">OS & Hardware · GUI vs CLI · Input/Process/Output</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Maintenant que ton atelier est prêt, tu devez comprendre comment ton "Chaudron" (le
+        <strong>Matériel</strong> ou Hardware) communique avec ton "Livre de Sorts" (le <strong>Système
+          d'Exploitation</strong> ou OS).
+      </p>
+      <p class="en">Now that your workshop is ready, you must understand how your "Cauldron" (the
+        <strong>Hardware</strong>) communicates with your "Spellbook" (the <strong>Operating System</strong> or OS).
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">
+          <span class="fr">🆚 Baguette magique (GUI) vs Incantations (CLI)</span>
+          <span class="en">🆚 Magic Wand (GUI) vs Incantations (CLI)</span>
+        </div>
+        <table class="compare-table">
+          <tr>
+            <th>
+              <span class="fr">Caractéristique</span>
+              <span class="en">Feature</span>
+            </th>
+            <th>
+              <span class="fr">🖱️ GUI (Interface Graphique)</span>
+              <span class="en">🖱️ GUI (Graphical Interface)</span>
+            </th>
+            <th>
+              <span class="fr">⌨️ CLI (Ligne de Commande)</span>
+              <span class="en">⌨️ CLI (Command Line)</span>
+            </th>
+          </tr>
+          <tr>
+            <td><strong>Interaction</strong></td>
+            <td>
+              <span class="fr">Souris, clics, belles icônes colorées.</span>
+              <span class="en">Mouse, clicks, nice colorful icons.</span>
+            </td>
+            <td>
+              <span class="fr">Clavier pur, texte brut sur écran noir.</span>
+              <span class="en">Pure keyboard, raw text on a black screen.</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="fr"><strong>Pour qui ?</strong></span>
+              <span class="en"><strong>For whom?</strong></span>
+            </td>
+            <td>
+              <span class="fr">Les Moldus et les débutants.</span>
+              <span class="en">Muggles and beginners.</span>
+            </td>
+            <td>
+              <span class="fr">Les Mages de niveau avancé.</span>
+              <span class="en">Advanced level Mages.</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Superpouvoir</strong></td>
+            <td>
+              <span class="fr">Très facile à deviner visuellement.</span>
+              <span class="en">Very easy to guess visually.</span>
+            </td>
+            <td>
+              <span class="fr">Vitesse absolue et automatisation puissante.</span>
+              <span class="en">Absolute speed and powerful automation.</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <p style="margin-bottom: 0.5rem;">
+        <strong>
+          <span class="fr">Le Cycle Universel de la Magie (Entrée → Traitement → Sortie)</span>
+          <span class="en">The Universal Cycle of Magic (Input → Process → Output)</span>
+        </strong><br>
+        <span class="fr">Tout ce qui se passe dans un ordinateur suit une règle d'or. Retiens bien ce framework :</span>
+        <span class="en">Everything that happens inside a computer follows a golden rule. Memorize this
+          framework:</span>
+      </p>
+
+      <div class="pipeline" style="margin: 1.5rem 0;">
+        <div class="pipe-node" style="background: linear-gradient(135deg,#00c9b1,#0077b6)">
+          <span class="fr">📥 ENTRÉE (Input)</span>
+          <span class="en">📥 INPUT</span>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node" style="background: linear-gradient(135deg,#6c3fc5,#9b5de5)">
+          <span class="fr">⚙️ TRAITEMENT (Process)</span>
+          <span class="en">⚙️ PROCESS</span>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node" style="background: linear-gradient(135deg,#f9c846,#ff6b9d)">
+          <span class="fr">📤 SORTIE (Output)</span>
+          <span class="en">📤 OUTPUT</span>
+        </div>
+      </div>
+
+      <div class="spell-box">
+        <strong>💡 Example:</strong>
+        <ul style="margin-top:.5rem">
+          <li>
+            <span class="fr"><strong>Entrée :</strong> Tu appuies sur le bouton "Sauter" de ta manette.</span>
+            <span class="en"><strong>Input:</strong> You press the "Jump" button on your controller.</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Traitement :</strong> Le CPU calcule la trajectoire et la gravité de ton
+              personnage.</span>
+            <span class="en"><strong>Process:</strong> The CPU calculates the trajectory and gravity of your
+              character.</span>
+          </li>
+          <li>
+            <span class="fr"><strong>Sortie :</strong> L'écran affiche ton personnage en train de s'envoler.</span>
+            <span class="en"><strong>Output:</strong> The screen displays your character flying up.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="quiz-block" id="quiz-2">
+        <h3>
+          <span>🛡️</span>
+          <span class="fr">Épreuve Pratique 2</span>
+          <span class="en">Practical Trial 2</span>
+        </h3>
+        <p style="margin-bottom:1rem; font-size:.95rem;">
+          <span class="fr">Dans l'exemple d'un distributeur de billets : Le fait de vérifier si tu as assez d'argent sur
+            ton compte correspond à quelle étape ?</span>
+          <span class="en">In the example of an ATM cash machine: Verifying whether you have enough money in your
+            account corresponds to which step?</span>
+        </p>
+        <div class="options">
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">A. L'Entrée (Input)</span>
+            <span class="en">A. The Input</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',true)">
+            <span class="fr">B. Le Traitement (Process)</span>
+            <span class="en">B. The Process</span>
+          </button>
+          <button class="opt-btn" onclick="answer(this,'quiz-2',false)">
+            <span class="fr">C. La Sortie (Output)</span>
+            <span class="en">C. The Output</span>
+          </button>
+        </div>
+        <div class="feedback" id="fb-quiz-2-ok">
+          <span class="fr">🏆 Excellent ! C'est le cerveau de la machine (le processeur) qui fait ce calcul en
+            arrière-plan.</span>
+          <span class="en">🏆 Excellent! The brain of the machine (the processor) makes this calculation in the
+            background.</span>
+        </div>
+        <div class="feedback" id="fb-quiz-2-err">
+          <span class="fr">🌀 Pas tout à fait. L'entrée c'est quand tu tapes ton code PIN. La sortie c'est l'argent qui
+            sort. Réfléchis à ce qui se passe entre les deux !</span>
+          <span class="en">🌀 Not quite. Input is when you type your PIN. Output is the cash coming out. Think about
+            what happens in between!</span>
+        </div>
+        <button class="next-btn" id="next-2" onclick="showSection(3)">
+          <span class="fr">Débloquer le Grimoire ✦</span>
+          <span class="en">Unlock the Grimoire ✦</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lesson-section" id="sec-3">
+      <div class="section-header">
+        <div class="section-icon icon-gold">📁</div>
+        <div>
+          <div class="section-title">
+            <span class="fr">III. Le Grimoire Portfolio</span>
+            <span class="en">III. The Portfolio Grimoire</span>
+          </div>
+          <div class="section-subtitle">
+            <span class="fr">Missions pratiques pour ton dossier Google Drive</span>
+            <span class="en">Practical missions for your Google Drive folder</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fr">Un mage prouve sa valeur par ses actions ! Ouvre un nouveau document dans ton dossier Google Drive
+        (nomme-le <strong>"Portfolio_Jour0_TonNom"</strong>) et complètes-y les 7 missions suivantes :</p>
+      <p class="en">A mage proves their worth through actions! Open a new document inside your Google Drive folder (name
+        it <strong>"Portfolio_Day0_YourName"</strong>) and complete these 7 missions:</p>
+
+      <ul class="task-list">
+        <li>
+          <div class="task-num">1</div>
+          <div>
+            <span class="fr"><strong>Capture d'écran de l'Atelier :</strong> Une fois Ubuntu installé, prends une
+              capture d'écran de ton terminal noir et colle-la dans ton document.</span>
+            <span class="en"><strong>Workshop Screenshot:</strong> Once Ubuntu is fully running, take a screenshot of
+              your black terminal window and paste it into your document.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">2</div>
+          <div>
+            <span class="fr"><strong>Profil UNIX :</strong> Quel nom d'utilisateur as-tu choisi pour ton profil UNIX ?
+              Écris-le en gras. (Rappel : tout en minuscules !).</span>
+            <span class="en"><strong>UNIX Profile:</strong> What username did you pick for your UNIX profile? Write it
+              down in bold lettering. (Reminder: all lowercase!).</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">3</div>
+          <div>
+            <span class="fr"><strong>Journal du Mot de passe :</strong> Décris en une phrase la sensation bizarre
+              d'avoir tapé ton mot de passe administrateur "à l'aveugle".</span>
+            <span class="en"><strong>Password Logbook:</strong> Describe in one short sentence the strange feeling of
+              typing your admin password "blindly".</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">4</div>
+          <div>
+            <span class="fr"><strong>Explorateur GUI vs CLI :</strong> Écris une explication très simple (2 phrases
+              maximum) de la différence entre GUI et CLI, comme si tu l'expliquais à un élève de Primaire.</span>
+            <span class="en"><strong>GUI vs CLI Explorer:</strong> Write a very simple explanation (2 sentences maximum)
+              of the difference between GUI and CLI, as if you were explaining it to a Primary school kid.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">5</div>
+          <div>
+            <span class="fr"><strong>Le Cycle de la Calculatrice :</strong> Identifie l'Entrée, le Traitement et la
+              Sortie pour une application de calculatrice sur un téléphone.</span>
+            <span class="en"><strong>The Calculator Cycle:</strong> Identify the Input, Process, and Output steps for a
+              calculator app on a smartphone.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">6</div>
+          <div>
+            <span class="fr"><strong>Le Cycle du Four à Micro-ondes :</strong> Fais le même exercice (Entrée /
+              Traitement / Sortie) pour un micro-ondes.</span>
+            <span class="en"><strong>The Microwave Cycle:</strong> Do the same framework breakdown (Input / Process /
+              Output) for a kitchen microwave.</span>
+          </div>
+        </li>
+        <li>
+          <div class="task-num">7</div>
+          <div>
+            <span class="fr"><strong>Dessin d'Architecture :</strong> Fais un petit schéma sur un vrai papier montrant
+              l'OS (Chef d'orchestre) au milieu, relié au CPU, à la RAM et au Disque. Prends-le en photo et insère-le
+              dans ton document !</span>
+            <span class="en"><strong>Architecture Drawing:</strong> Draw a simple layout on a real piece of paper
+              showing the OS (Conductor) in the center, linked to the CPU, RAM, and Storage. Take a photo and insert
+              it!</span>
+          </div>
+        </li>
+      </ul>
+
+      <p style="text-align:center; margin-top: 2rem;">
+        <button class="next-btn show" style="margin:0;" onclick="completeLesson()">
+          <span class="fr">Valider mon Jour 0 🎓</span>
+          <span class="en">Validate my Day 0 🎓</span>
+        </button>
+      </p>
+    </div>
+
+    <div id="completion"
+      style="display:none; text-align:center; background:var(--card-bg); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 50px rgba(249,200,70,.3); margin-top:2rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎓✨</div>
+      <h2 style="font-family:'Cinzel Decorative', cursive; font-size:1.8rem; color:var(--gold); margin-bottom:1rem;">
+        <span class="fr">Félicitations, Apprenti Mage !</span>
+        <span class="en">Congratulations, Apprentice Mage!</span>
+      </h2>
+      <p style="color:rgba(247,242,232,.8); font-size:1rem; margin-bottom:1rem;">
+        <span class="fr">Tu as accompli le premier pas de ton voyage. Tes bases systèmes et théoriques sont
+          solides.</span>
+        <span class="en">You have accomplished the very first step of your journey. Your systems and theoretical
+          foundations are solid.</span>
+      </p>
+
+      <a class="next-btn show" href="/" style="text-decoration: none; display: inline-flex; margin: 0 auto;">
+        <span class="fr">Retourner au Tableau de Bord 🔮</span>
+        <span class="en">Return to Dashboard 🔮</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    /* ── Starfield background effect ── */
+    (function () {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      function init() {
+        resize();
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + .3, a: Math.random(), speed: Math.random() * .003 + .001
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.speed; const alpha = .3 + .5 * Math.abs(Math.sin(s.a));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247,242,232,${alpha})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', init);
+      init(); draw();
+    })();
+
+    /* ── Language Switch Logic ── */
+    function toggleLanguage() {
+      const body = document.body;
+      const btn = document.getElementById('lang-btn');
+      if (body.classList.contains('lang-fr')) {
+        body.classList.remove('lang-fr');
+        body.classList.add('lang-en');
+        btn.innerHTML = '🌐 <b>EN</b> / FR';
+      } else {
+        body.classList.remove('lang-en');
+        body.classList.add('lang-fr');
+        btn.innerHTML = '🌐 EN / <b>FR</b>';
+      }
+    }
+
+    /* ── Interactive Quiz & Navigation Mechanics ── */
+    let sectionCount = 3;
+    let sectionsUnlocked = 1;
+    let quizFailCounter = 0;
+
+    // ── Mode detection: dashboard links pass ?mode=review (just looking back,
+    // do NOT touch server status) or ?mode=retry (explicit redo, reset to in_progress) ──
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonMode = urlParams.get('mode'); // null | "review" | "retry"
+
+    // Report metrics activity back to MongoDB
+    function reportActivityState(currentStatus, isFailureEvent) {
+      // In pure review mode, never write progress — the lesson is already completed.
+      if (lessonMode === 'review') return;
+
+      const payload = {
+        student_id: localStorage.getItem('mage_name') || 'anonymous_apprentice',
+        track: localStorage.getItem('mage_track') || 'informatics',
+        phase: 0,
+        week: 0,
+        day: 1,
+        status: currentStatus,
+        record_fail: isFailureEvent
+      };
+
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => console.log('⚡ Progress enshrined in backend:', data))
+        .catch(err => console.error('🌀 Failed to report progress:', err));
+    }
+
+    function reportTelemetryToParent(eventType, detailData) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'olympiad-lesson-frame',
+          type: eventType,
+          lessonId: 'p0-w0-d1',
+          detail: detailData
+        }, '*');
+      }
+    }
+
+    function answer(btn, quizId, correct) {
+      const block = document.getElementById(quizId);
+      const btns = block.querySelectorAll('.opt-btn');
+      btns.forEach(b => b.disabled = true);
+      btn.classList.add(correct ? 'correct' : 'wrong');
+
+      const okEl = document.getElementById('fb-' + quizId + '-ok');
+      const errEl = document.getElementById('fb-' + quizId + '-err');
+
+      if (correct) {
+        okEl.classList.add('show', 'ok');
+        const nextNum = quizId.replace('quiz-', '');
+        const nextBtn = document.getElementById('next-' + nextNum);
+        if (nextBtn) nextBtn.classList.add('show');
+
+        // Core Status Synchronization (Marks track unit as 'in_progress')
+        reportActivityState('in_progress', false);
+        reportTelemetryToParent('QUIZ_SUCCESS', { quizId });
+      }
+      else {
+        errEl.classList.add('show', 'err');
+        quizFailCounter++;
+
+        // Instantly increment and push a failure event metric to MongoDB
+        reportActivityState('in_progress', true);
+        reportTelemetryToParent('QUIZ_FAIL', { quizId, totalFails: quizFailCounter });
+
+        setTimeout(() => {
+          btns.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+          errEl.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    function showSection(n) {
+      if (n > sectionCount) { completeLesson(); return; }
+      const sec = document.getElementById('sec-' + n);
+      if (sec) {
+        sec.classList.add('visible');
+        sectionsUnlocked = Math.max(sectionsUnlocked, n);
+        updateProgress();
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function completeLesson() {
+      updateProgress(true);
+      const el = document.getElementById('completion');
+      el.style.display = 'block';
+      el.classList.add('show');
+
+      // Final Completion state sync without failure metrics
+      reportActivityState('completed', false);
+      reportTelemetryToParent('LESSON_COMPLETE', { finalFailCount: quizFailCounter });
+
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function updateProgress(done) {
+      const pct = done ? 100 : Math.round((sectionsUnlocked / sectionCount) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    // ── Review-mode banner ──
+    if (lessonMode === 'review') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:999; background:var(--emerald); color:#062; text-align:center; font-weight:800; font-size:0.85rem; padding:0.5rem; letter-spacing:.04em;';
+      banner.textContent = '✅ Mode Révision — cette leçon est déjà validée, tes réponses ici ne seront pas enregistrées.';
+      document.body.prepend(banner);
+    }
+
+    // Auto-initialize metric tracking state when lesson opens —
+    // but skip this for pure review visits so we never demote a completed lesson.
+    if (lessonMode !== 'review') {
+      reportActivityState('in_progress', false);
+    }
+    updateProgress();
+  </script>
+</body>
+
+</html>
